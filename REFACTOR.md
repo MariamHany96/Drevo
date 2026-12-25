@@ -191,6 +191,10 @@ The project's notes (`docs/REMAINING_TASKS.md`, item 2) say an **old Google / Fi
 
 ### Needs the backend
 
+These were in the original code. They were confirmed by reading it, not by running an attack. The server has not been edited.
+
+- **B1, High: student phone numbers visible to unapproved coaches.** `GET /api/drivers/:driverId/open-requests` in `server/modules/requests.ts:925` checks that a coach asks about themselves, but not that they are active and verified. A pending or suspended coach gets the names and phone numbers of students with open requests in their area. The `respond` route next to it does check this. Fix: use the same check, and hide the phone, student id and full name until a coach is chosen.
+- **B2, Medium: suspended accounts stay signed in.** `resolveActor` in `server/http/session.ts:51` blocks deleted accounts only, although its comment says suspended ones lose access at once. It also does not check whether a centre is suspended. Some routes check the status themselves. Fix: block suspended coaches and centres, and end their sessions when they are suspended. Decide first whether a rejected or pending coach still needs access to send documents again.
 - S2 and S12.
 - The CSP is set in `server/app.ts`, only when deployed. It allows connections to any `https` address, which makes a stolen token easier to send out. Name the needed hosts instead.
 - I saw no check of `videoUrl` in the coach video code of `server/modules/centers.ts`. I read only part of that file.
