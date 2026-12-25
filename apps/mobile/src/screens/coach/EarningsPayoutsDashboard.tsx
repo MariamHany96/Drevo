@@ -37,6 +37,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { errorText } from '../../core/utils/errorText';
 
 interface EarningsPayoutsDashboardProps {
   instructorId: string;
@@ -121,7 +122,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
       }
       if (ratingsRes) setRatingsData(ratingsRes);
     } catch (err) {
-      console.error('Failed to fetch instructor financial data:', err);
+      console.error('Failed to fetch instructor financial data:', errorText(err));
     } finally {
       setLoading(false);
     }

@@ -13,6 +13,7 @@ import {
 import { ApiService } from '@core/api/apiService';
 import { Avatar } from '@shared/ui';
 import { getNativeLocation } from '@platform/nativeBridge';
+import { errorText } from '@core/utils/errorText';
 
 interface BookingMeetingPointChatModalProps {
   isOpen: boolean;
@@ -106,7 +107,7 @@ export const BookingMeetingPointChatModal: React.FC<BookingMeetingPointChatModal
         setMessages(dedupeMessages(data as MessageItem[]));
       }
     } catch (err) {
-      console.warn('Failed to fetch messages:', err);
+      console.warn('Failed to fetch messages:', errorText(err));
     }
   };
 
@@ -180,7 +181,7 @@ export const BookingMeetingPointChatModal: React.FC<BookingMeetingPointChatModal
         setTimeout(() => setNotifyFeedback(false), 3000);
       }
     } catch (err) {
-      console.error('Failed to send message:', err);
+      console.error('Failed to send message:', errorText(err));
     } finally {
       setSending(false);
     }

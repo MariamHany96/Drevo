@@ -85,6 +85,7 @@ import {
 } from '@shared/ui';
 import { useMobileNavigation } from '@navigation/MobileNavigationContext';
 import markWhiteImg from '@assets/drevo/markWhite.png';
+import { errorText } from '@core/utils/errorText';
 
 export const InstructorDashboard: React.FC = () => {
   const {
@@ -348,7 +349,7 @@ export const InstructorDashboard: React.FC = () => {
         await refreshAllDataFromDb();
       }
     } catch (err) {
-      console.error('Failed to resubmit doc:', err);
+      console.error('Failed to resubmit doc:', errorText(err));
     } finally {
       setIsResubmitting(false);
     }

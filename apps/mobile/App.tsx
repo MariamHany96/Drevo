@@ -69,8 +69,8 @@ class ErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: Error) {
     return { hasError: true, error };
   }
-  componentDidCatch(error: Error, errorInfo: any) {
-    console.error('Mobile App ErrorBoundary caught error:', error, errorInfo);
+  componentDidCatch(error: Error) {
+    console.error('Mobile App ErrorBoundary caught error:', error.message);
   }
   render() {
     if (this.state.hasError) {

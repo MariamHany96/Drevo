@@ -25,6 +25,7 @@ import {
   PackageLearnItem,
 } from '../types';
 import { apiFetch, endSession, getSessionToken, parseApiJson, resolveApiUrl, startSession } from './apiBase';
+import { errorText } from '../utils/errorText';
 
 function encodePathId(value: string): string {
   return encodeURIComponent(String(value || '').trim());
@@ -133,7 +134,7 @@ export const ApiService = {
       }
       return data;
     } catch (e: any) {
-      console.warn('API health check failed:', e);
+      console.warn('API health check failed:', errorText(e));
       return { status: 'error', databaseConnected: false, error: e?.message || 'Backend unreachable' };
     }
   },
@@ -667,7 +668,7 @@ export const ApiService = {
       if (!res.ok) throw new Error('Earnings fetch failed');
       return await res.json();
     } catch (e) {
-      console.warn('Earnings fetch error:', e);
+      console.warn('Earnings fetch error:', errorText(e));
       return null;
     }
   },
@@ -958,7 +959,7 @@ export const ApiService = {
       });
       return await res.json();
     } catch (e) {
-      console.error('Failed to trigger emergency SOS:', e);
+      console.error('Failed to trigger emergency SOS:', errorText(e));
       return null;
     }
   },

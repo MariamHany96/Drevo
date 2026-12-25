@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Star, X, Check, Award, ThumbsUp, Sparkles, MessageSquare, User } from 'lucide-react';
 import { ApiService } from '@core/api/apiService';
 import { Avatar } from '@shared/ui';
+import { errorText } from '@core/utils/errorText';
 
 interface StudentRatingModalProps {
   isOpen: boolean;
@@ -133,7 +134,7 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
         );
       }
     } catch (err) {
-      console.error('Failed to submit rating:', err);
+      console.error('Failed to submit rating:', errorText(err));
       setSubmitError(isRtl ? 'تعذر حفظ التقييم حالياً، حاول مرة أخرى.' : 'Failed to save rating. Please try again.');
     } finally {
       setIsSubmitting(false);

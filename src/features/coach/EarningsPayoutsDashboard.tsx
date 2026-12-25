@@ -20,6 +20,7 @@ import {
   validateEgyptianBankAccount,
 } from '@core/validation/egyptianValidation';
 import { Button, Card, EmptyState, ErrorBanner, Modal, SkeletonList } from '@shared/ui';
+import { errorText } from '@core/utils/errorText';
 
 interface EarningsPayoutsDashboardProps {
   instructorId: string;
@@ -98,7 +99,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
       }
       if (ratingsRes) setRatingsData(ratingsRes);
     } catch (err) {
-      console.error('Failed to fetch instructor financial data:', err);
+      console.error('Failed to fetch instructor financial data:', errorText(err));
     } finally {
       setLoading(false);
     }
@@ -216,7 +217,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         );
       }
     } catch (err) {
-      console.error('Failed to save bank account:', err);
+      console.error('Failed to save bank account:', errorText(err));
       setBankError(isRtl ? 'حدث خطأ أثناء تحديث الحساب البنكي.' : 'Error updating bank account.');
     } finally {
       setIsSavingBank(false);

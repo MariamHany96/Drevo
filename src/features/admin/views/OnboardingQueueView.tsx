@@ -23,6 +23,7 @@ import docInspectionImg from '../../../assets/images/inspection_center_179269324
 import docVehicleImg from '../../../assets/images/marketplace_car_1792693242183.jpg';
 import docPatrolImg from '../../../assets/images/rescue_patrol_1792693241908.jpg';
 import docMoroorImg from '../../../assets/images/theory_moroor_signs_poster_1795184807842.jpg';
+import { errorText } from '@core/utils/errorText';
 
 interface Props {
   searchQuery?: string;
@@ -175,7 +176,7 @@ export const OnboardingQueueView: React.FC<Props> = ({ searchQuery = '' }) => {
         setSelectedApplicant(null);
       }
     } catch (err) {
-      console.error('Failed to load live applicants:', err);
+      console.error('Failed to load live applicants:', errorText(err));
     } finally {
       setIsLoading(false);
     }

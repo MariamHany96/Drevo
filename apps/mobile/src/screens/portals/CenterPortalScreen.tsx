@@ -68,6 +68,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { errorText } from '../../core/utils/errorText';
 
 type CenterTab = 'overview' | 'requests' | 'drivers' | 'packages' | 'bookings' | 'team' | 'profile';
 
@@ -195,7 +196,7 @@ export const CenterPortalScreen: React.FC = () => {
       if (Array.isArray(reqsRes)) setCenterRequestsLive(reqsRes);
       if (Array.isArray(pkgsRes)) setCenterPackagesLive(pkgsRes);
     } catch (err) {
-      console.warn('Center live sync failed:', err);
+      console.warn('Center live sync failed:', errorText(err));
     } finally {
       setSyncingCenter(false);
     }
