@@ -117,7 +117,9 @@ describe('open lesson requests', () => {
     expect(mine).toMatchObject({ studentName: 'Laila', studentPhone: '', studentId: '' });
     const accepted = await as(c).post(`/api/driver-requests/${mine.id}/respond`, { action: 'accept', preferredSlot: { date: day(4), timeSlot: slot(10) } });
     expect(accepted.body.success, JSON.stringify(accepted.body)).toBe(true);
-    for (const body of [res.body, accepted.body]) for (const secret of [s.phone, s.id, 'Mostafa']) expect(JSON.stringify(body)).not.toContain(secret);
+    const notes = (await as(c).get('/api/notifications')).body;
+    expect(notes.some((n: any) => n.requestId === mine.id && n.messageEn.startsWith('Laila needs'))).toBe(true);
+    for (const body of [res.body, accepted.body, notes]) for (const secret of [s.phone, s.id, 'Mostafa']) expect(JSON.stringify(body)).not.toContain(secret);
   });
 });
 

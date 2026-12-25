@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { EventEmitter } from 'node:events';
+import { closeStreamsFor, pushNotification, registerNotificationStream } from '../server/services/notificationHub.ts';
 import { totpCode, newTotpSecret, verifyTotp } from '../server/services/totp.ts';
 import { admin, as, buy, center, coach, db, http, newPhone, order, prepare, student } from './helpers.ts';
 
@@ -108,6 +110,32 @@ describe('suspension', () => {
     expect((await as(a).put(`/api/centers/${k.id}/admin`, { status: 'suspended' })).status).toBe(200);
     expect((await as(k).get('/api/center/auth/me')).status).toBe(401);
     expect([(await login()).status, (await login()).body.code]).toEqual([403, 'ACCOUNT_SUSPENDED']);
+  });
+  it('works the same from every place an administrator can suspend a coach', async () => {
+    const a = await admin(), k = await center(), free = await coach(), staff = await coach({ centerId: k.id });
+    for (const [who, path] of [[free, `/api/instructors/${free.id}`], [staff, `/api/centers/${k.id}/drivers/${staff.id}`]] as const) {
+      expect((await as(a).put(path, { status: 'suspended' })).status, path).toBe(200);
+      expect((await db.prepare('SELECT status FROM instructors WHERE id = ?').get(who.id)).status).toBe('suspended');
+      expect((await db.prepare("SELECT COUNT(*)::int AS n FROM auth_sessions WHERE subject_id = ?").get(who.id)).n, path).toBe(0);
+    }
+  });
+  it('a live stream ticket taken before the suspension no longer works', async () => {
+    const c = await coach(), a = await admin();
+    const { ticket } = (await as(c).post('/api/notifications/stream-ticket')).body;
+    await as(a).put(`/api/instructors/${c.id}/status`, { status: 'suspended', verified: false });
+    expect((await http().get(`/api/notifications/stream?ticket=${ticket}`)).status).toBe(403);
+  });
+  it('nothing is written to a stream after it was closed', async () => {
+    const writes: string[] = [];
+    const res: any = Object.assign(new EventEmitter(), { setHeader() {}, write: (t: string) => { writes.push(t); }, end() {} });
+    const note = () => pushNotification({ recipientRole: 'independent_driver', recipientId: 'stream-test', eventType: 'test', titleEn: 't', titleAr: 't', messageEn: 'm', messageAr: 'm' });
+    registerNotificationStream(res, 'independent_driver', 'stream-test');
+    await note();
+    expect(writes).toHaveLength(2);
+    closeStreamsFor('stream-test');
+    await note();
+    expect(writes).toHaveLength(2);
+    res.emit('close');
   });
   it('blocks a suspended account even if its session was never ended', async () => {
     const c = await coach({ status: 'suspended' }), k = await center({ status: 'suspended' });

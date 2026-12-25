@@ -27,7 +27,7 @@ export function registerNotificationStream(res: Response, role: RecipientRole, r
   const client: Client = { role, recipientId, res };
   clients.add(client);
   res.write(`event: connected\ndata: {"ok":true}\n\n`);
-  const beat = setInterval(() => res.write(': ping\n\n'), 25_000);
+  const beat = setInterval(() => { if (clients.has(client)) res.write(': ping\n\n'); else clearInterval(beat); }, 25_000);
   res.on('close', () => {
     clearInterval(beat);
     clients.delete(client);
@@ -35,7 +35,11 @@ export function registerNotificationStream(res: Response, role: RecipientRole, r
 }
 /** Ends the open streams of one recipient, for example when their account is suspended. */
 export function closeStreamsFor(recipientId: string) {
-  for (const c of clients) if (c.recipientId === recipientId) c.res.end();
+  for (const c of clients) {
+    if (c.recipientId !== recipientId) continue;
+    clients.delete(c); // first, so nothing is written to a stream that has ended
+    c.res.end();
+  }
 }
 export function closeAllStreams() {
   for (const c of clients) c.res.end();

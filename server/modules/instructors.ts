@@ -3,8 +3,9 @@ import type { Request } from 'express';
 import { db } from '../db/client.ts';
 import { access, type Api } from '../http/router.ts';
 import { badRequest, forbidden, HttpError } from '../http/errors.ts';
-import { audit, createSession, revokeAllSessions } from '../http/session.ts';
-import { closeStreamsFor, pushNotification } from '../services/notificationHub.ts';
+import { audit, createSession } from '../http/session.ts';
+import { pushNotification } from '../services/notificationHub.ts';
+import { endCoachAccess } from '../services/suspension.ts';
 import { applyBookings, loadBusy } from '../services/schedule.ts';
 import { getEffectivePackagesForInstructor, getEffectivePackagesMapForInstructors } from '../services/centerPackagesService.ts';
 import { doesInstructorMatchDateAndShift, getShiftCountsForDate, getAlternateAvailability, getUpcomingDates } from '../../src/core/booking/shiftSchedule.ts';
@@ -984,10 +985,7 @@ api.put('/api/instructors/:id/status', access.admin, async (req, res) => {
     WHERE id = ?
   `).run(newStatus, newVerified, newNotes, req.params.id);
 
-  if (newStatus === 'suspended') {
-    await revokeAllSessions('instructor', req.params.id);
-    closeStreamsFor(req.params.id);
-  }
+  if (newStatus === 'suspended') await endCoachAccess(req.params.id);
   await audit(req.actor!, 'instructor.status', 'instructor', req.params.id, { from: current.status, to: newStatus });
   res.json({ success: true, id: req.params.id, status: newStatus, verified: Boolean(newVerified), adminNotes: newNotes });
 });
@@ -1287,6 +1285,7 @@ api.put('/api/instructors/:id', access.instructorSelf, async (req, res) => {
   );
 
   const updated = await db.prepare('SELECT * FROM instructors WHERE id = ?').get(req.params.id) as any;
+  if (updated.status === 'suspended') await endCoachAccess(req.params.id);
   const coords = resolveCoords(updated);
   const updatedPhotos = JSON.parse(updated.gallery_photos_json || '[]');
   const updatedReels = JSON.parse(updated.video_reels_json || '[]');

@@ -3,7 +3,8 @@ import { db, withTransaction } from '../db/client.ts';
 import { access, type Api } from '../http/router.ts';
 import { conflict, notFound } from '../http/errors.ts';
 import { revokeAllSessions } from '../http/session.ts';
-import { closeStreamsFor, pushNotification } from '../services/notificationHub.ts';
+import { pushNotification } from '../services/notificationHub.ts';
+import { endCenterAccess, endCoachAccess } from '../services/suspension.ts';
 import { resolveAreaBilingualLabels } from '../../src/core/booking/areaMatcher.ts';
 import { generateShiftTimeSlots, normalizeSessionDurationMinutes, resolveSessionDurationMinutes } from '../../src/core/booking/sessionDuration.ts';
 import { assignDefaultPackagesToNewDriver, getEffectivePackagesForInstructor, mapCenterPackageRow, sanitizeLearnItems, validateCenterPackagePayload } from '../services/centerPackagesService.ts';
@@ -461,10 +462,7 @@ export function registerCenterRoutes(api: Api) {
       req.params.id
     );
 
-    if (newStatus === 'suspended') {
-      for (const u of await db.prepare('SELECT id FROM center_users WHERE center_id = ?').all(req.params.id) as any[]) await revokeAllSessions('center_user', u.id);
-      closeStreamsFor(req.params.id);
-    }
+    if (newStatus === 'suspended') await endCenterAccess(req.params.id);
 
     let cascadedDriversCount = 0;
     // A suspended centre hides its coaches; each coach keeps their own status.
@@ -1078,6 +1076,7 @@ export function registerCenterRoutes(api: Api) {
     );
 
     const updated = await db.prepare('SELECT * FROM instructors WHERE id = ?').get(req.params.driverId) as any;
+    if (updated?.status === 'suspended') await endCoachAccess(updated.id);
     if (!isAdminActor && updated) {
       await pushNotification({
         recipientRole: 'admin',

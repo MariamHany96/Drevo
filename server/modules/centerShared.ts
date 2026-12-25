@@ -321,12 +321,14 @@ export function sanitizeRequestForRole(mapped: Awaited<ReturnType<typeof mapRequ
   return mapped;
 }
 
+/** What a coach may know about a student who has not chosen them yet. */
+export const firstNameOf = (name: unknown) => String(name || '').trim().split(/\s+/)[0];
 /** An open request as a coach sees it before the student has chosen them: enough to decide, nothing to reach the student with. */
 export function hideStudentContact(mapped: Awaited<ReturnType<typeof mapRequestRow>>) {
   return {
     ...mapped,
     studentId: '',
-    studentName: String(mapped.studentName || '').trim().split(/\s+/)[0],
+    studentName: firstNameOf(mapped.studentName),
     studentPhone: '',
     whatsappTargetPhone: undefined,
     whatsappMessagePreview: undefined,

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { db, withTransaction } from '../db/client.ts';
 import { access, type Api } from '../http/router.ts';
 import { badRequest, conflict, forbidden, notFound } from '../http/errors.ts';
-import { audit, hashToken } from '../http/session.ts';
+import { audit, hashToken, readBearer, resolveActor } from '../http/session.ts';
 import { bookingParties, isParty, mailbox } from '../services/access.ts';
 import { createRefund, passById, syncPass } from '../services/lessons.ts';
 import { pushNotification, registerNotificationStream } from '../services/notificationHub.ts';
@@ -11,7 +11,7 @@ import { sanitizePlainText } from '../../src/core/validation/egyptianValidation.
 import { mapStudent } from './auth.ts';
 
 const mapNote = (r: any) => ({ id: r.id, recipientRole: r.recipient_role, recipientId: r.recipient_id, requestId: r.request_id ?? undefined, bookingId: r.booking_id ?? r.request_id ?? undefined, eventType: r.event_type, titleEn: r.title_en, titleAr: r.title_ar, messageEn: r.message_en, messageAr: r.message_ar, isRead: Boolean(r.is_read), createdAt: r.created_at });
-const tickets = new Map<string, { role: any; id: string; until: number }>();
+const tickets = new Map<string, { role: any; id: string; until: number; session: string }>();
 
 export function registerPeopleRoutes(api: Api) {
   // ---- Notifications: always the caller's own mailbox
@@ -33,14 +33,15 @@ export function registerPeopleRoutes(api: Api) {
   api.post('/api/notifications/stream-ticket', access.signedIn, (req, res) => {
     for (const [k, t] of tickets) if (t.until < Date.now()) tickets.delete(k);
     const ticket = crypto.randomBytes(24).toString('base64url');
-    tickets.set(hashToken(ticket), { ...mailbox(req.actor!), until: Date.now() + 60_000 });
+    tickets.set(hashToken(ticket), { ...mailbox(req.actor!), until: Date.now() + 60_000, session: readBearer(req)! });
     res.json({ ticket });
   });
-  api.get('/api/notifications/stream', access.public, (req, res) => {
+  api.get('/api/notifications/stream', access.public, async (req, res) => {
     const k = hashToken(String(req.query.ticket ?? ''));
     const t = tickets.get(k);
     tickets.delete(k);
-    if (!t || t.until < Date.now()) throw forbidden();
+    // The session is checked again: it may have ended after the ticket was given out.
+    if (!t || t.until < Date.now() || !(await resolveActor(t.session))) throw forbidden();
     registerNotificationStream(res, t.role, t.id);
   });
   api.post('/api/push/register-token', access.signedIn, async (req, res) => {

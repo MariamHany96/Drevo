@@ -10,7 +10,7 @@ import { resolveCenterPackagePrice } from '../../src/core/booking/pricingPolicy.
 import { calculatePackageSessionsCount, generateShiftTimeSlots, normalizeSessionDurationMinutes, resolveSessionDurationMinutes, sessionDurationToHours } from '../../src/core/booking/sessionDuration.ts';
 import {
   canSeeCenter, computeCustomerPriceEgp, escalateCenterRequestToWhatsapp, getActorContext, getCenterSlaSeconds, getPricingDisplayMode,
-  hideStudentContact, mapDriverRow, mapRequestRow, parseCoordinatesJson, resolveAreaFallbackCoords, sanitizeRequestForRole,
+  firstNameOf, hideStudentContact, mapDriverRow, mapRequestRow, parseCoordinatesJson, resolveAreaFallbackCoords, sanitizeRequestForRole,
 } from './centerShared.ts';
 
 function assertCenterOf(req: Request, centerId: string | null) {
@@ -539,8 +539,8 @@ export function registerRequestRoutes(api: Api) {
           eventType: 'new_request',
           titleEn: `New Student Request in ${b.locationArea || drv.location_area}`,
           titleAr: `طلب تدريب جديد في ${b.locationAreaAr || drv.location_area_ar}`,
-          messageEn: `${student.name} needs ${b.transmission || 'automatic'} training (${b.preferredDate || 'Flexible'}). Accept first in your Requests inbox!`,
-          messageAr: `${student.name} يطلب تدريب قيادة (${b.preferredDate || 'مرن'}). اقبل الطلب أولاً من قائمة الطلبات الواردة!`,
+          messageEn: `${firstNameOf(student.name)} needs ${b.transmission || 'automatic'} training (${b.preferredDate || 'Flexible'}). Accept first in your Requests inbox!`,
+          messageAr: `${firstNameOf(student.name)} يطلب تدريب قيادة (${b.preferredDate || 'مرن'}). اقبل الطلب أولاً من قائمة الطلبات الواردة!`,
         });
       }
     }
