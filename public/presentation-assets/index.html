@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveMate Presentation Asset Collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0044FC;
+      --navy: #0A1230;
+      --slate: #3D4466;
+      --bg: #F6F7FA;
+      --card: #FFFFFF;
+      --border: #E4E7EF;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--navy); margin: 0; padding: 40px 20px; }
+    .max-w { max-width: 1200px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 50px; }
+    h1 { font-size: 36px; font-weight: 900; color: var(--navy); margin: 0 0 12px 0; }
+    p.subtitle { color: var(--slate); font-size: 16px; margin: 0; }
+    section { margin-bottom: 50px; }
+    h2 { font-size: 22px; font-weight: 800; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(10,18,48,0.04); display: flex; flex-direction: column; }
+    .img-wrap { background: #101938; height: 320px; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; }
+    .img-wrap img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 8px; }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--navy); margin: 0 0 8px 0; }
+    .card-filename { font-size: 12px; font-family: monospace; color: #6B7280; margin-bottom: 12px; }
+    .btn { display: inline-block; background: var(--primary); color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; text-align: center; }
+    .btn:hover { background: #0030B8; }
+  </style>
+</head>
+<body>
+  <div class="max-w">
+    <header>
+      <h1>DriveMate Presentation Asset Collection</h1>
+      <p class="subtitle">High-resolution app screenshots and branding logos organized for professional presentations and pitch decks.</p>
+    </header>
+
+    <section>
+      <h2>App Logos & Brand Identity</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="img-wrap" style="background: #FFFFFF; border-bottom: 1px solid var(--border);">
+            <img src="./logo/drivemate_logo_colour.png" alt="DriveMate Logo Colour">
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">Primary Colour Logo</div>
+              <div class="card-filename">logo/drivemate_logo_colour.png</div>
+            </div>
+            <a href="./logo/drivemate_logo_colour.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap" style="background: #0A1230;">
+            <img src="./logo/drivemate_logo_white.png" alt="DriveMate Logo White">
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">White Logo (Dark BG)</div>
+              <div class="card-filename">logo/drivemate_logo_white.png</div>
+            </div>
+            <a href="./logo/drivemate_logo_white.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap" style="background: #FFFFFF; border-bottom: 1px solid var(--border);">
+            <img src="./logo/drivemate_mark_colour.png" alt="DriveMate Mark Colour">
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">Brand Mark Icon</div>
+              <div class="card-filename">logo/drivemate_mark_colour.png</div>
+            </div>
+            <a href="./logo/drivemate_mark_colour.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap" style="background: #0044FC;">
+            <img src="./logo/drivemate_icon.svg" alt="DriveMate Vector SVG">
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">Vector Icon (SVG)</div>
+              <div class="card-filename">logo/drivemate_icon.svg</div>
+            </div>
+            <a href="./logo/drivemate_icon.svg" download class="btn">Download SVG</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>App Screenshots & Key User Journeys</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/01_welcome_auth_screen.png" alt="Welcome & Auth"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">1. Welcome & Biometric Auth</div>
+              <div class="card-filename">screenshots/01_welcome_auth_screen.png</div>
+            </div>
+            <a href="./screenshots/01_welcome_auth_screen.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/02_student_dashboard.png" alt="Student Dashboard"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">2. Student Dashboard Home</div>
+              <div class="card-filename">screenshots/02_student_dashboard.png</div>
+            </div>
+            <a href="./screenshots/02_student_dashboard.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/03_instructor_discovery_map.png" alt="Instructor Map"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">3. Nearby Instructors Map & Radar</div>
+              <div class="card-filename">screenshots/03_instructor_discovery_map.png</div>
+            </div>
+            <a href="./screenshots/03_instructor_discovery_map.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/04_booking_calendar_modal.png" alt="Booking Calendar"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">4. Interactive Booking Calendar</div>
+              <div class="card-filename">screenshots/04_booking_calendar_modal.png</div>
+            </div>
+            <a href="./screenshots/04_booking_calendar_modal.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/05_payment_gateway_instapay.png" alt="Payment InstaPay"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">5. Payment Gateway (InstaPay/Card)</div>
+              <div class="card-filename">screenshots/05_payment_gateway_instapay.png</div>
+            </div>
+            <a href="./screenshots/05_payment_gateway_instapay.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/06_escrow_ledger_drawer.png" alt="Escrow Ledger"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">6. Secure Escrow Ledger</div>
+              <div class="card-filename">screenshots/06_escrow_ledger_drawer.png</div>
+            </div>
+            <a href="./screenshots/06_escrow_ledger_drawer.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/07_moroor_theory_academy.png" alt="Moroor Theory"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">7. Moroor Theory Academy</div>
+              <div class="card-filename">screenshots/07_moroor_theory_academy.png</div>
+            </div>
+            <a href="./screenshots/07_moroor_theory_academy.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/08_skill_passport_view.png" alt="Skill Passport"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">8. Skill Passport Progress</div>
+              <div class="card-filename">screenshots/08_skill_passport_view.png</div>
+            </div>
+            <a href="./screenshots/08_skill_passport_view.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/09_coach_radar_screen.png" alt="Coach Radar"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">9. Driver / Coach Radar App</div>
+              <div class="card-filename">screenshots/09_coach_radar_screen.png</div>
+            </div>
+            <a href="./screenshots/09_coach_radar_screen.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/10_center_management_portal.png" alt="Center Portal"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">10. Training Center Web Portal</div>
+              <div class="card-filename">screenshots/10_center_management_portal.png</div>
+            </div>
+            <a href="./screenshots/10_center_management_portal.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/11_car_care_diagnostics.png" alt="Car Care"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">11. Car Care Diagnostics</div>
+              <div class="card-filename">screenshots/11_car_care_diagnostics.png</div>
+            </div>
+            <a href="./screenshots/11_car_care_diagnostics.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/12_roadside_rescue_sos.png" alt="Roadside Rescue"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">12. Roadside Rescue SOS</div>
+              <div class="card-filename">screenshots/12_roadside_rescue_sos.png</div>
+            </div>
+            <a href="./screenshots/12_roadside_rescue_sos.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/13_cars_marketplace.png" alt="Cars Marketplace"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">13. Certified Cars Marketplace</div>
+              <div class="card-filename">screenshots/13_cars_marketplace.png</div>
+            </div>
+            <a href="./screenshots/13_cars_marketplace.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="img-wrap"><img src="./screenshots/14_digital_garage_logbook.png" alt="Digital Garage"></div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">14. Digital Garage Logbook</div>
+              <div class="card-filename">screenshots/14_digital_garage_logbook.png</div>
+            </div>
+            <a href="./screenshots/14_digital_garage_logbook.png" download class="btn">Download PNG</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

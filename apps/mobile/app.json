@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Drevo",
+    "slug": "drevo-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.drivemate.egypt",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Drevo uses Face ID to unlock the app on this phone.",
+        "NSLocationWhenInUseUsageDescription": "Drevo uses your location to show coaches near you and, when you choose, to share your position with your coach.",
+        "UIBackgroundModes": [
+          "remote-notification"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0044FC"
+      },
+      "package": "app.drivemate.egypt",
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Drevo to use Face ID to unlock the app."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Drevo uses your location to show coaches near you and, when you choose, to share your position with your coach.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0044FC",
+          "sounds": [
+            "./assets/alert.wav"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0044FC"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a878eb55-6c35-43fe-970f-b66f07d6b6e7"
+      }
+    }
+  }
+}

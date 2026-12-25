@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveMate Student App — Comprehensive Product & Feature Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0044FC;
+      --primary-dark: #0030B8;
+      --navy: #0A1230;
+      --slate: #3D4466;
+      --muted: #6B7280;
+      --bg: #F6F7FA;
+      --card: #FFFFFF;
+      --border: #E4E7EF;
+      --emerald: #0B8A4E;
+      --amber: #FFB547;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--navy);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: var(--card);
+      padding: 60px;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(10, 18, 48, 0.08);
+    }
+
+    /* Cover Page */
+    .cover {
+      page-break-after: always;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 0;
+    }
+    .cover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+    }
+    .brand-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .cover-body {
+      margin: 80px 0;
+    }
+    .cover-tag {
+      background: #EBF0FF;
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--navy);
+      margin: 0 0 20px 0;
+      line-height: 1.2;
+    }
+    .cover-subtitle {
+      font-size: 18px;
+      color: var(--slate);
+      max-width: 700px;
+      margin-bottom: 40px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      background: var(--bg);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .meta-item label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .meta-item span {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Document Content */
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 50px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 8px;
+      display: inline-block;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 30px;
+      margin-bottom: 12px;
+    }
+    p {
+      margin-bottom: 16px;
+      color: var(--slate);
+    }
+    ul, ol {
+      margin-bottom: 20px;
+      padding-left: 24px;
+      color: var(--slate);
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .feature-card h4 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: #EBF0FF;
+      color: var(--primary);
+      margin-bottom: 8px;
+      margin-right: 6px;
+    }
+    .badge-emerald {
+      background: #E6F6EE;
+      color: var(--emerald);
+    }
+    .badge-amber {
+      background: #FFF4DC;
+      color: #9A5B00;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: var(--bg);
+      color: var(--navy);
+      font-weight: 700;
+    }
+    td {
+      color: var(--slate);
+    }
+
+    .print-hint {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,68,252,0.3);
+      cursor: pointer;
+      border: none;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .print-hint:hover {
+      background: var(--primary-dark);
+    }
+
+    @media print {
+      body { background: white; }
+      .container { max-width: 100%; margin: 0; padding: 20px; box-shadow: none; border: none; }
+      .print-hint { display: none; }
+      .cover { page-break-after: always; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-hint" onclick="window.print()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+    Save as PDF / Print
+  </button>
+
+  <div class="container">
+    <!-- COVER PAGE -->
+    <div class="cover">
+      <div class="cover-header">
+        <div class="brand-title">DriveMate™ Student App</div>
+        <div style="font-size: 13px; font-weight: 600; color: var(--muted);">Official Product & Feature Documentation</div>
+      </div>
+      <div class="cover-body">
+        <span class="cover-tag">Comprehensive Specification</span>
+        <h1>DriveMate Student App:<br>Complete Ecosystem & User Journey Guide</h1>
+        <p class="cover-subtitle">
+          An exhaustive functional specification detailing every module, user interaction, scheduling workflow, payment escrow mechanism, and automotive life service available in the DriveMate Student App for Egypt.
+        </p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <label>Document Version</label>
+            <span>v3.2 Production</span>
+          </div>
+          <div class="meta-item">
+            <label>Target Audience</label>
+            <span>Students, Partners, Stakeholders & Developers</span>
+          </div>
+          <div class="meta-item">
+            <label>Geographic Scope</label>
+            <span>Cairo, Giza, Alexandria & New Urban Communities</span>
+          </div>
+          <div class="meta-item">
+            <label>Core Technology</label>
+            <span>React 19 / TypeScript / Vite / SQLite / Firebase</span>
+          </div>
+        </div>
+      </div>
+      <div style="border-top: 1px solid var(--border); padding-top: 20px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);">
+        <span>Confidential & Proprietary · DriveMate Egypt</span>
+        <span>Generated: December 2026</span>
+      </div>
+    </div>
+
+    <!-- TABLE OF CONTENTS -->
+    <h2>Table of Contents</h2>
+    <ol style="font-weight: 600; color: var(--navy); margin-bottom: 40px;">
+      <li>Executive Summary & App Purpose</li>
+      <li>Onboarding & Secure Authentication</li>
+      <li>Student Profile & Customization Engine</li>
+      <li>Instructor Discovery & Nearby Radar (GPS & Map View)</li>
+      <li>Booking, Scheduling & Session Management</li>
+      <li>Financial Security: Escrow & Payment Gateways</li>
+      <li>Cancellation & Rescheduling Policies (6h/2h Rules)</li>
+      <li>Moroor Theory Academy & Interactive Exams</li>
+      <li>Skill Passport & Progress Tracking</li>
+      <li>Live Lesson Proximity & Safety Features</li>
+      <li>Expansion into DriveMate Life (Care, Rescue, Marketplace, Garage)</li>
+    </ol>
+
+    <!-- SECTION 1 -->
+    <h2>1. Executive Summary & App Purpose</h2>
+    <p>
+      The <strong>DriveMate Student App</strong> is Egypt’s premier digital platform connecting learner drivers with verified, professional independent instructors and certified training centers. Designed specifically for the Egyptian driving ecosystem (covering New Cairo, Maadi, Sheikh Zayed, Heliopolis, Dokki, and Alexandria), the app solves traditional challenges such as opaque pricing, unverified coaches, lack of safety guarantees, and disorganized scheduling.
+    </p>
+    <p>
+      By digitizing the entire learning journey—from initial mobile verification to theory test preparation, GPS-tracked lessons, escrow-secured payments, and skill certification—DriveMate provides a seamless, transparent, and confidence-building experience for every student.
+    </p>
+
+    <!-- SECTION 2 -->
+    <h2>2. Onboarding & Secure Authentication</h2>
+    <div class="feature-card">
+      <span class="badge">Security</span>
+      <span class="badge badge-emerald">Egyptian Carrier Integrated</span>
+      <h4>Phone OTP Verification</h4>
+      <p>
+        Students register or log in securely using their Egyptian mobile number (+20). The system automatically detects network carriers (Vodafone, Orange, Etisalat, WE) and dispatches a 6-digit SMS verification code. In development/sandbox mode, a master test code (<code>123456</code>) allows instant testing without SMS gateway charges.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="badge">Biometrics</span>
+      <h4>Biometric Quick Login</h4>
+      <p>
+        For returning users, the app supports Face ID and fingerprint biometric authentication via native device bridges, ensuring fast, friction-free, and highly secure access to personal lesson schedules and escrow balances.
+      </p>
+    </div>
+
+    <!-- SECTION 3 -->
+    <h2>3. Student Profile & Customization Engine</h2>
+    <p>
+      During initial onboarding, students configure their training preferences to ensure accurate matching with suitable instructors and vehicles:
+    </p>
+    <ul>
+      <li><strong>Transmission Preference:</strong> Choose between Automatic (أوتوماتيك) or Manual (مانيوال) transmission vehicles.</li>
+      <li><strong>Geographic Location:</strong> Select primary training areas (e.g., New Cairo, Maadi, Zayed, Nasr City, Alexandria) to view local coaches.</li>
+      <li><strong>Gender Filter:</strong> Option to select female-only instructors for female students seeking comfort and privacy.</li>
+      <li><strong>Learning Goals:</strong> Custom tags such as <em>Learn from scratch</em>, <em>Highway confidence</em>, <em>Tight parking mastery</em>, and <em>Night driving experience</em>.</li>
+    </ul>
+
+    <!-- SECTION 4 -->
+    <h2>4. Instructor Discovery & Nearby Radar (GPS & Map View)</h2>
+    <p>
+      The discovery engine allows students to find the perfect instructor using two powerful interfaces:
+    </p>
+    <ul>
+      <li><strong>Interactive Map View:</strong> Real-time map rendering instructors and training centers in the student's vicinity using GPS coordinates.</li>
+      <li><strong>Instructor Cards & Media Slider:</strong> Comprehensive profiles featuring instructor ratings, reviews count, pass rates, vehicle models (e.g., Chery Tiggo, Hyundai Accent, Nissan Sunny), video reels, and photo galleries.</li>
+      <li><strong>Verified Credentials:</strong> Clear display of criminal record checks, valid licenses (رخصة القيادة), and official verification badges.</li>
+    </ul>
+
+    <!-- SECTION 5 -->
+    <h2>5. Booking, Scheduling & Session Management</h2>
+    <p>
+      DriveMate offers flexible single-session and multi-session package booking:
+    </p>
+    <ul>
+      <li><strong>Interactive Calendar:</strong> View available time slots across 3 daily shifts (Morning, Evening, Night).</li>
+      <li><strong>Multi-Session Packages:</strong> Book bundled packages (5 or 10 hours) with discounted rates and scheduled weekly slots.</li>
+      <li><strong>Instant Confirmation:</strong> Automated instant booking confirmation with meeting point pins and direct chat access.</li>
+    </ul>
+
+    <!-- SECTION 6 -->
+    <h2>6. Financial Security: Escrow & Payment Gateways</h2>
+    <div class="feature-card">
+      <span class="badge badge-emerald">Zero Risk</span>
+      <h4>Escrow Protection</h4>
+      <p>
+        Student funds are held safely in a secure escrow account during lesson bookings. Funds are only released to the instructor or training center after the lesson is successfully completed and verified via GPS and OTP.
+      </p>
+    </div>
+    <p>
+      <strong>Supported Payment Methods:</strong> InstaPay (direct mobile peer-to-peer transfer), Paymob credit/debit card gateway, Fawry reference codes, and mobile wallet transfers (Vodafone Cash, Orange Cash, etc.).
+    </p>
+
+    <!-- SECTION 7 -->
+    <h2>7. Cancellation & Rescheduling Policies (6h/2h Rules)</h2>
+    <p>
+      To protect both students and instructors from sudden no-shows, DriveMate enforces a transparent cancellation policy:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Time Before Lesson</th>
+          <th>Cancellation & Rescheduling Rule</th>
+          <th>Financial Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>&gt; 6 Hours</strong></td>
+          <td>Free rescheduling or cancellation</td>
+          <td>100% refund to student wallet or instant rescheduling</td>
+        </tr>
+        <tr>
+          <td><strong>2 to 6 Hours</strong></td>
+          <td>Rescheduling locked; cancellation allowed with fee</td>
+          <td>50% refund to student, 50% compensation to instructor/center</td>
+        </tr>
+        <tr>
+          <td><strong>&lt; 2 Hours</strong></td>
+          <td>Strictly locked; no cancellation or refund</td>
+          <td>Full lesson fee retained as compensation for fleet downtime</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 8 -->
+    <h2>8. Moroor Theory Academy & Interactive Exams</h2>
+    <p>
+      The app includes a dedicated theoretical academy to prepare students for the official Egyptian Traffic Department (المرور) computerised exam:
+    </p>
+    <ul>
+      <li><strong>Traffic Sign Library:</strong> Comprehensive guides to Egyptian road signs categorized into Warning, Prohibitory, Mandatory, and Informational signs.</li>
+      <li><strong>Educational Posters:</strong> High-resolution visual guides covering engine bays, braking systems, cooling fluids, and common mechanical faults.</li>
+      <li><strong>Mock Exams:</strong> Timed multiple-choice theory exams simulating the official Moroor test with instant grading and detailed answer explanations.</li>
+    </ul>
+
+    <!-- SECTION 9 -->
+    <h2>9. Skill Passport & Progress Tracking</h2>
+    <p>
+      The <strong>Skill Passport</strong> provides a gamified, structured breakdown of driver competency across key milestones:
+    </p>
+    <ul>
+      <li>Basic vehicle controls & mirror adjustments</li>
+      <li>Smooth acceleration, braking & gear shifting</li>
+      <li>Roundabout navigation & lane discipline</li>
+      <li>Parallel parking & garage reversing</li>
+      <li>High-speed highway merging & defensive driving</li>
+    </ul>
+
+    <!-- SECTION 10 -->
+    <h2>10. Live Lesson Proximity & Safety Features</h2>
+    <p>
+      During active lessons, students benefit from real-time tracking and safety features:
+    </p>
+    <ul>
+      <li><strong>GPS Proximity Tracker:</strong> Live tracking of instructor arrival and lesson route.</li>
+      <li><strong>Meeting Point Chat:</strong> In-app messaging and quick coordinates sharing for exact pickup spots.</li>
+      <li><strong>Emergency SOS:</strong> Instant emergency assistance button linking to roadside rescue and emergency contacts.</li>
+    </ul>
+
+    <!-- SECTION 11 -->
+    <h2>11. Expansion into DriveMate Life</h2>
+    <p>
+      Beyond driving school, the ecosystem expands into <strong>DriveMate Life</strong>, offering lifetime automotive services directly from the app:
+    </p>
+    <ul>
+      <li><strong>Car Care Diagnostics:</strong> Dashboard warning light decoder and service center booking.</li>
+      <li><strong>Roadside Rescue SOS:</strong> 24/7 emergency dispatch for towing, battery jump-starts, tire changes, and fuel delivery.</li>
+      <li><strong>Certified Cars Marketplace:</strong> Buy and sell pre-owned cars backed by 150-point inspection certificates.</li>
+      <li><strong>Digital Garage Logbook:</strong> Track maintenance history, oil changes, insurance renewals, and license expiry dates.</li>
+    </ul>
+
+  </div>
+
+</body>
+</html>

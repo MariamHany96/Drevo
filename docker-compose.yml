@@ -1,0 +1,36 @@
+# A local copy of the deployed setup: PostgreSQL + the built server, with TEST payments.
+#   docker compose up --build      then open http://localhost:3000
+# This is for trying things out. It is not a production configuration.
+# Student sign-in needs a text-message provider here: put its keys in .env (they are read below).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: drevo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: drevo
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drevo -d drevo"]
+      interval: 3s
+      retries: 20
+  migrate:
+    build: .
+    env_file: [{ path: .env, required: false }]
+    command: ["node", "server/scripts/migrate.ts", "up"]
+    environment: &env
+      NODE_ENV: development
+      APP_ENV: staging
+      PAYMENT_MODE: mock
+      DATABASE_URL: postgres://drevo:${POSTGRES_PASSWORD:-local-only}@db:5432/drevo
+    depends_on:
+      db: { condition: service_healthy }
+  app:
+    build: .
+    env_file: [{ path: .env, required: false }]
+    environment: *env
+    ports: ["3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+volumes:
+  db:

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="drevoBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0044FC" />
+      <stop offset="100%" stop-color="#002BB8" />
+    </linearGradient>
+    <linearGradient id="drevoArrow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB020" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#drevoBg)" />
+  <path
+    d="M150 132 H286 C356 132 406 184 406 256 C406 328 356 380 286 380 H164 L214 316 H282 C318 316 342 292 342 256 C342 220 318 196 282 196 H128 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M104 384 C122 308 148 258 214 252 L242 252 L212 288 C176 296 146 334 114 384 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M214 214 L298 256 L214 298 L232 256 Z"
+    fill="url(#drevoArrow)"
+  />
+</svg>

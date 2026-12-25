@@ -1,0 +1,12 @@
+.git
+.github
+.env*
+.data
+node_modules
+dist
+backups
+apps
+design
+tests
+docs
+*.md

@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Drevo — Learn. Drive. Go.",
+  "short_name": "Drevo",
+  "description": "Drevo connects learners with verified driving coaches in Egypt, roadside rescue, car care diagnostics, and certified vehicles.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0044FC",
+  "background_color": "#F6F7FA",
+  "categories": ["education", "automotive", "travel"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

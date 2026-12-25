@@ -1,0 +1,348 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-arabic: 'Cairo', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --dm-surface-canvas: #F6F7FA;
+    --dm-surface-card: #FFFFFF;
+    --dm-surface-subtle: #F0F2F7;
+    --dm-border-subtle: #E4E7EF;
+    --dm-border-strong: #C9CEDB;
+    --dm-ink: #0A1230;
+    --dm-ink-soft: #3D4466;
+    --dm-ink-muted: #5F6582;
+
+    --dm-primary: #0044FC;
+    --dm-primary-hover: #0030B8;
+    --dm-primary-soft: #EBF0FF;
+    --dm-primary-ring: #D6E0FF;
+    --dm-emerald: #0B7A4B;
+    --dm-emerald-soft: #E6F5EC;
+    --dm-amber: #FFB547;
+    --dm-amber-soft: #FFF4DC;
+    --dm-rose: #B42318;
+    --dm-rose-soft: #FDECEA;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    background-color: var(--dm-surface-canvas);
+    color: var(--dm-ink);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    overflow-x: clip;
+    min-height: 100%;
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  [dir="rtl"],
+  [dir="rtl"] body,
+  [dir="rtl"] .font-sans,
+  [dir="rtl"] *:not(code):not(pre),
+  [dir="rtl"] button,
+  [dir="rtl"] input:not([dir="ltr"]),
+  [dir="rtl"] select,
+  [dir="rtl"] textarea,
+  html[lang="ar"],
+  html[lang="ar"] body {
+    font-family: 'Cairo', var(--font-arabic), system-ui, sans-serif !important;
+  }
+
+  [dir="rtl"] * {
+    letter-spacing: 0 !important;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono), 'Cairo', sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [dir="rtl"] .font-mono {
+    font-family: 'Cairo', var(--font-mono), sans-serif !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #0044FC;
+    outline-offset: 2px;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #0044FC !important;
+    box-shadow: 0 0 0 4px #D6E0FF;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #6B7189;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Drevo brand headers & surfaces */
+.dm-authhead, .yd-authhead {
+  background: linear-gradient(155deg, #0030B8 0%, #0044FC 55%, #3366FF 100%);
+}
+
+.dm-herohead, .yd-herohead {
+  background-color: #0044FC;
+  background-image: linear-gradient(155deg, rgba(0, 48, 184, 0.90) 0%, rgba(0, 68, 252, 0.86) 55%, rgba(51, 102, 255, 0.90) 100%), url('./assets/drevo/cardBg.jpg');
+  background-position: right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.yd-cardbg {
+  background: #0044FC url('./assets/drevo/cardBg.jpg') right center/cover no-repeat;
+}
+
+.dm-passport-bg, .yd-passport-bg {
+  background: linear-gradient(145deg, #0A1230 0%, #10205A 52%, #0044FC 100%);
+}
+
+.yd-cardshade {
+  background: linear-gradient(90deg, rgba(0,26,120,.38) 0%, rgba(0,26,120,.12) 55%, rgba(0,26,120,0) 80%);
+}
+[dir="rtl"] .yd-cardshade {
+  background: linear-gradient(270deg, rgba(0,26,120,.5) 0%, rgba(0,26,120,.3) 70%, rgba(0,26,120,.2) 100%);
+}
+
+[dir="rtl"] .yd-flip {
+  transform: scaleX(-1);
+}
+
+.yd-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.yd-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #FFB547 var(--p, 0%), rgba(255,255,255,.35) var(--p, 0%));
+}
+.yd-seek::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.35);
+}
+.yd-seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: #FFB547;
+}
+.yd-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  margin-top: -6px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+.yd-seek::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.dm-press, .yd-press {
+  transition: transform 0.12s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.12s;
+}
+.dm-press:active:not([disabled]), .yd-press:active:not([disabled]) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yd-row:hover {
+    background: #F6F7FA !important;
+  }
+}
+
+@keyframes ydPush {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ydPushR {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ydFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ydSheet {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes ydRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ydPop {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ydMark {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ydLoad {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ydShimmer {
+  0% { background-position: -300px 0; }
+  100% { background-position: 300px 0; }
+}
+@keyframes ydRing {
+  0% { box-shadow: 0 0 0 0 rgba(0,68,252,0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(0,68,252,0); }
+}
+@keyframes ydPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes ydSpot {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.yd-push {
+  animation: ydPush 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+}
+[dir="rtl"] .yd-push {
+  animation-name: ydPushR;
+}
+
+.yd-tab {
+  animation: ydFade 0.14s ease;
+}
+
+.yd-skel {
+  background: linear-gradient(90deg, #E4E7EF 0, #F1F3F8 50%, #E4E7EF 100%);
+  background-size: 600px 100%;
+  animation: ydShimmer 1.2s infinite;
+}
+
+.dm-animate-in, .yd-fade {
+  animation: ydFade 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dm-sheet-in, .yd-sheet {
+  animation: ydSheet 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.yd-rise {
+  animation: ydRise 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.yd-toast {
+  animation: ydRise 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.yd-pop {
+  animation: ydPop 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.yd-mark {
+  animation: ydMark 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.yd-load {
+  transform-origin: left center;
+  animation: ydLoad 1.6s linear both;
+}
+
+.yd-ring {
+  animation: ydRing 1.4s ease-out infinite;
+}
+
+.yd-pulse {
+  animation: ydPulse 1.6s ease-in-out infinite;
+}
+
+.yd-spot {
+  animation: ydSpot 0.2s ease;
+  transition: left 0.28s cubic-bezier(0.77, 0, 0.175, 1), top 0.28s cubic-bezier(0.77, 0, 0.175, 1), width 0.28s cubic-bezier(0.77, 0, 0.175, 1), height 0.28s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.yd-card-shadow {
+  box-shadow: 0 16px 40px rgba(10, 18, 48, 0.12);
+}
+
+.yd-card-subtle {
+  box-shadow: 0 2px 8px rgba(10, 18, 48, 0.04);
+}
+
+/* Custom scrollbars for clean mobile & desktop appearance */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(95, 101, 130, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(95, 101, 130, 0.45);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
