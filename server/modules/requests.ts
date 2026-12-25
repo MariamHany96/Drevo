@@ -10,7 +10,7 @@ import { resolveCenterPackagePrice } from '../../src/core/booking/pricingPolicy.
 import { calculatePackageSessionsCount, generateShiftTimeSlots, normalizeSessionDurationMinutes, resolveSessionDurationMinutes, sessionDurationToHours } from '../../src/core/booking/sessionDuration.ts';
 import {
   canSeeCenter, computeCustomerPriceEgp, escalateCenterRequestToWhatsapp, getActorContext, getCenterSlaSeconds, getPricingDisplayMode,
-  mapDriverRow, mapRequestRow, parseCoordinatesJson, resolveAreaFallbackCoords, sanitizeRequestForRole,
+  hideStudentContact, mapDriverRow, mapRequestRow, parseCoordinatesJson, resolveAreaFallbackCoords, sanitizeRequestForRole,
 } from './centerShared.ts';
 
 function assertCenterOf(req: Request, centerId: string | null) {
@@ -925,7 +925,8 @@ export function registerRequestRoutes(api: Api) {
   api.get('/api/drivers/:driverId/open-requests', access.instructorSelf, async (req, res) => {
     const driver = await db.prepare('SELECT * FROM instructors WHERE id = ?').get(req.params.driverId) as any;
     if (!driver) return res.status(404).json({ error: 'Driver not found' });
-    if (driver.provider_type === 'center_driver') {
+    // The same rule as answering a request: only approved independent coaches see students' requests.
+    if (driver.status !== 'active' || !driver.verified || driver.provider_type !== 'independent') {
       return res.json([]);
     }
 
@@ -951,7 +952,7 @@ export function registerRequestRoutes(api: Api) {
       return areaMatch && transMatch;
     });
 
-    res.json(await Promise.all(matching.map(mapRequestRow)));
+    res.json((await Promise.all(matching.map(mapRequestRow))).map(hideStudentContact));
   });
 
   api.post('/api/driver-requests/:id/respond', access.signedIn, async (req, res) => {
@@ -1082,6 +1083,6 @@ export function registerRequestRoutes(api: Api) {
     });
 
     const updated = await db.prepare('SELECT * FROM center_booking_requests WHERE id = ?').get(currentPre.id);
-    res.json({ success: true, request: await mapRequestRow(updated) });
+    res.json({ success: true, request: hideStudentContact(await mapRequestRow(updated)) });
   });
 }

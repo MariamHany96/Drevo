@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { admin, as, built, buy, center, coach, db, http, order, prepare, student } from './helpers.ts';
+import { admin, as, built, buy, center, coach, day, db, http, order, prepare, slot, student } from './helpers.ts';
 
 beforeAll(prepare);
 
@@ -90,6 +90,34 @@ describe('people see only their own data', () => {
     expect((await http().get(`/api/instructors/${c.id}`)).status).toBe(404);
     expect((await http().get('/api/instructors')).body.map((x: any) => x.id)).not.toContain(c.id);
     expect((await http().get(`/api/centers/${k.id}`)).status).toBe(404);
+  });
+});
+
+describe('open lesson requests', () => {
+  const ask = (s: any) => as(s).post('/api/center-requests', { broadcast: true, packageId: 'pkg-foundation', locationArea: 'Maadi & Degla', locationAreaAr: 'المعادي ودجلة', transmission: 'automatic', preferredDate: day(4), preferredTime: slot(10), amountEgp: 1 });
+  it('are closed to coaches who are not approved', async () => {
+    const s = await student('Laila Mostafa');
+    expect((await ask(s)).body.success).toBe(true);
+    for (const status of ['pending', 'rejected', 'docs_requested']) {
+      const c = await coach({ status });
+      const res = await as(c).get(`/api/drivers/${c.id}/open-requests`);
+      expect(res.status, status).toBe(200);
+      expect(res.body, status).toEqual([]);
+    }
+    const unverified = await coach();
+    await db.prepare('UPDATE instructors SET verified = 0 WHERE id = ?').run(unverified.id);
+    expect((await as(unverified).get(`/api/drivers/${unverified.id}/open-requests`)).body).toEqual([]);
+  });
+  it('hide who the student is until the student chooses a coach', async () => {
+    const s = await student('Laila Mostafa'), c = await coach();
+    await ask(s);
+    const rows = await db.prepare("SELECT id FROM center_booking_requests WHERE student_id = ? AND provider_type = 'independent'").all(s.id);
+    const res = await as(c).get(`/api/drivers/${c.id}/open-requests`);
+    const mine = res.body.find((r: any) => r.id === rows[0].id);
+    expect(mine).toMatchObject({ studentName: 'Laila', studentPhone: '', studentId: '' });
+    const accepted = await as(c).post(`/api/driver-requests/${mine.id}/respond`, { action: 'accept', preferredSlot: { date: day(4), timeSlot: slot(10) } });
+    expect(accepted.body.success, JSON.stringify(accepted.body)).toBe(true);
+    for (const body of [res.body, accepted.body]) for (const secret of [s.phone, s.id, 'Mostafa']) expect(JSON.stringify(body)).not.toContain(secret);
   });
 });
 

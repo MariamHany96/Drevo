@@ -316,7 +316,9 @@ describe('training centre requests', () => {
   it('an independent coach answers only as themselves', async () => {
     const s = await student(), c1 = await coach(), c2 = await coach({ status: 'pending' });
     await ask(s);
-    const open = (await as(c1).get(`/api/drivers/${c1.id}/open-requests`)).body.find((x: any) => x.studentId === s.id);
+    // The list hides who the student is, so the test finds its own request in the database.
+    const row = await db.prepare("SELECT id FROM center_booking_requests WHERE student_id = ? AND provider_type = 'independent'").get(s.id);
+    const open = (await as(c1).get(`/api/drivers/${c1.id}/open-requests`)).body.find((x: any) => x.id === row.id);
     expect((await as(c2).post(`/api/driver-requests/${open.id}/respond`, { action: 'accept', driverId: c1.id })).status).toBe(403);
     const ok = await as(c1).post(`/api/driver-requests/${open.id}/respond`, { action: 'accept', driverId: 'someone' });
     expect(ok.body.request.proposedDrivers[0].driverId).toBe(c1.id);

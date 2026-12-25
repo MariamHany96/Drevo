@@ -321,6 +321,19 @@ export function sanitizeRequestForRole(mapped: Awaited<ReturnType<typeof mapRequ
   return mapped;
 }
 
+/** An open request as a coach sees it before the student has chosen them: enough to decide, nothing to reach the student with. */
+export function hideStudentContact(mapped: Awaited<ReturnType<typeof mapRequestRow>>) {
+  return {
+    ...mapped,
+    studentId: '',
+    studentName: String(mapped.studentName || '').trim().split(/\s+/)[0],
+    studentPhone: '',
+    whatsappTargetPhone: undefined,
+    whatsappMessagePreview: undefined,
+    whatsappLink: undefined,
+  };
+}
+
 export async function escalateCenterRequestToWhatsapp(
   requestRow: any,
   triggerMode: 'auto_sla' | 'manual_admin' = 'auto_sla'
