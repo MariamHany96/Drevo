@@ -61,14 +61,14 @@ export async function resolveActor(token: string): Promise<Actor | null> {
     if (s) actor = { type: 'student', id: s.id, name: s.name, phone: s.phone, student: s };
   } else if (row.subject_type === 'instructor') {
     const i = await db
-      .prepare("SELECT * FROM instructors WHERE id = ? AND deleted_at IS NULL AND status <> 'deleted'")
+      .prepare("SELECT * FROM instructors WHERE id = ? AND deleted_at IS NULL AND status NOT IN ('deleted', 'suspended')")
       .get(row.subject_id);
     if (i) actor = { type: 'instructor', id: i.id, name: i.name, phone: i.phone, centerId: i.center_id ?? undefined, instructor: i };
   } else if (row.subject_type === 'admin') {
     const a = await db.prepare('SELECT * FROM admin_users WHERE id = ? AND active = 1').get(row.subject_id);
     if (a) actor = { type: 'admin', id: a.id, name: a.display_name };
   } else if (row.subject_type === 'center_user') {
-    const u = await db.prepare('SELECT * FROM center_users WHERE id = ? AND active = 1').get(row.subject_id);
+    const u = await db.prepare("SELECT u.* FROM center_users u JOIN training_centers c ON c.id = u.center_id WHERE u.id = ? AND u.active = 1 AND c.status <> 'suspended'").get(row.subject_id);
     if (u) actor = { type: 'center_user', id: u.id, name: u.display_name, centerId: u.center_id, centerRole: u.role };
   } else if (row.subject_type === 'phone') {
     actor = { type: 'phone', id: row.subject_id, name: '', phone: row.subject_id };

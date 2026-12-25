@@ -87,6 +87,40 @@ describe('coach accounts', () => {
   });
 });
 
+describe('suspension', () => {
+  it('signs a coach out at once and refuses a new sign-in until the coach is active again', async () => {
+    const c = await coach(), a = await admin();
+    expect((await as(c).get('/api/auth/me')).status).toBe(200);
+    await as(a).put(`/api/instructors/${c.id}/status`, { status: 'suspended', verified: false });
+    expect((await as(c).get('/api/auth/me')).status).toBe(401);
+    expect((await as(c).get(`/api/instructors/${c.id}/earnings`)).status).toBe(401);
+    const v = await verify(c.phone, (await send(c.phone)).body.testOtpCode);
+    expect([v.status, v.body.code, v.body.token]).toEqual([403, 'ACCOUNT_SUSPENDED', undefined]);
+    await as(a).put(`/api/instructors/${c.id}/status`, { status: 'active', verified: true });
+    expect((await as(c).get('/api/auth/me')).status).toBe(401); // the old session stays ended
+    await db.prepare('DELETE FROM otp_challenges WHERE phone = ?').run(c.phone);
+    expect((await verify(c.phone, (await send(c.phone)).body.testOtpCode)).status).toBe(200);
+  });
+  it('signs a centre out at once and refuses a new sign-in', async () => {
+    const k = await center(), a = await admin();
+    const login = () => http().post('/api/center/auth/login').send({ username: k.username, password: 'center password 1' });
+    expect((await login()).status).toBe(200);
+    expect((await as(a).put(`/api/centers/${k.id}/admin`, { status: 'suspended' })).status).toBe(200);
+    expect((await as(k).get('/api/center/auth/me')).status).toBe(401);
+    expect([(await login()).status, (await login()).body.code]).toEqual([403, 'ACCOUNT_SUSPENDED']);
+  });
+  it('blocks a suspended account even if its session was never ended', async () => {
+    const c = await coach({ status: 'suspended' }), k = await center({ status: 'suspended' });
+    for (const who of [c, k]) expect((await as(who).get('/api/auth/me')).status).toBe(401);
+  });
+  it('coaches and centres still waiting for approval can sign in', async () => {
+    for (const status of ['pending', 'rejected', 'docs_requested']) {
+      const c = await coach({ status }), k = await center({ status });
+      for (const who of [c, k]) expect((await as(who).get('/api/auth/me')).status, status).toBe(200);
+    }
+  });
+});
+
 describe('staff sign-in', () => {
   it('admin needs the right password and, when set, the authenticator code', async () => {
     const a = await admin(), email = `${a.id}@example.test`.toLowerCase();

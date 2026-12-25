@@ -33,6 +33,10 @@ export function registerNotificationStream(res: Response, role: RecipientRole, r
     clients.delete(client);
   });
 }
+/** Ends the open streams of one recipient, for example when their account is suspended. */
+export function closeStreamsFor(recipientId: string) {
+  for (const c of clients) if (c.recipientId === recipientId) c.res.end();
+}
 export function closeAllStreams() {
   for (const c of clients) c.res.end();
   clients.clear();

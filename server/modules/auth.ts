@@ -3,7 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import type { Express } from 'express';
 import { env } from '../config/env.ts';
 import { db, isUniqueViolation, lock, withTransaction } from '../db/client.ts';
-import { badRequest, conflict, errorBody, forbidden, HttpError, unauthorized } from '../http/errors.ts';
+import { badRequest, conflict, errorBody, forbidden, HttpError, suspended, unauthorized } from '../http/errors.ts';
 import { access, type Api } from '../http/router.ts';
 import { audit, createSession, readBearer, revokeAllSessions, revokeSession } from '../http/session.ts';
 import { hashPassword, verifyPassword } from '../services/passwords.ts';
@@ -102,6 +102,7 @@ export function registerAuthRoutes(api: Api) {
 
     const student = await db.prepare('SELECT * FROM students WHERE phone = ? AND deleted_at IS NULL').get(m.e164);
     const coach = student ? null : await db.prepare("SELECT * FROM instructors WHERE phone = ? AND deleted_at IS NULL AND status <> 'deleted'").get(m.e164);
+    if (coach?.status === 'suspended') throw suspended();
     const session = student ? await createSession('student', student.id) : coach ? await createSession('instructor', coach.id) : await createSession('phone', m.e164);
     res.json({
       success: true, verified: true, phone: m.e164, token: session.token, expiresAt: session.expiresAt,
@@ -199,8 +200,10 @@ export function registerAuthRoutes(api: Api) {
       const r = await db.prepare('SELECT * FROM center_users WHERE lower(username) = ? AND active = 1').get(username);
       return (await verifyPassword(String(req.body?.password ?? ''), r?.password_hash)) ? r : null;
     });
+    const c = await db.prepare('SELECT * FROM training_centers WHERE id = ?').get(u.center_id);
+    if (c?.status === 'suspended') throw suspended();
     const s = await createSession('center_user', u.id);
-    res.json({ success: true, token: s.token, expiresAt: s.expiresAt, user: mapCenterUserRow(u), center: await mapCenterRow(await db.prepare('SELECT * FROM training_centers WHERE id = ?').get(u.center_id)) });
+    res.json({ success: true, token: s.token, expiresAt: s.expiresAt, user: mapCenterUserRow(u), center: await mapCenterRow(c) });
   });
   api.get('/api/center/auth/me', access.signedIn, async (req, res) => {
     if (req.actor!.type !== 'center_user') throw unauthorized();
