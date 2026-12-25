@@ -91,7 +91,6 @@ export const CenterPortalScreen: React.FC = () => {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -612,6 +611,7 @@ export const CenterPortalScreen: React.FC = () => {
                 label={isRtl ? 'كلمة المرور:' : 'Password:'}
                 value={loginPassword}
                 onChangeText={setLoginPassword}
+                password
                 placeholder="••••••••"
                 ltrValue
                 isRtl={isRtl}
@@ -686,6 +686,7 @@ export const CenterPortalScreen: React.FC = () => {
                 label={isRtl ? 'كلمة مرور مدير المركز (اختياري):' : 'Center Admin Password (Optional):'}
                 value={regAdminPassword}
                 onChangeText={setRegAdminPassword}
+                password
                 placeholder="••••••••"
                 ltrValue
                 isRtl={isRtl}
@@ -1499,6 +1500,7 @@ export const CenterPortalScreen: React.FC = () => {
             label={isRtl ? 'كلمة المرور:' : 'Password:'}
             value={teamPassword}
             onChangeText={setTeamPassword}
+            password
             placeholder="••••••••"
             ltrValue
             isRtl={isRtl}

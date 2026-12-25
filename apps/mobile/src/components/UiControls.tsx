@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   type KeyboardTypeOptions,
   type ViewStyle,
 } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { DREVO_COLORS, DREVO_RADII, DREVO_SHADOWS, rtlRow, rtlText } from '../theme/drevoTheme';
 
 interface ButtonProps {
@@ -109,6 +110,8 @@ interface TextInputFieldProps {
   multiline?: boolean;
   numberOfLines?: number;
   editable?: boolean;
+  /** Hides what is typed, with a button to show it. */
+  password?: boolean;
   style?: ViewStyle;
 }
 
@@ -124,10 +127,14 @@ export const TextInputField: React.FC<TextInputFieldProps> = ({
   helperText,
   multiline = false,
   editable = true,
+  password = false,
   style,
-}) => (
+}) => {
+  const [shown, setShown] = useState(false);
+  return (
   <View style={[styles.inputGroup, style]}>
     {label ? <Text style={[styles.inputLabel, rtlText(isRtl)]}>{label}</Text> : null}
+    <View>
     <TextInput
       value={value}
       onChangeText={onChangeText}
@@ -136,22 +143,37 @@ export const TextInputField: React.FC<TextInputFieldProps> = ({
       keyboardType={keyboardType}
       multiline={multiline}
       editable={editable}
+      {...(password ? { secureTextEntry: !shown, autoCapitalize: 'none' as const, autoCorrect: false, spellCheck: false } : {})}
       style={[
         styles.inputBox,
         multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 },
         ltrValue
           ? { textAlign: 'left', writingDirection: 'ltr' }
           : rtlText(isRtl),
+        password ? (isRtl ? { paddingLeft: 44 } : { paddingRight: 44 }) : undefined,
         error ? { borderColor: DREVO_COLORS.crimson } : undefined,
       ]}
     />
+    {password ? (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={isRtl ? 'إظهار أو إخفاء كلمة المرور' : 'Toggle password visibility'}
+        activeOpacity={0.75}
+        onPress={() => setShown((v) => !v)}
+        style={[styles.eyeBtn, isRtl ? { left: 0 } : { right: 0 }]}
+      >
+        {shown ? <EyeOff size={16} color={DREVO_COLORS.inkMuted} /> : <Eye size={16} color={DREVO_COLORS.inkMuted} />}
+      </TouchableOpacity>
+    ) : null}
+    </View>
     {error ? (
       <Text style={[styles.errorText, rtlText(isRtl)]}>{error}</Text>
     ) : helperText ? (
       <Text style={[styles.helperText, rtlText(isRtl)]}>{helperText}</Text>
     ) : null}
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   btn: {
@@ -181,6 +203,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: DREVO_COLORS.ink,
+  },
+  eyeBtn: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorText: {
     fontSize: 11,
