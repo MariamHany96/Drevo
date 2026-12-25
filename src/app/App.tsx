@@ -11,7 +11,8 @@ import { OfflineIndicator } from '@platform/pwa/PWAInstallButton';
 // The portals are large, so visitors download them only when they open them.
 const AdminWebPortal = lazy(() => import('@features/admin/AdminWebPortal').then((m) => ({ default: m.AdminWebPortal })));
 const CenterWebPortal = lazy(() => import('@features/center/CenterWebPortal').then((m) => ({ default: m.CenterWebPortal })));
-const CenterPitchDemoView = lazy(() => import('@features/demo/CenterPitchDemoView').then((m) => ({ default: m.CenterPitchDemoView })));
+// Read directly, so a build without the preview setting leaves the demo and its speaker notes out.
+const CenterPitchDemoView = import.meta.env.VITE_PREVIEW_FEATURES !== 'true' ? null : lazy(() => import('@features/demo/CenterPitchDemoView').then((m) => ({ default: m.CenterPitchDemoView })));
 
 function isDemoLocation(): boolean {
   if (!PREVIEW_FEATURES || typeof window === 'undefined') return false;
@@ -35,7 +36,7 @@ function AppCoordinator({
   const { role, isRtl, accountKind } = useApp();
   const isNative = isNativePlatform();
 
-  if (showDemo) {
+  if (showDemo && CenterPitchDemoView) {
     return <CenterPitchDemoView onExitDemo={onCloseDemo} />;
   }
 
