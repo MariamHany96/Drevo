@@ -339,6 +339,36 @@ interface AppContextType {
   deleteAccount: () => Promise<{ success: boolean; error?: string; errorAr?: string }>;
 }
 
+/** A coach profile before anyone signs in, and again after sign-out. */
+const EMPTY_COACH: Instructor = {
+  id: '',
+  name: '',
+  nameAr: '',
+  avatar: '',
+  rating: 5.0,
+  reviewsCount: 0,
+  phone: '',
+  vehicleModel: '',
+  vehicleYear: 2024,
+  transmission: 'automatic',
+  locationArea: '',
+  locationAreaAr: '',
+  hourlyRateEgp: 350,
+  bio: '',
+  bioAr: '',
+  verified: false,
+  status: 'pending',
+  badges: [],
+  nationalIdNumber: '',
+  licenseNumber: '',
+  rokhsaExpiry: '',
+  criminalRecordChecked: false,
+  completedLessons: 0,
+  passRate: 100,
+  cancellationRate: 0,
+  penaltyFinesTotalEgp: 0,
+  rejectionCount30Days: 0,
+};
 const NO_TOTALS: FinanceTotals = { collectedEgp: 0, keptForLessonsEgp: 0, settledEgp: 0, refundedEgp: 0 };
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -380,35 +410,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeSession, setActiveSession] = useState<LessonSession | null>(null);
   const [hasGraduated, setHasGraduated] = useState<boolean>(false);
 
-  const [instructorProfile, setInstructorProfile] = useState<Instructor>({
-    id: '',
-    name: '',
-    nameAr: '',
-    avatar: '',
-    rating: 5.0,
-    reviewsCount: 0,
-    phone: '',
-    vehicleModel: '',
-    vehicleYear: 2024,
-    transmission: 'automatic',
-    locationArea: '',
-    locationAreaAr: '',
-    hourlyRateEgp: 350,
-    bio: '',
-    bioAr: '',
-    verified: false,
-    status: 'pending',
-    badges: [],
-    nationalIdNumber: '',
-    licenseNumber: '',
-    rokhsaExpiry: '',
-    criminalRecordChecked: false,
-    completedLessons: 0,
-    passRate: 100,
-    cancellationRate: 0,
-    penaltyFinesTotalEgp: 0,
-    rejectionCount30Days: 0,
-  });
+  const [instructorProfile, setInstructorProfile] = useState<Instructor>(EMPTY_COACH);
 
   const [instructorEarnings, setInstructorEarnings] = useState({
     totalEgp: 0,
@@ -835,23 +837,32 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setPendingInstructors(insts.filter((i) => i.status !== 'active' || !i.verified));
   };
 
+  /** Goes up at every sign-out. An answer that was asked for before it belongs to the old account and is dropped. */
+  const accountEpoch = useRef(0);
   /** Clears everything that belongs to one account, so the next person never sees it. */
   const clearAccountData = () => {
+    accountEpoch.current++;
     setAccountKind('guest');
     setFinanceTotals(NO_TOTALS);
     setPackagePass(null); setActiveSession(null); setLessons([]); setSkills(INITIAL_SKILLS); setPayments([]); setLedgerEntries([]); setCenterRequests([]); setPartnerNotifications([]);
     setRejectionRecords([]); setDisputes([]); setWhatsappLogs([]); setRescheduleNotifications([]); setActiveReschedulePrompt(null); setPendingInstructors([]);
     setInstructorEarnings({ totalEgp: 0, pendingPayoutEgp: 0, completedCount: 0 });
     setStudentProfile({ name: '', phone: '', gender: '', area: 'New Cairo & 5th Settlement', areaAr: 'التجمع الخامس والقاهرة الجديدة', transmission: 'automatic', goals: [], goalsAr: [], idVerified: false, onboarded: false, completedHours: 0, totalRequiredHours: 20 });
-    setInstructorProfile((prev) => ({ ...prev, id: '', name: '', nameAr: '', phone: '', avatar: '', nationalIdNumber: '', licenseNumber: '' }));
+    setInstructorProfile(EMPTY_COACH);
+    setHasGraduated(false);
+    setShowPaymentModal(false); setPendingPaymentPackage(null); setShowMultiSessionModal(false); setShowEscrowLedgerDrawer(false);
   };
 
   /** Loads what this account may see, and nothing else. */
   const refreshAccount = async (known?: Awaited<ReturnType<typeof loadIdentity>>) => {
+    const epoch = accountEpoch.current;
+    const signedOut = () => epoch !== accountEpoch.current;
     const who = known ?? (await loadIdentity());
+    if (signedOut()) return null;
     if (!who || who.kind === 'new') return who;
     setAccountKind(who.kind);
     const [notifs, reqs, mine] = await Promise.all([ApiService.getPartnerNotifications(), who.kind === 'instructor' ? null : ApiService.getCenterRequests(), who.kind === 'student' || who.kind === 'instructor' ? ApiService.getMyLessons() : null]);
+    if (signedOut()) return null;
     if (Array.isArray(notifs)) setPartnerNotifications(notifs);
     if (Array.isArray(reqs)) setCenterRequests(reqs);
     if (Array.isArray(mine)) {
@@ -863,6 +874,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
     if (who.kind === 'student') {
       const [pass, pays, ledger] = await Promise.all([ApiService.getPackagePass(), ApiService.getPayments(), ApiService.getLedgerEntries()]);
+      if (signedOut()) return null;
       setPackagePass(pass);
       if (Array.isArray(pays)) setPayments(pays);
       if (Array.isArray(ledger)) setLedgerEntries(ledger);
@@ -872,10 +884,12 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } else if (who.kind === 'instructor') {
       setInstructorProfile(who.instructor);
       const [e, rejs] = await Promise.all([ApiService.getInstructorEarnings(who.instructor.id), ApiService.getCancellations()]);
+      if (signedOut()) return null;
       if (e) setInstructorEarnings({ totalEgp: e.completedNetEarnedEgp ?? 0, pendingPayoutEgp: e.availableBalanceEgp ?? 0, completedCount: e.completedLessonsCount ?? 0 });
       if (Array.isArray(rejs)) setRejectionRecords(rejs);
     } else if (who.kind === 'admin') {
       const [desk, rejs, pays, disps, ledger, wa] = await Promise.all([ApiService.getFinanceDesk(), ApiService.getCancellations(), ApiService.getPayments(), ApiService.getDisputes(), ApiService.getLedgerEntries(), ApiService.getWhatsappLogs()]);
+      if (signedOut()) return null;
       if (desk.totals) setFinanceTotals(desk.totals);
       if (Array.isArray(rejs)) setRejectionRecords(rejs);
       if (Array.isArray(pays)) setPayments(pays);
@@ -884,6 +898,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (Array.isArray(wa)) setWhatsappLogs(wa);
     } else {
       const wa = await ApiService.getWhatsappLogs();
+      if (signedOut()) return null;
       if (Array.isArray(wa)) setWhatsappLogs(wa);
     }
     return who;
