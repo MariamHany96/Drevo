@@ -916,6 +916,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setInstructorEarnings({ totalEgp: 0, pendingPayoutEgp: 0, completedCount: 0 });
     setStudentProfile({ name: '', phone: '', gender: '', area: 'New Cairo & 5th Settlement', areaAr: 'التجمع الخامس والقاهرة الجديدة', transmission: 'automatic', goals: [], goalsAr: [], idVerified: false, onboarded: false, completedHours: 0, totalRequiredHours: 20 });
     setInstructorProfile(EMPTY_COACH);
+    setInstructors([]); setTrainingCenters([]); // staff lists hold more than visitors may see
     setHasGraduated(false);
     setShowPaymentModal(false); setPendingPaymentPackage(null); setShowMultiSessionModal(false); setShowEscrowLedgerDrawer(false);
   };
@@ -972,7 +973,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const refreshCatalogue = async () => {
+    const epoch = accountEpoch.current;
     const [insts, pkgs, centers, settings] = await Promise.all([ApiService.getInstructors(), ApiService.getPackages(), ApiService.getTrainingCenters(), ApiService.getPlatformSettings()]);
+    if (epoch !== accountEpoch.current) return;
     if (Array.isArray(insts)) splitCoaches(insts);
     if (Array.isArray(pkgs)) setPackages(pkgs);
     if (settings) setPlatformSettings(settings);
@@ -1112,6 +1115,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOnboardingType(null);
     setRole('student');
     setAuthScreen('welcome');
+    void refreshCatalogue(); // the public lists again, as a visitor
   };
   const signOutUser = async () => {
     await ApiService.signOut(await getDeviceToken());
