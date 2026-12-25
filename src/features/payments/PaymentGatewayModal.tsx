@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { isPaymobUrl, isSecureUrl } from '@core/utils/safeUrl';
 import { useApp } from '@core/store/AppContext';
 import { ApiService } from '@core/api/apiService';
 import { newAttemptKey } from '@core/client/storeActions';
@@ -494,7 +495,7 @@ export const PaymentGatewayModal: React.FC<Props> = ({
               </div>
             )}
 
-            {pendingAction.iframeUrl && (
+            {isPaymobUrl(pendingAction.iframeUrl) && (
               <div className="rounded-[20px] overflow-hidden border border-[#C9CEDB] bg-white h-96">
                 <iframe
                   src={pendingAction.iframeUrl}
@@ -505,7 +506,7 @@ export const PaymentGatewayModal: React.FC<Props> = ({
               </div>
             )}
 
-            {pendingAction.redirectUrl && (
+            {isSecureUrl(pendingAction.redirectUrl) && (
               <a
                 href={pendingAction.redirectUrl}
                 target="_blank"

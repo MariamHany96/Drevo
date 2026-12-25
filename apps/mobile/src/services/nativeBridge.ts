@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
+import { isOpenableUrl } from '../core/utils/safeUrl';
 
 export interface NativeCoords {
   lat: number;
@@ -87,7 +88,9 @@ export async function getNativeLocation(): Promise<NativeCoords> {
   return { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)), accuracyMeters: Math.round(pos.coords.accuracy ?? 0), source: 'gps' };
 }
 
+/** Opens a web page or a phone call. Any other kind of address is ignored. */
 export async function openExternalUrl(url: string): Promise<void> {
+  if (!isOpenableUrl(url)) return;
   try {
     const can = await Linking.canOpenURL(url);
     if (can) {

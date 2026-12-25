@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, Play, AlertCircle } from 'lucide-react';
+import { isWebUrl } from '@core/utils/safeUrl';
 
 /**
  * Extracts a canonical YouTube video ID from watch, shorts, live, embed, or youtu.be URLs.
@@ -32,7 +33,7 @@ export function getYouTubeWatchUrl(rawUrl?: string | null): string {
   if (!rawUrl || !rawUrl.trim()) return 'https://www.youtube.com';
   const trimmed = rawUrl.trim();
   const id = extractYouTubeVideoId(trimmed);
-  if (!id) return trimmed;
+  if (!id) return isWebUrl(trimmed) ? trimmed : 'https://www.youtube.com';
   if (/youtube\.com\/shorts\//i.test(trimmed)) {
     return `https://www.youtube.com/shorts/${id}`;
   }
