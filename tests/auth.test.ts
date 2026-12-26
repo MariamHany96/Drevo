@@ -119,6 +119,14 @@ describe('suspension', () => {
       expect((await db.prepare("SELECT COUNT(*)::int AS n FROM auth_sessions WHERE subject_id = ?").get(who.id)).n, path).toBe(0);
     }
   });
+  it('stops push messages to the phone of a suspended coach', async () => {
+    const c = await coach(), a = await admin();
+    expect((await as(c).post('/api/push/register-token', { platform: 'android', token: `ExponentPushToken[${c.id}]` })).status).toBe(200);
+    const active = async () => (await db.prepare('SELECT is_active FROM fcm_device_tokens WHERE user_id = ?').get(c.id)).is_active;
+    expect(await active()).toBe(1);
+    await as(a).put(`/api/instructors/${c.id}/status`, { status: 'suspended', verified: false });
+    expect(await active()).toBe(0);
+  });
   it('a live stream ticket taken before the suspension no longer works', async () => {
     const c = await coach(), a = await admin();
     const { ticket } = (await as(c).post('/api/notifications/stream-ticket')).body;

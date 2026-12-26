@@ -919,7 +919,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setStudentProfile({ name: '', phone: '', gender: '', area: 'New Cairo & 5th Settlement', areaAr: 'التجمع الخامس والقاهرة الجديدة', transmission: 'automatic', goals: [], goalsAr: [], idVerified: false, onboarded: false, completedHours: 0, totalRequiredHours: 20 });
     setInstructorProfile(EMPTY_COACH);
     setInstructors([]); setTrainingCenters([]); // staff lists hold more than visitors may see
-    setHasGraduated(false);
+    setHasGraduated(false); setSelectedPackage(null); setActiveRescue(null); setGarageVehicle(MOCK_GARAGE_VEHICLE);
     setShowPaymentModal(false); setPendingPaymentPackage(null); setShowMultiSessionModal(false); setShowEscrowLedgerDrawer(false);
   };
 
