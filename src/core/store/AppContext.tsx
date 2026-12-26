@@ -68,6 +68,7 @@ import {
 } from '@platform/nativeBridge';
 import { getDeviceToken, initFcmPush } from '@platform/fcmClient';
 import { openNotificationStream } from '@platform/liveNotifications';
+import { setTextLanguage } from '@helpers/translate';
 
 export interface BookingPreferences {
   selectedDateIso: string | 'all';
@@ -444,6 +445,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return 'en';
   });
   const isRtl = language === 'ar';
+  setTextLanguage(language); // before the screens below draw, so translate() always matches them
 
   const [authScreen, setAuthScreen] = useState<AuthScreenType>(() => {
     if (resolvePortalRoleFromLocation()) return null;

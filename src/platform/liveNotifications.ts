@@ -16,7 +16,7 @@ export function openNotificationStream(onNotification: (n: PartnerNotification) 
     if (closed || !getSessionToken()) return;
     try {
       // The stream takes a one-use ticket. A sign-in token must never appear in an address.
-      const res = await apiFetch('/api/notifications/stream-ticket', { method: 'POST' });
+      const res = await apiFetch('/api/notifications/stream-ticket', { method: 'POST', loader: false });
       if (!res.ok) { if (res.status !== 401) retry(); return; }
       const { ticket } = await res.json();
       if (closed) return;

@@ -3,6 +3,7 @@
  * The session token is kept in the phone's secure storage (Keychain or Keystore), never in plain app storage.
  */
 import * as SecureStore from 'expo-secure-store';
+import { showsLoader, withLoading, type LoaderOption } from '../client/loadingStore';
 import { getMobileApiBaseUrl } from '../config/mobileEnv';
 
 const KEY = 'drevo_session';
@@ -47,17 +48,21 @@ export function onSessionEnded(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+export function apiFetch(input: string, init?: RequestInit & LoaderOption): Promise<Response> {
+  const { loader: _loader, ...request } = init ?? {};
+  return withLoading(() => send(input, request), showsLoader(init));
+}
+async function send(input: string, init: RequestInit): Promise<Response> {
   if (!baseUrl) throw new OfflineMobileApiError('EXPO_PUBLIC_API_BASE_URL is not set for this build.');
   await loadSession();
-  const headers = new Headers(init?.headers);
+  const headers = new Headers(init.headers);
   const sent = token;
   if (sent) headers.set('Authorization', `Bearer ${sent}`);
   headers.set('Accept', 'application/json');
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 30_000);
   try {
-    const res = await fetch(resolveApiUrl(input), { ...init, headers, signal: init?.signal ?? stop.signal });
+    const res = await fetch(resolveApiUrl(input), { ...init, headers, signal: init.signal ?? stop.signal });
     if (res.status === 401 && sent && sent === token && !/auth\/login/.test(input)) await endSession(true);
     return res;
   } finally {

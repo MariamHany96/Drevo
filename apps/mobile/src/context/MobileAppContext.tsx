@@ -66,6 +66,7 @@ import {
 } from '../services/nativeBridge';
 import { authenticateWithBiometrics } from '../services/biometrics';
 import { getDeviceToken, onPushActivity, registerForPush } from '../services/notifications';
+import { setTextLanguage } from '@helpers/translate';
 
 export interface BookingPreferences {
   selectedDateIso: string | 'all';
@@ -380,6 +381,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [device, setDevice] = useState<DeviceType>('iphone');
   const [language, setLanguageState] = useState<Language>('en');
   const isRtl = language === 'ar';
+  setTextLanguage(language); // before the screens below draw, so translate() always matches them
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

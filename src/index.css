@@ -1,5 +1,61 @@
 @import "tailwindcss";
 
+/* The same values as src/core/utils/designTokens.ts. A test compares them.
+   radius.full is left out: Tailwind has its own rounded-full. */
+@theme {
+  --color-canvas: #F6F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F0F2F7;
+  --color-well: #E9ECF3;
+  --color-disabled-well: #EEF0F5;
+  --color-white: #FFFFFF;
+  --color-border: #E4E7EF;
+  --color-border-strong: #C9CEDB;
+  --color-line: #E4E7EF;
+  --color-ink: #0A1230;
+  --color-ink-secondary: #3D4466;
+  --color-ink-muted: #5F6582;
+  --color-ink-soft: #3D4466;
+  --color-muted: #5F6582;
+  --color-cobalt: #0044FC;
+  --color-cobalt-deep: #0030B8;
+  --color-cobalt-light: #2F63FF;
+  --color-cobalt-gradient-end: #3366FF;
+  --color-cobalt-soft: #EBF0FF;
+  --color-cobalt-border: #D6E0FF;
+  --color-navy: #10205A;
+  --color-emerald: #0B7A4B;
+  --color-emerald-bright: #0B8A4E;
+  --color-emerald-soft: #E6F5EC;
+  --color-emerald-soft-alt: #E6F6EE;
+  --color-emerald-border: #A6E2C4;
+  --color-amber: #FFB547;
+  --color-amber-dark: #7A4D00;
+  --color-amber-text: #8A5A00;
+  --color-amber-text-deep: #7A4D00;
+  --color-amber-icon: #C27803;
+  --color-amber-ink: #7A4D00;
+  --color-amber-soft: #FFF4DC;
+  --color-amber-border: #F5DFA8;
+  --color-crimson: #B42318;
+  --color-crimson-deep: #961B12;
+  --color-crimson-soft: #FDECEA;
+  --color-crimson-border: #F5C2C0;
+  --color-reels-bg: #050914;
+  --radius-header-wave: 28px;
+  --radius-auth-wave: 32px;
+  --radius-card: 20px;
+  --radius-card-lg: 24px;
+  --radius-sheet-top: 28px;
+  --radius-sheet: 24px;
+  --radius-button: 14px;
+  --radius-control: 14px;
+  --radius-pill-segment-wrap: 16px;
+  --radius-pill-segment: 12px;
+  --radius-input: 14px;
+  --radius-badge: 8px;
+}
+
 @layer base {
   :root {
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

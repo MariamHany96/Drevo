@@ -23,7 +23,12 @@
       "@navigation/*": ["./src/navigation/*"],
       "@features/*": ["./src/features/*"],
       "@shared/*": ["./src/shared/*"],
-      "@assets/*": ["./src/assets/*"]
+      "@assets/*": ["./src/assets/*"],
+      "@components/*": ["./src/components/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@theme/*": ["./src/theme/*"],
+      "@helpers/*": ["./src/helpers/*"],
+      "@icons/*": ["./src/icons/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true

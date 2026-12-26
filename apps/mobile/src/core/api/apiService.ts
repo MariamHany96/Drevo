@@ -810,6 +810,7 @@ export const ApiService = {
   }> {
     try {
       const res = await apiFetch(`/api/sessions/${sessionId}/live-location`, {
+        loader: false, // quiet: nobody waits for this
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -2020,7 +2021,7 @@ export const ApiService = {
 
   async markNotificationRead(id: string): Promise<boolean> {
     try {
-      const res = await apiFetch(`/api/notifications/${id}/read`, { method: 'POST' });
+      const res = await apiFetch(`/api/notifications/${id}/read`, { method: 'POST', loader: false });
       return res.ok;
     } catch (e) {
       return false;
@@ -2030,6 +2031,7 @@ export const ApiService = {
   async markAllNotificationsRead(role?: string, recipientId?: string): Promise<boolean> {
     try {
       const res = await apiFetch('/api/notifications/mark-all-read', {
+        loader: false, // quiet: nobody waits for this
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role, recipientId }),

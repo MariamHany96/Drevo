@@ -22,7 +22,7 @@ export async function registerForPush(language: 'en' | 'ar', ask = false): Promi
     if (status !== 'granted' || !projectId) return false;
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     const res = await apiFetch('/api/push/register-token', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: Platform.OS, token, language, deviceName: Platform.OS === 'ios' ? 'iPhone' : 'Android' }),
+      loader: false, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: Platform.OS, token, language, deviceName: Platform.OS === 'ios' ? 'iPhone' : 'Android' }),
     });
     if (res.ok) await storageSet(TOKEN_KEY, token);
     return res.ok;

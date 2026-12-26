@@ -35,7 +35,7 @@ export async function initFcmPush(language: 'en' | 'ar'): Promise<FcmClientSnaps
   if (!token) return state;
   try {
     const res = await apiFetch('/api/push/register-token', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: 'web', token, language, deviceName: 'Web browser' }),
+      loader: false, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: 'web', token, language, deviceName: 'Web browser' }),
     });
     if (res.ok) await storageSet(TOKEN_KEY, token);
     update({ registered: res.ok });

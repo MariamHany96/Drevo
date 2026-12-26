@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@app': src('app'), '@core': src('core'), '@platform': src('platform'), '@navigation': src('navigation'),
         '@features': src('features'), '@shared': src('shared'), '@assets': src('assets'),
+        '@components': src('components'), '@hooks': src('hooks'), '@theme': src('theme'), '@helpers': src('helpers'), '@icons': src('icons'),
       },
     },
   };

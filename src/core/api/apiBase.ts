@@ -2,6 +2,8 @@
  * Web connection to the Drevo server: address, session and JSON reading.
  * Students and coaches stay signed in on this browser. Staff sessions end when the tab is closed.
  */
+import { showsLoader, withLoading, type LoaderOption } from '../client/loadingStore';
+
 const KEY = 'drevo_session';
 
 export function getConfiguredApiBaseUrl(): string {
@@ -30,12 +32,16 @@ export function onSessionEnded(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
-  const headers = new Headers(init?.headers);
+export function apiFetch(input: string, init?: RequestInit & LoaderOption): Promise<Response> {
+  const { loader: _loader, ...request } = init ?? {};
+  return withLoading(() => send(input, request), showsLoader(init));
+}
+async function send(input: string, init: RequestInit): Promise<Response> {
+  const headers = new Headers(init.headers);
   const sent = token;
   if (sent) headers.set('Authorization', `Bearer ${sent}`);
   headers.set('Accept', 'application/json');
-  const res = await fetch(resolveApiUrl(input), { ...init, headers, signal: init?.signal ?? AbortSignal.timeout(30_000) });
+  const res = await fetch(resolveApiUrl(input), { ...init, headers, signal: init.signal ?? AbortSignal.timeout(30_000) });
   if (res.status === 401 && sent && sent === token && !/auth\/login|webhook/.test(input)) await endSession(true);
   return res;
 }

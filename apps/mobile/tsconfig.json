@@ -6,7 +6,15 @@
     "jsx": "react-native",
     "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@components/*": ["./src/components/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@theme/*": ["./src/theme/*"],
+      "@helpers/*": ["./src/helpers/*"],
+      "@icons/*": ["./src/icons/*"],
+      "@features/*": ["./src/features/*"]
+    }
   },
   "include": [
     "src/**/*",
