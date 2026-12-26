@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 26 December 2026:** Phase 0 is complete, with a measured baseline. No source file has been changed. Nothing in Phase 1 or later may start before the decisions in section 7.
+**Status, 26 December 2026:** the audit, the approved security fixes and most of Phase 1 are done, on `refactor/frontend`. The component proposal, [REFACTOR-components.md](REFACTOR-components.md), waits for approval. Nothing is moved to shared components yet.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -191,16 +191,20 @@ The project's notes (`docs/REMAINING_TASKS.md`, item 2) say an **old Google / Fi
 
 ### Needs the backend
 
-These were in the original code. They were confirmed by reading it, not by running an attack. The server has not been edited.
+These were in the original code. They were confirmed by reading it, not by running an attack. B1 and B2 were then reproduced with tests and fixed.
 
-- **B1, High: student phone numbers visible to unapproved coaches.** `GET /api/drivers/:driverId/open-requests` in `server/modules/requests.ts:925` checks that a coach asks about themselves, but not that they are active and verified. A pending or suspended coach gets the names and phone numbers of students with open requests in their area. The `respond` route next to it does check this. Fix: use the same check, and hide the phone, student id and full name until a coach is chosen.
-- **B2, Medium: suspended accounts stay signed in.** `resolveActor` in `server/http/session.ts:51` blocks deleted accounts only, although its comment says suspended ones lose access at once. It also does not check whether a centre is suspended. Some routes check the status themselves. Fix: block suspended coaches and centres, and end their sessions when they are suspended. Decide first whether a rejected or pending coach still needs access to send documents again.
+- **Fixed. B1, High: student phone numbers visible to unapproved coaches.** `GET /api/drivers/:driverId/open-requests` in `server/modules/requests.ts:925` checks that a coach asks about themselves, but not that they are active and verified. A pending or suspended coach gets the names and phone numbers of students with open requests in their area. The `respond` route next to it does check this. Fix: use the same check, and hide the phone, student id and full name until a coach is chosen.
+- **Fixed. B2, Medium: suspended accounts stay signed in.** `resolveActor` in `server/http/session.ts:51` blocks deleted accounts only, although its comment says suspended ones lose access at once. It also does not check whether a centre is suspended. Some routes check the status themselves. Fix: block suspended coaches and centres, and end their sessions when they are suspended. Decide first whether a rejected or pending coach still needs access to send documents again.
+- **B3, Medium, open: a live notification stream outlives an ordinary sign-out.** The server closes it when a coach or centre is suspended, but not when a session is signed out from elsewhere or expires. The web app closes its own stream at sign-out. Fix: tie each stream to its session.
+- **B4, Low, open: old notifications keep full student names.** New ones to coaches use the first name only. Rows saved before the fix are unchanged. This matters only if a database with real people already exists.
 - S2 and S12.
 - The CSP is set in `server/app.ts`, only when deployed. It allows connections to any `https` address, which makes a stolen token easier to send out. Name the needed hosts instead.
 - I saw no check of `videoUrl` in the coach video code of `server/modules/centers.ts`. I read only part of that file.
 - Sign-out while offline removes the token from the device, but it stays valid on the server until it expires.
 
 ## 5. Bugs found, not fixed
+
+Numbers 2 and 5 were later fixed as part of S4 and S1.
 
 1. Mobile `updatePlatformSettings` reports success and shows a success message even when the server refuses. Web checks first. Nothing on mobile seems to call it at the moment.
 2. Graduation state is not reset on sign-out (see S4).
@@ -224,13 +228,9 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-| # | Question | Suggestion |
-| --- | --- | --- |
-| D3 | Mask the centre passwords on mobile (S1)? | Yes, with a show/hide button like web |
-| D4 | Fix S3, S4, S6, S7, S9, S14 and S16 without further questions? | Yes |
-| D5 | Fix S5, S8, S10, S11 and S13, which change something small? | S8 and S13 yes; decide the others one by one |
-| D6 | Accept the suggestions in section 6? | Yes |
-| D7 | May I add a tool that compares screenshots before and after? It would be the main way to show the design did not change | Yes, for development only |
+1. C1 to C6 in [REFACTOR-components.md](REFACTOR-components.md).
+2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
+3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
 ## 8. Plan after approval
 
@@ -243,9 +243,48 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 9. Approved decisions
 
-- 26 December 2026: download a portable Node 22 to run the checks. It was checked against the published checksum and is not installed on the computer. It is in a temporary folder and may have to be downloaded again.
-- 26 December 2026: work in a new local git repository. `main` holds the untouched original. The refactor happens on `refactor/frontend`. Nothing is pushed anywhere.
+All on 26 December 2026:
+
+- Use a portable Node 22 for the checks. It is in a temporary folder and may have to be downloaded again.
+- Work in this local repository. `main` holds the untouched original. Nothing is pushed.
+- Hide the centre passwords on mobile, with a show button.
+- Fix S3, S4, S6, S7, S9, S14 and S16.
+- Keep today's exact sizes, fonts and spacing. Join values only with approval.
+- The global loader shows only for actions a person starts.
+- Add a screenshot comparison tool, for development only. The package is named in C6 and is not installed yet.
+- Exception to "do not edit the backend": B1 and B2 only.
 
 ## 10. Completed work
 
-- Phase 0 audit and measured baseline, 26 December 2026. No source code changed.
+**Security**
+
+| Item | What changed |
+| --- | --- |
+| B1 | Only approved independent coaches see open requests. They get the student's first name and no phone or id, in the list, the answer and the notification |
+| B2 | Suspended coaches and centres lose access at once: sessions, live streams, stream tickets and, for coaches, push. A new sign-in is refused with a message. Pending and rejected accounts can still sign in |
+| S1 | The three centre password fields on mobile are hidden, with a show button |
+| S3, S4 | Late answers are dropped after sign-out. Payment window, graduation, coach profile, staff lists, rescue and garage data are cleared |
+| S6, S7 | Mobile opens only web pages and phone calls. The card form loads only from Paymob |
+| S9 | The fake biometric check is gone |
+| S14 | The console gets a short reason, not the whole error |
+| S16 | The sales demo is not in a normal web build. It is still inside the mobile bundle |
+
+**Phase 1**
+
+| Item | Where |
+| --- | --- |
+| Loading store, in both API clients | `src/core/client/loadingStore.ts`, `useGlobalLoading.ts`. Nothing draws it yet |
+| Shared design values | `src/core/utils/designTokens.ts`, and Tailwind names in `src/index.css` |
+| Screen scaling, switched off | `src/core/utils/scaleSize.ts`, `SCALE_STRENGTH = 0` |
+| `translate("common.close")` with values and Arabic plurals | `src/helpers/translate.ts`. Texts are in `src/core/data/text*En.ts` and `text*Ar.ts`, one pair per feature |
+| Path aliases on web, mobile and in tests | `@components`, `@hooks`, `@theme`, `@helpers`, `@icons`, `@features` |
+
+Left in Phase 1: `Icon`, which is in the component proposal, and the screenshot tool.
+
+**Checks after this work:** types, lint and the shared code check pass. 97 tests pass: the 78 original ones and 19 new. One original test finds its request another way, because the student id is now hidden. Web and Android builds pass. In the web app I checked both languages, sign-in, sign-out and guest browsing by hand. **Nothing was checked on a phone.**
+
+**Good to know**
+
+- New words shown to users: "This account is suspended. Please contact Drevo." and the Arabic for it.
+- A suspended centre can no longer open its portal, so it no longer sees the notice there with the administrator's reason.
+- A suspended coach cannot delete their own account until an administrator lifts the suspension.
