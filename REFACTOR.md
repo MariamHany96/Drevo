@@ -164,6 +164,7 @@ This covers the frontend by reading the code. Client checks never replace server
 | S14 | Low | Screens with `console.error(..., err)` | Error objects are written to the console in production | Log a short message only | No |
 | S15 | Low here, rated high by npm | Mobile packages `domutils` and `css-select`, through `react-native-svg` | Slow or crashing CSS parsing on hostile SVG text. See the note below | No fix is available yet. Check again before release | No |
 | S16 | Low | Web build | The hidden sales demo's code, speaker notes included, is still in the public build as its own file | Leave it out when the preview setting is off | No |
+| S17 | Low | Mobile `disableFaceId` in `MobileAppContext.tsx`, used by the switch in the profile | Turning the app lock on asks for face or fingerprint, turning it off does not. Someone holding the phone while Drevo is open can switch it off. In the original too | Ask before turning it off, and keep the lock when that fails. Signing out and deleting the account stay as they are | Yes, one more step |
 
 **About S15 and the other mobile advisories.** The affected SVG code is a separate CSS part of `react-native-svg`. The app does not import it. The `minimatch` advisory is in Expo's build tools, not in the app. **Do not run `npm audit fix --force`**: it would move Expo from 58 back to 52.
 
@@ -398,5 +399,5 @@ On mobile the sheet left `components/` and the profile left `screens/student/`, 
 
 1. Notifications, chat, payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
-3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
+3. Open security items: S2, S5, S8, S10 to S13, S15, S17, B3, B4.
 4. A run through both languages on real phones.
