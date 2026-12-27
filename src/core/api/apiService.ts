@@ -25,7 +25,7 @@ import {
   InstructorAssignedPackage,
   PackageLearnItem,
 } from '../types';
-import { apiFetch, endSession, getSessionToken, parseApiJson, resolveApiUrl, startSession } from './apiBase';
+import { apiFetch, endSession, getSessionToken, parseApiJson, startSession } from './apiBase';
 import { errorText } from '../utils/errorText';
 
 function encodePathId(value: string): string {
@@ -40,12 +40,11 @@ function enrichCenterApiError<T extends { success?: boolean; error?: string; err
 ): T {
   const errText = String(data?.error || '').toLowerCase();
   if (res.status === 404 && errText.includes('api endpoint not found')) {
-    const targetUrl = resolveApiUrl(path);
     return {
       ...data,
       success: false,
-      error: `API endpoint not found (${method} ${targetUrl}). The backend server responding to this URL is running an older version without this route—republish/restart that server or update Account Switcher → Backend Server URL.`,
-      errorAr: `نقطة الربط غير موجودة (${method} ${targetUrl}). السيرفر المتصل به التطبيق يعمل بنسخة قديمة لا تحتوي على هذا المسار — يرجى إعادة نشر/تشغيل السيرفر أو تحديث رابط السيرفر من إعدادات الحساب.`,
+      error: 'This is not available right now. Please update the app or try again later.',
+      errorAr: 'هذه الخدمة غير متاحة الآن. يرجى تحديث التطبيق أو المحاولة لاحقاً.',
     };
   }
   return data;

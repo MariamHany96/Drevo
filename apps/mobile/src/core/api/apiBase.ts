@@ -54,6 +54,8 @@ export function apiFetch(input: string, init?: RequestInit & LoaderOption): Prom
 }
 async function send(input: string, init: RequestInit): Promise<Response> {
   if (!baseUrl) throw new OfflineMobileApiError('EXPO_PUBLIC_API_BASE_URL is not set for this build.');
+  // Without https anyone on the same network could read the session.
+  if (!__DEV__ && !/^https:\/\//i.test(baseUrl)) throw new OfflineMobileApiError('EXPO_PUBLIC_API_BASE_URL must start with https.');
   await loadSession();
   const headers = new Headers(init.headers);
   const sent = token;

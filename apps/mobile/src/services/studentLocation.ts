@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getNativeLocation } from './nativeBridge';
+import { getNativeLocation, isLocationAllowed } from './nativeBridge';
 import { doesAreaMatch } from '../core/booking/areaMatcher';
 import { calculateHaversineDistance, type Coordinates } from '../core/utils/geoDistance';
 
@@ -126,9 +126,11 @@ export function useStudentLocation(area?: string, areaAr?: string) {
 
   useEffect(() => {
     let mounted = true;
-    getNativeLocation()
+    // Only when it was allowed before. The question itself comes when the person presses the location button.
+    isLocationAllowed()
+      .then((isAllowed) => (isAllowed ? getNativeLocation() : null))
       .then((loc) => {
-        if (mounted && loc.source === 'gps') {
+        if (mounted && loc && loc.source === 'gps') {
           setCoords({ lat: loc.lat, lng: loc.lng });
           setLabelEn('Live GPS Location');
           setLabelAr('موقعي الحالي (نظام تحديد المواقع)');

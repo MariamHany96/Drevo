@@ -28,6 +28,8 @@ import {
   type TheoryCategoryId,
   type TheoryQuizQuestion,
 } from '../../core/data/theoreticalLessons';
+import { useApp } from '../../context/MobileAppContext';
+import { loadProgress, saveProgress } from '../../core/client/learningProgress';
 import { storageGet, storageSet, triggerHaptic } from '../../services/nativeBridge';
 import { TheoryVideoStage } from './TheoryVideoStage';
 import { DrevoModal, TrafficSignGraphic, getTopSafeOffset } from '../../components';
@@ -89,6 +91,7 @@ interface ActiveQuizState {
   finished: boolean;
 }
 
+const STORE = { get: storageGet, set: storageSet };
 export interface PrototypeLearnScreenProps {
   isRtl?: boolean;
   activeSegment: LearnSegment;
@@ -120,35 +123,20 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuizState | null>(null);
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>({});
 
+  const accountId = useApp().studentProfile.id;
   useEffect(() => {
-    void storageGet('drivemate_completed_theory').then((raw) => {
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setCompletedIds(parsed);
-      } catch {
-        // ignore invalid json
-      }
-    });
-    void storageGet('drivemate_theory_progress').then((raw) => {
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') setVideoProgress(parsed);
-      } catch {
-        // ignore invalid json
-      }
-    });
-    void storageGet('drivemate_theory_exam_scores').then((raw) => {
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') setBestScores(parsed);
-      } catch {
-        // ignore invalid json
-      }
-    });
-  }, []);
+    let isCurrent = true;
+    const load = async () => {
+      const [completed, watched, scores] = [await loadProgress(STORE, 'completed', accountId), await loadProgress(STORE, 'watched', accountId), await loadProgress(STORE, 'scores', accountId)];
+      if (!isCurrent) return;
+      const record = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, number>) : {});
+      setCompletedIds(Array.isArray(completed) ? completed : []);
+      setVideoProgress(record(watched));
+      setBestScores(record(scores));
+    };
+    void load();
+    return () => { isCurrent = false; };
+  }, [accountId]);
 
   useEffect(() => {
     if (!initialLessonId) return;
@@ -170,7 +158,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
     setCompletedIds((prev) => {
       if (prev.includes(lessonId)) return prev;
       const next = [...prev, lessonId];
-      void storageSet('drivemate_completed_theory', JSON.stringify(next));
+      void saveProgress(STORE, 'completed', accountId, next);
       return next;
     });
   };
@@ -224,7 +212,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
         ...prev,
         [lesson.id]: prev[lesson.id] || Math.max(8, Math.round(lesson.durationSec * 0.3)),
       };
-      void storageSet('drivemate_theory_progress', JSON.stringify(next));
+      void saveProgress(STORE, 'watched', accountId, next);
       return next;
     });
   };
@@ -327,7 +315,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
       if (activeQuiz.kind === 'exam') {
         setBestScores((prev) => {
           const next = { ...prev, [activeQuiz.id]: Math.max(prev[activeQuiz.id] || 0, pct) };
-          void storageSet('drivemate_theory_exam_scores', JSON.stringify(next));
+          void saveProgress(STORE, 'scores', accountId, next);
           return next;
         });
       }

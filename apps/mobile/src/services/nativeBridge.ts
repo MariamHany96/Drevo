@@ -54,6 +54,16 @@ export function isNativePlatform(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android';
 }
 
+/** What the person chose before, without asking. */
+export async function getNativeNotificationPermission(): Promise<'granted' | 'denied' | 'default'> {
+  try {
+    const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+    return status === 'granted' ? 'granted' : status === 'denied' && !canAskAgain ? 'denied' : 'default';
+  } catch {
+    return 'default';
+  }
+}
+
 export async function requestNativeNotificationPermission(): Promise<'granted' | 'denied' | 'default'> {
   try {
     const existing = await Notifications.getPermissionsAsync();
@@ -81,6 +91,8 @@ export async function sendNativeLocalNotification(params: { title: string; body:
 }
 
 /** The phone's real position. It throws when the position is not available, so nobody is ever shown an invented one. */
+/** Whether the person has already allowed it, without asking. */
+export const isLocationAllowed = async () => (await Location.getForegroundPermissionsAsync().catch(() => null))?.granted === true;
 export async function getNativeLocation(): Promise<NativeCoords> {
   const perm = await Location.requestForegroundPermissionsAsync();
   if (perm.status !== 'granted') throw new Error('location_denied');
