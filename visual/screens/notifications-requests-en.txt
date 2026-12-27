@@ -1,0 +1,2 @@
+POST /api/notifications/n1/read
+POST /api/notifications/mark-all-read {"role":"student"}

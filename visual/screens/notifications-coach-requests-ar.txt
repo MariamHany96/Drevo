@@ -1,0 +1,2 @@
+POST /api/notifications/mark-all-read {"role":"independent_driver"}
+POST /api/notifications/mark-all-read {"role":"center_driver"}
