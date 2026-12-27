@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export const SIZES = { small: { width: 320, height: 640 }, phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 }, desktop: { width: 1280, height: 800 } } as const;
+export const SIZES = { small: { width: 320, height: 640 }, phone: { width: 390, height: 844 }, tall: { width: 390, height: 1900 }, tablet: { width: 820, height: 1180 }, desktop: { width: 1280, height: 800 } } as const;
 export type Size = keyof typeof SIZES;
 export type Language = 'en' | 'ar';
 type Answer = { status?: number; body: unknown };

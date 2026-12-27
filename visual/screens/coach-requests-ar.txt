@@ -1,0 +1,274 @@
+/api/instructors
+{
+ "id": "inst-1798268401000",
+ "name": "Karim Mansour",
+ "nameAr": "Karim Mansour",
+ "phone": "+201012345678",
+ "status": "pending",
+ "transmission": "automatic",
+ "vehicleModel": "Hyundai Elantra CN7",
+ "vehicleYear": 2023,
+ "rating": 0,
+ "reviewsCount": 0,
+ "hourlyRateEgp": 320,
+ "locationArea": "New Cairo & 5th Settlement",
+ "locationAreaAr": "التجمع الخامس والقاهرة الجديدة",
+ "address": "New Cairo & 5th Settlement",
+ "addressAr": "التجمع الخامس والقاهرة الجديدة",
+ "coordinates": {
+  "id": "new_cairo",
+  "nameEn": "New Cairo & 5th Settlement",
+  "nameAr": "التجمع الخامس والقاهرة الجديدة",
+  "lat": 30.0195,
+  "lng": 31.4285
+ },
+ "points": [],
+ "gender": "male",
+ "experienceYears": 5,
+ "bio": "مدرب قيادة معتمد ومحترف من دريفو",
+ "bioAr": "مدرب قيادة معتمد ومحترف من دريفو",
+ "verified": true,
+ "nationalIdNumber": "28503140101923",
+ "licenseNumber": "EGY-DL-881290",
+ "rokhsaExpiry": "2028-12-31",
+ "criminalRecordChecked": true,
+ "completedLessons": 0,
+ "passRate": 0,
+ "cancellationRate": 0,
+ "penaltyFinesTotalEgp": 0,
+ "rejectionCount30Days": 0,
+ "videoReels": [],
+ "galleryPhotos": [],
+ "imageUrls": [],
+ "videoLinks": [],
+ "workingHours": [
+  {
+   "day": "Saturday",
+   "dayAr": "السبت",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Sunday",
+   "dayAr": "الأحد",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Monday",
+   "dayAr": "الإثنين",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Tuesday",
+   "dayAr": "الثلاثاء",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Wednesday",
+   "dayAr": "الأربعاء",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Thursday",
+   "dayAr": "الخميس",
+   "enabled": true,
+   "startTime": "08:00",
+   "endTime": "24:00",
+   "shifts": [
+    "morning",
+    "evening"
+   ]
+  },
+  {
+   "day": "Friday",
+   "dayAr": "الجمعة",
+   "enabled": false,
+   "startTime": "08:00",
+   "endTime": "16:00",
+   "shifts": []
+  }
+ ],
+ "availableSlots": [
+  {
+   "id": "slot-inst-1798268401000-2026-12-26-morning",
+   "dayEn": "Saturday",
+   "dayAr": "السبت",
+   "dateString": "Sat, Dec 26",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-26-evening",
+   "dayEn": "Saturday",
+   "dayAr": "السبت",
+   "dateString": "Sat, Dec 26",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-27-morning",
+   "dayEn": "Sunday",
+   "dayAr": "الأحد",
+   "dateString": "Tomorrow",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-27-evening",
+   "dayEn": "Sunday",
+   "dayAr": "الأحد",
+   "dateString": "Tomorrow",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-28-morning",
+   "dayEn": "Monday",
+   "dayAr": "الإثنين",
+   "dateString": "Mon, Dec 28",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-28-evening",
+   "dayEn": "Monday",
+   "dayAr": "الإثنين",
+   "dateString": "Mon, Dec 28",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-29-morning",
+   "dayEn": "Tuesday",
+   "dayAr": "الثلاثاء",
+   "dateString": "Tue, Dec 29",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-29-evening",
+   "dayEn": "Tuesday",
+   "dayAr": "الثلاثاء",
+   "dateString": "Tue, Dec 29",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-30-morning",
+   "dayEn": "Wednesday",
+   "dayAr": "الأربعاء",
+   "dateString": "Wed, Dec 30",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-30-evening",
+   "dayEn": "Wednesday",
+   "dayAr": "الأربعاء",
+   "dateString": "Wed, Dec 30",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-31-morning",
+   "dayEn": "Thursday",
+   "dayAr": "الخميس",
+   "dateString": "Thu, Dec 31",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2026-12-31-evening",
+   "dayEn": "Thursday",
+   "dayAr": "الخميس",
+   "dateString": "Thu, Dec 31",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-02-morning",
+   "dayEn": "Saturday",
+   "dayAr": "السبت",
+   "dateString": "Sat, Jan 2",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-02-evening",
+   "dayEn": "Saturday",
+   "dayAr": "السبت",
+   "dateString": "Sat, Jan 2",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-03-morning",
+   "dayEn": "Sunday",
+   "dayAr": "الأحد",
+   "dateString": "Sun, Jan 3",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-03-evening",
+   "dayEn": "Sunday",
+   "dayAr": "الأحد",
+   "dateString": "Sun, Jan 3",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-04-morning",
+   "dayEn": "Monday",
+   "dayAr": "الإثنين",
+   "dateString": "Mon, Jan 4",
+   "timeSlot": "08:30 AM - 10:30 AM",
+   "isBooked": false
+  },
+  {
+   "id": "slot-inst-1798268401000-2027-01-04-evening",
+   "dayEn": "Monday",
+   "dayAr": "الإثنين",
+   "dateString": "Mon, Jan 4",
+   "timeSlot": "04:30 PM - 06:30 PM",
+   "isBooked": false
+  }
+ ],
+ "badges": [
+  "Verified",
+  "Pro Instructor"
+ ],
+ "coverageZones": [
+  "New Cairo & 5th Settlement",
+  "Maadi & Degla"
+ ]
+}

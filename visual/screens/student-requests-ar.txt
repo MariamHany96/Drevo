@@ -1,0 +1,57 @@
+/api/sms/send-otp
+{
+ "phone": "+201012345678",
+ "intentRole": "student",
+ "flow": "register"
+}
+
+/api/sms/verify-otp
+{
+ "phone": "+201012345678",
+ "otpCode": "482913"
+}
+
+/api/students
+{
+ "id": "std-1798268403000",
+ "name": "Laila Hassan",
+ "phone": "+201012345678",
+ "gender": "female",
+ "area": "New Cairo & 5th Settlement",
+ "areaAr": "التجمع الخامس والقاهرة الجديدة",
+ "areas": [
+  "New Cairo & 5th Settlement"
+ ],
+ "areasAr": [
+  "التجمع الخامس والقاهرة الجديدة"
+ ],
+ "transmission": "automatic",
+ "goals": [
+  "Session 1: Cockpit Orientation, Pedals & Quiet Street Control",
+  "Session 2: Steering Precision, Lane Centering & Gentle Turns",
+  "Session 3: 90-Degree Perpendicular & Angle Parking",
+  "Session 4: Tight Parallel Parking Between Real Cars",
+  "Session 5: Cairo Roundabouts, U-Turns & Right-of-Way",
+  "Session 6: Flyover Bridges, Mall Basement Ramps & Incline Holds",
+  "Session 7: Cairo Ring Road, Mehwar & High-Speed Merging",
+  "Session 8: Heavy Traffic, Cairo Microbus Behavior & Defensive Tactics",
+  "Session 9: Egyptian Moroor Test Simulation (S-Curve & Slalom Track)",
+  "Session 10: Graduation Solo Mock Drive & Readiness Evaluation"
+ ],
+ "goalsAr": [
+  "الحصة ١: ضبط المقصورة والدواسات والتحكم في الشوارع الهادئة",
+  "الحصة ٢: دقة التوجيه والثبات في الحارة والمنعطفات الهادئة",
+  "الحصة ٣: الركن العمودي ٩٠ درجة والركن المائل",
+  "الحصة ٤: الركن الموازي الدقيق بين السيارات",
+  "الحصة ٥: الميادين والدوران للخلف وأولوية المرور",
+  "الحصة ٦: الكباري ومنازل الجراجات والتوقف على المطالع",
+  "الحصة ٧: الطريق الدائري والمحور والاندماج على السرعات",
+  "الحصة ٨: الزحام الشديد والقيادة الدفاعية الآمنة",
+  "الحصة ٩: محاكاة اختبار المرور العملي (المناورة المتعرجة والقمع)",
+  "الحصة ١٠: تقييم القيادة الفردية والجاهزية للتخرج"
+ ],
+ "idVerified": true,
+ "onboarded": true,
+ "completedHours": 0,
+ "totalRequiredHours": 20
+}
