@@ -1,0 +1,2 @@
+POST /api/sms/send-otp {"phone":"+201012345678","flow":"login"}
+POST /api/sms/verify-otp {"phone":"+201012345678","otpCode":"482913"}
