@@ -415,9 +415,9 @@ The two apps show notifications differently: other titles, icons, times and acti
 
 **Global loader:** not used here. The app changes the list at once and tells the server quietly.
 
-**Bugs found, not fixed.** All are in the original too:
+**Bugs found.** All are in the original too. Only the first is fixed:
 
-- **Mobile, important: coaches never see their notifications.** The coach screen asks for the role `instructor`, but the server sends `independent_driver` or, for coaches of a centre, `center_driver`. The web asks for the right roles. The fix is small: ask for the same roles as the web, and mark those as read.
+- **Fixed on 27 December 2026 with approval, in its own commit. Mobile, important: coaches never saw their notifications.** The coach screen asks for the role `instructor`, but the server sends `independent_driver` or, for coaches of a centre, `center_driver`. The list now takes both, as on the web. "Mark all" marks the coach's list, which it could not do before. `tests/mobileNotifications.test.ts` covers it. Not tried on a real phone.
 - Mobile: pressing a notification only marks it as read. The web also opens the lessons or requests.
 - Mobile: the time is shown in world time, two or three hours behind Cairo. The web shows Cairo time.
 - Web: "Push notifications enabled" also appears after the person refused them.

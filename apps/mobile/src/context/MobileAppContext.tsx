@@ -272,6 +272,7 @@ interface AppContextType {
   refreshCenterEcosystem: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
   markAllStudentNotificationsRead: () => Promise<void>;
+  markAllCoachNotificationsRead: () => Promise<void>;
   notificationPermission: 'default' | 'granted' | 'denied' | 'unsupported';
   requestNotificationPermission: () => Promise<void>;
 
@@ -581,6 +582,14 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       prev.map((n) => (n.recipientRole === 'student' ? { ...n, isRead: true } : n))
     );
     await ApiService.markAllNotificationsRead('student');
+  };
+
+  /** The server marks the list of whoever is signed in, so it needs no role. */
+  const markAllCoachNotificationsRead = async () => {
+    setPartnerNotifications((prev) =>
+      prev.map((n) => (n.recipientRole === 'independent_driver' || n.recipientRole === 'center_driver' ? { ...n, isRead: true } : n))
+    );
+    await ApiService.markAllNotificationsRead();
   };
 
   const [onboardingType, setOnboardingType] = useState<'role_select' | 'student' | 'instructor' | 'center' | null>(null);
@@ -1457,6 +1466,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         refreshCenterEcosystem,
         markNotificationRead,
         markAllStudentNotificationsRead,
+        markAllCoachNotificationsRead,
         notificationPermission,
         requestNotificationPermission,
         platformSettings,

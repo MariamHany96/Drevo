@@ -2,10 +2,10 @@ import { View } from 'react-native';
 import { BottomSheet, Button, EmptyState } from '../../components';
 import { translate } from '../../helpers/translate';
 import { NotificationCard } from './components/NotificationCard';
-import { useNotifications } from './hooks/useNotifications';
+import { useNotifications, type NotificationsRole } from './hooks/useNotifications';
 
 /** The notifications of a student or a coach. */
-export function NotificationsSheet({ isOpen, onClose, role }: { isOpen: boolean; onClose: () => void; role?: string }) {
+export function NotificationsSheet({ isOpen, onClose, role }: { isOpen: boolean; onClose: () => void; role?: NotificationsRole }) {
   const { items, unread, markAllRead, markRead } = useNotifications(role);
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title={translate('notifications.titleMobile')} subtitle={unread > 0 ? translate('notifications.unreadCount', { number: unread }) : translate('notifications.noneUnread')}
