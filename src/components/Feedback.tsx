@@ -12,7 +12,17 @@ import { Loader } from './Loader';
 export function Skeleton({ rows, height }: SkeletonProps) {
   return height ? <div style={{ height }}><SkeletonBlock className="h-full w-full" /></div> : <SkeletonList rows={rows} />;
 }
-export function EmptyState({ icon, title, description, actionText, onAction }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, actionText, onAction, look }: EmptyStateProps) {
+  if (look === 'page') return (
+    <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 py-12 px-4">
+      <span className="w-[72px] h-[72px] rounded-card-lg bg-cobalt-soft flex items-center justify-center"><Icon name={icon} size={32} strokeWidth={1.8} color="cobalt" /></span>
+      <div className="space-y-1 max-w-xs">
+        <AppText text={title} size="titleMedium" weight="extrabold" color="ink" lineHeight={22} headingLevel={2} />
+        {description && <AppText text={description} size="bodyLarge" weight="regular" color="inkMuted" lineHeight={22.75} />}
+      </div>
+      {actionText && onAction && <Button text={actionText} size="small" variant="outline" onPress={onAction} />}
+    </div>
+  );
   return <EmptyBox icon={<Icon name={icon} size="xlarge" />} title={title} description={description} actionLabel={actionText} onAction={onAction} />;
 }
 /** What went wrong, and what the person can do about it. */

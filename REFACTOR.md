@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, and account and profile are done on `refactor/frontend`, on both apps. The account and profile part **waits for review**. Notifications is next, only after that review.
+**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, and notifications are done on `refactor/frontend`, on both apps. The notifications part **waits for review**. Chat is next, only after that review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -229,7 +229,7 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. Review of account and profile, and the questions at the end of that part of section 10.
+1. Review of notifications, and the bugs listed at the end of the account and notifications parts of section 10.
 2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
 3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
@@ -397,9 +397,36 @@ On mobile the sheet left `components/` and the profile left `screens/student/`, 
 
 **Not moved:** `PWAInstallButton`, the install banner on the web. It belongs to the platform code and the sign-in screens show it too. The payments and notifications windows open from here but move with their own features.
 
+### Notifications, 27 December 2026
+
+**What moved.** The full page on the web and the sheet on mobile. The two old files had 456 lines. The page, the sheet and their cards now have 58, plus a hook on each app and shared pieces. On mobile it left `components/` for `src/screens/notifications/NotificationsSheet.tsx`. The web file keeps its name until Phase 4.
+
+The two apps show notifications differently: other titles, icons, times and actions. That was kept, so each app has its own `hooks/useNotifications.ts`. Only the texts are shared, in `textNotificationsEn.ts` and `textNotificationsAr.ts`.
+
+| Check | Result |
+| --- | --- |
+| Web against the original, 36 pictures: 5 screen sizes, 2 languages, all states, and under the mouse | No difference |
+| Requests for reading one, reading all and clearing, for students and coaches | Same |
+| Mobile against the original, 12 new states in the browser stand-in | Same picture, actions and data in all |
+| Profile, account, registration and sign-in again, both apps | No new difference |
+| Mobile on a real phone | **Not done** |
+
+**Added to the shared components:** `look="page"` for `EmptyState`, `headerEnd` for windows on mobile, `clear` for `Button`, `bordered` and `iconColor` for `IconButton`, `iconSize` for `Link`. The large `Switch` on the web now draws "on" at the right in Arabic too, as this page did.
+
+**Global loader:** not used here. The app changes the list at once and tells the server quietly.
+
+**Bugs found, not fixed.** All are in the original too:
+
+- **Mobile, important: coaches never see their notifications.** The coach screen asks for the role `instructor`, but the server sends `independent_driver` or, for coaches of a centre, `center_driver`. The web asks for the right roles. The fix is small: ask for the same roles as the web, and mark those as read.
+- Mobile: pressing a notification only marks it as read. The web also opens the lessons or requests.
+- Mobile: the time is shown in world time, two or three hours behind Cairo. The web shows Cairo time.
+- Web: "Push notifications enabled" also appears after the person refused them.
+- Web: "Clear all" hides the list only until the page is loaded again. The server keeps them.
+- Web: unread cards were meant to have a light blue background, but it never shows.
+
 ## 11. Remaining work
 
-1. Notifications, chat, payments, learn, coach, centre, admin, life, demo.
+1. Chat, payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
 3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
 4. A run through both languages on real phones.

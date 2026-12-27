@@ -18,6 +18,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   accent: 'bg-amber text-ink',
   dangerOutline: 'bg-white hover:bg-rose-50 text-crimson border border-crimson/25',
   dangerQuiet: 'bg-white hover:bg-canvas text-ink border border-crimson-border',
+  clear: 'bg-white hover:bg-crimson-soft text-ink-muted hover:text-crimson border border-border hover:border-crimson-border transition-colors',
 };
 const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: number; gap: number; text: FontSizeName; icon: number }> = {
   xsmall: { height: 38, paddingX: 14, paddingY: 6, gap: 6, text: 'body', icon: 14 },

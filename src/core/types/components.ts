@@ -68,7 +68,9 @@ export type ButtonVariant = 'primary'
   /** White with red words, inside error messages. */
   | 'dangerOutline'
   /** White with a red edge, for opening something dangerous. */
-  | 'dangerQuiet';
+  | 'dangerQuiet'
+  /** White with grey words that turn red under the mouse, for clearing a list. */
+  | 'clear';
 export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
 export interface ButtonProps extends Testable {
   text: string;
@@ -103,7 +105,9 @@ export interface IconButtonProps extends Testable {
   onPress?: () => void;
   size?: 32 | 36 | 40 | 44;
   iconSize?: IconSize | number;
-  variant?: 'muted' | 'outline' | 'glass' | 'plain';
+  /** `bordered` is `outline` with a stronger grey under the mouse. */
+  variant?: 'muted' | 'outline' | 'bordered' | 'glass' | 'plain';
+  iconColor?: ColorName;
   radius?: RadiusName;
   disabled?: boolean;
 }
@@ -114,6 +118,7 @@ export interface LinkProps extends Testable {
   weight?: FontWeightName;
   color?: 'cobalt' | 'inkMuted';
   startIcon?: IconName;
+  iconSize?: IconSize | number;
   underline?: boolean;
   /** Room around the words, which can also be pressed. */
   paddingX?: number;
@@ -161,13 +166,13 @@ export interface SelectProps extends Testable { value: string; options: SelectOp
 
 export interface LoaderProps { size?: 'small' | 'large'; color?: ColorName; label?: string }
 export interface SkeletonProps { rows?: number; height?: number }
-export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void }
+export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void; /** `page` fills an empty page, without a frame. */ look?: 'page' }
 export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows. */ look?: 'line' | 'centred' | 'banner'; textSize?: FontSizeName }
 /** An error in words only, under the thing it is about. */
 export interface ErrorTextProps { text: string; size?: FontSizeName; weight?: FontWeightName }
 export interface ToastProps { text: string | null }
 export interface AlertProps { isOpen: boolean; title: string; message: string; confirmText: string; onConfirm: () => void; cancelText?: string; onCancel: () => void; danger?: boolean }
-export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; footer?: ReactNode; children: ReactNode }
+export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; /** Before the close button. Mobile only. */ headerEnd?: ReactNode; footer?: ReactNode; children: ReactNode }
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string }

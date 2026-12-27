@@ -13,10 +13,18 @@ export function Checkbox({ checked, onChange, label, disabled, testId }: Checkbo
 }
 
 export function Switch({ value, onChange, label, disabled, size = 'medium', testId }: SwitchProps) {
-  const [track, thumb] = size === 'large' ? ['w-14 h-8 p-[3px]', 'w-[26px] h-[26px]'] : ['w-11 h-6 p-0.5', 'w-5 h-5'];
+  const button = { type: 'button', role: 'switch', 'aria-checked': value, 'aria-label': label, 'data-testid': testId, disabled, onClick: () => onChange(!value) } as const;
+  if (size === 'large') return (
+    <button {...button} className="w-14 h-11 shrink-0 flex items-center cursor-pointer disabled:opacity-50">
+      {/* On is always on the right, in Arabic too. */}
+      <span dir="ltr" className={`block w-14 h-8 rounded-tile relative transition-colors duration-150 ${value ? 'bg-cobalt' : 'bg-border-strong'}`}>
+        <span className={`absolute top-[3px] left-[3px] w-[26px] h-[26px] rounded-[13px] bg-white shadow-[0_1px_3px_rgba(10,18,48,0.3)] transition-transform duration-150 ${value ? 'translate-x-[24px]' : 'translate-x-0'}`} />
+      </span>
+    </button>
+  );
   return (
-    <button type="button" role="switch" aria-checked={value} aria-label={label} data-testid={testId} disabled={disabled} onClick={() => onChange(!value)} className="min-w-[44px] h-11 inline-flex items-center justify-center cursor-pointer disabled:opacity-50">
-      <span className={`${track} rounded-full flex transition-colors ${value ? 'bg-cobalt justify-end' : 'bg-border-strong justify-start'}`}><span className={`${thumb} rounded-full bg-white`} /></span>
+    <button {...button} className="min-w-[44px] h-11 inline-flex items-center justify-center cursor-pointer disabled:opacity-50">
+      <span className={`w-11 h-6 p-0.5 rounded-full flex transition-colors ${value ? 'bg-cobalt justify-end' : 'bg-border-strong justify-start'}`}><span className="w-5 h-5 rounded-full bg-white" /></span>
     </button>
   );
 }

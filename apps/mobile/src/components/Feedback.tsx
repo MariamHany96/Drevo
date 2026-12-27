@@ -17,7 +17,15 @@ export function Skeleton({ rows = 3, height }: SkeletonProps) {
   const block = (h: number, key?: number) => <View key={key} style={{ height: h, borderRadius: 16, backgroundColor: colors.border, opacity: 0.7 }} />;
   return <View accessibilityLabel={translate('common.loading')} accessibilityState={{ busy: true }} style={{ gap: 10 }}>{height ? block(height) : Array.from({ length: rows }, (_, i) => block(76, i))}</View>;
 }
-export function EmptyState({ icon, title, description, actionText, onAction }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, actionText, onAction, look }: EmptyStateProps) {
+  if (look === 'page') return (
+    <View style={{ alignItems: 'center', paddingVertical: 28, gap: 10 }}>
+      <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: colors.cobaltSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size="huge" color="cobalt" /></View>
+      <AppText text={title} size="bodyXLarge" weight="extrabold" color="ink" />
+      {description ? <View style={{ paddingHorizontal: 16 }}><AppText text={description} weight="regular" color="inkMuted" lineHeight={18} /></View> : null}
+      {actionText && onAction ? <Button text={actionText} size="small" variant="outline" onPress={onAction} /> : null}
+    </View>
+  );
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}><Icon name={icon} size="xlarge" color="inkMuted" /></View>

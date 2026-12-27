@@ -23,6 +23,7 @@ const VARIANT: Record<ButtonVariant, ReturnType<typeof look>> = {
   accent: look(colors.amber, 'ink'),
   dangerOutline: look(colors.white, 'crimson', 'rgba(180,35,24,0.25)'),
   dangerQuiet: look(colors.white, 'ink', colors.crimsonBorder),
+  clear: look(colors.white, 'inkMuted', colors.border),
 };
 const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: number; gap: number; text: FontSizeName; icon: number }> = {
   xsmall: { height: 34, paddingX: 10, paddingY: 6, gap: 6, text: 'caption', icon: 14 },

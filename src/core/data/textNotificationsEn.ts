@@ -1,0 +1,22 @@
+/** The notifications page on the web and the notifications sheet on mobile. */
+export const textNotificationsEn = {
+  title: 'Notifications',
+  markAll: 'Mark all read',
+  close: 'Close',
+  push: 'Push notifications',
+  pushLabel: 'Push notifications',
+  pushForStudent: 'Lesson reminders and coach replies',
+  pushForCoach: 'New lesson requests and schedule updates',
+  pushOn: 'Push notifications enabled',
+  pushInSettings: 'Push notifications are managed in browser/device settings',
+  emptyTitle: 'You’re all caught up',
+  emptyText: 'Lesson confirmations, coach messages, and important trip alerts will appear here.',
+  unread: 'Unread',
+  clearAll: 'Clear all notifications',
+  titleMobile: 'Notifications & Alerts',
+  unreadCount: '{number} unread updates',
+  noneUnread: 'All caught up',
+  markAllShort: 'Mark all',
+  emptyTitleMobile: 'No new notifications yet',
+  emptyTextMobile: 'Lesson confirmations, payments, and schedule reminders will appear here.',
+};

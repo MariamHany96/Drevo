@@ -6,9 +6,9 @@ import { Button } from './Button';
 import { DrevoModal } from './DrevoModal';
 
 /** On phones every window is a sheet from the bottom. */
-export function BottomSheet({ isOpen, onClose, title, subtitle, footer, children }: ModalProps) {
+export function BottomSheet({ isOpen, onClose, title, subtitle, headerEnd, footer, children }: ModalProps) {
   const { isRtl } = useDirection();
-  return <DrevoModal visible={isOpen} onClose={onClose} title={title} subtitle={subtitle} footer={footer} isRtl={isRtl}>{children}</DrevoModal>;
+  return <DrevoModal visible={isOpen} onClose={onClose} title={title} subtitle={subtitle} headerRight={headerEnd} footer={footer} isRtl={isRtl}>{children}</DrevoModal>;
 }
 export const Modal = BottomSheet;
 

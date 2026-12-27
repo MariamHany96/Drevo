@@ -92,9 +92,9 @@ import {
   CobaltWaveHeader,
   DrevoLogo,
   DrevoModal,
-  NotificationsOverlayModal,
   getTopSafeOffset,
 } from '../../components';
+import { NotificationsSheet } from '../notifications/NotificationsSheet';
 import {
   BookingConfirmation,
   BookingMeetingPointChatModal,
@@ -4410,8 +4410,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       />
 
       {/* Notifications Overlay */}
-      <NotificationsOverlayModal
-        visible={showNotificationsDrawer}
+      <NotificationsSheet
+        isOpen={showNotificationsDrawer}
         onClose={() => setShowNotificationsDrawer(false)}
       />
 

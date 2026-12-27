@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, CountBadge, Icon, ListGroup, ListItem, NotificationsOverlayModal, ScreenContainer, Switch } from '../../components';
+import { AppText, CountBadge, Icon, ListGroup, ListItem, ScreenContainer, Switch } from '../../components';
 import { translate } from '../../helpers/translate';
 import { useDirection } from '../../hooks/useDirection';
 import { EscrowLedgerDrawer } from '../modals/EscrowLedgerDrawer';
+import { NotificationsSheet } from '../notifications/NotificationsSheet';
 import { EditProfileWindow } from './components/EditProfileWindow';
 import { GuideWindow } from './components/GuideWindow';
 import { HelpWindow } from './components/HelpWindow';
@@ -47,7 +48,7 @@ export function StudentProfileScreen() {
 
       <EditProfileWindow editor={editor} />
       {openWindow === 'payments' ? <EscrowLedgerDrawer onClose={closeWindow} /> : null}
-      <NotificationsOverlayModal visible={openWindow === 'notifications'} onClose={closeWindow} />
+      <NotificationsSheet isOpen={openWindow === 'notifications'} onClose={closeWindow} />
       <HelpWindow isOpen={openWindow === 'help'} onClose={closeWindow} />
       <GuideWindow isOpen={openWindow === 'guide'} onClose={closeWindow} onReplay={profile.replayTour} />
     </ScreenContainer>

@@ -81,9 +81,9 @@ import {
   DrevoLogo,
   DrevoModal,
   LocationPointsEditor,
-  NotificationsOverlayModal,
   TextInputField,
 } from '../../components';
+import { NotificationsSheet } from '../notifications/NotificationsSheet';
 import {
   BookingMeetingPointChatModal,
   InstructorReviewsModal,
@@ -2098,15 +2098,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         />
       )}
 
-      <NotificationsOverlayModal
-        isOpen={showNotificationsOverlay}
-        onClose={() => setShowNotificationsOverlay(false)}
-        roleFilter="instructor"
-        onOpenCoachOrSession={() => {
-          setShowNotificationsOverlay(false);
-          setActiveTab('requests');
-        }}
-      />
+      <NotificationsSheet isOpen={showNotificationsOverlay} onClose={() => setShowNotificationsOverlay(false)} role="instructor" />
     </View>
   );
 };
