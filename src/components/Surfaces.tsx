@@ -1,4 +1,4 @@
-import type { AppImageProps, BadgeProps, CardProps, ChipProps, ListItemProps, Tone } from '@core/types/components';
+import type { AppImageProps, BadgeProps, CardProps, ChipProps, CountBadgeProps, ListGroupProps, ListItemProps, Tone } from '@core/types/components';
 import { radius as radii } from '@core/utils/designTokens';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -22,7 +22,13 @@ export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
 const CHIP = {
   small: { box: 'min-h-[36px] px-3 rounded-medium', reach: 4, text: 'body' }, medium: { box: 'h-10 px-3.5 rounded-[20px]', reach: 2, text: 'label' }, large: { box: 'h-11 px-4 rounded-capsule', reach: 0, text: 'bodyLarge' },
 } as const;
-export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', testId }: ChipProps) {
+const CHIP_LOOK = { half: { box: 'min-h-[48px] px-3 py-2 rounded-[14px] yd-press', hover: 'hover:bg-canvas' }, pill: { box: 'min-h-[38px] px-3 rounded-full', hover: 'hover:border-cobalt/50' } };
+export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', look, testId }: ChipProps) {
+  if (look) return (
+    <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`border transition-colors cursor-pointer disabled:opacity-50 ${CHIP_LOOK[look].box} ${selected ? 'bg-cobalt-soft border-cobalt' : `bg-white border-border ${CHIP_LOOK[look].hover}`}`}>
+      <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} align="center" />
+    </button>
+  );
   const s = CHIP[size];
   return (
     <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`relative inline-flex items-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-50 dm-press ${s.box} ${selected ? 'bg-selected border-cobalt' : 'bg-white border-border-strong hover:border-cobalt/50'}`}>
@@ -33,16 +39,27 @@ export function Chip({ text, selected = false, icon, onPress, disabled, size = '
   );
 }
 export const Divider = () => <hr className="border-0 border-t border-border m-0" />;
-export function ListItem({ title, subtitle, icon, end, onPress, testId }: ListItemProps) {
+export const ListGroup = ({ children }: ListGroupProps) => <div className="bg-white border border-border rounded-card divide-y divide-border overflow-hidden">{children}</div>;
+export const CountBadge = ({ count }: CountBadgeProps) => (count > 0 ? <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-cobalt flex items-center justify-center"><AppText text={count} size="caption" weight="bold" color="white" mono /></span> : null);
+
+const ROW = {
+  small: { box: 'min-h-[48px] gap-3', hover: { neutral: 'hover:bg-canvas', danger: 'hover:bg-canvas' }, title: { size: 'label' }, subtitle: { size: 'body' } },
+  medium: { box: 'min-h-[52px] gap-3.5', hover: { neutral: 'hover:bg-surface-hover', danger: 'hover:bg-surface-hover' }, title: { size: 'bodyXLarge' }, subtitle: { size: 'label', lineHeight: 22 } },
+  large: { box: 'min-h-[60px] gap-3.5 transition-colors', hover: { neutral: 'hover:bg-surface-hover', danger: 'hover:bg-crimson-hover' }, title: { size: 'bodyXLarge' }, subtitle: { size: 'label', lineHeight: 22 } },
+} as const;
+/** One row of a list: a setting, a link or a choice. */
+export function ListItem({ title, subtitle, icon, end, onPress, url, size = 'small', tone = 'neutral', numberOfLines, isExpanded, testId }: ListItemProps) {
+  const s = ROW[size], color = tone === 'danger' ? 'crimson' : 'cobalt';
   const inside = (
     <>
-      {icon && <Icon name={icon} size="large" color="cobalt" />}
-      <span className="flex-1 min-w-0"><AppText text={title} size="label" weight="bold" color="ink" />{subtitle && <AppText text={subtitle} color="inkMuted" />}</span>
-      {end ?? (onPress && <Icon name="chevronForward" color="inkMuted" />)}
+      {icon && (size === 'large' ? <span className={`w-10 h-10 rounded-medium flex items-center justify-center shrink-0 ${tone === 'danger' ? 'bg-crimson-soft' : 'bg-cobalt-soft'}`}><Icon name={icon} size="large" color={color} /></span> : <Icon name={icon} size="large" color={color} />)}
+      <span className="flex-1 min-w-0"><AppText text={title} {...s.title} weight="bold" color={tone === 'danger' ? 'crimson' : 'ink'} numberOfLines={numberOfLines} />{subtitle && <AppText text={subtitle} {...s.subtitle} color="inkMuted" numberOfLines={numberOfLines} />}</span>
+      {end !== undefined ? end : (onPress && <Icon name="chevronForward" color="inkMuted" />)}
     </>
   );
-  const look = 'w-full min-h-[48px] px-4 py-3 flex items-center gap-3 text-start';
-  return onPress ? <button type="button" data-testid={testId} onClick={onPress} className={`${look} hover:bg-canvas cursor-pointer`}>{inside}</button> : <div data-testid={testId} className={look}>{inside}</div>;
+  const look = `w-full px-4 py-3 flex items-center text-start ${s.box}`, pressable = `${look} ${s.hover[tone]} cursor-pointer`;
+  if (url) return <a href={url} target="_blank" rel="noopener noreferrer" data-testid={testId} className={pressable}>{inside}</a>;
+  return onPress ? <button type="button" data-testid={testId} aria-expanded={isExpanded} onClick={onPress} className={pressable}>{inside}</button> : <div data-testid={testId} className={look}>{inside}</div>;
 }
 export function AppImage({ source, label, width, height, radius, fit = 'cover' }: AppImageProps) {
   return <img src={source as string} alt={label} loading="lazy" referrerPolicy="no-referrer" style={{ width, height, objectFit: fit, borderRadius: radius && radii[radius] }} />;

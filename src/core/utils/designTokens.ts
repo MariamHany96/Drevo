@@ -62,6 +62,10 @@ export const colors = {
   onCobalt: '#DCE4FF',
   amberVivid: '#FFB020',
   crimsonBorderWarm: '#F5C2BE',
+  crimsonBorderLight: '#F8C9C4',
+  crimsonHover: '#FFF5F5',
+  surfaceHover: '#FAFBFD',
+  inkHover: '#141E46',
 
   // Something that was chosen
   selected: '#DBEAFE',

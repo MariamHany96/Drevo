@@ -2,10 +2,13 @@ import type { AlertProps, ModalProps } from '@core/types/components';
 import { Modal as Window } from '@shared/ui';
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { Icon } from './Icon';
+
+const WIDTH = { small: 'sm', medium: 'md', large: 'lg' } as const;
 
 /** A window in the middle of the page, or a sheet from the bottom on phones. It keeps the focus and closes with Escape. */
-export function Modal({ isOpen, onClose, title, subtitle, footer, children, testId }: ModalProps) {
-  return <Window isOpen={isOpen} onClose={onClose} title={title} subtitle={subtitle} footer={footer} testId={testId}>{children}</Window>;
+export function Modal({ isOpen, onClose, title, subtitle, icon, width = 'large', footer, children, testId }: ModalProps) {
+  return <Window isOpen={isOpen} onClose={onClose} title={title} subtitle={subtitle} icon={icon && <Icon name={icon} />} maxWidth={WIDTH[width]} footer={footer} testId={testId}>{children}</Window>;
 }
 /** The same as Modal on the web, where it is already a sheet on small screens. */
 export const BottomSheet = Modal;

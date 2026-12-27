@@ -29,7 +29,7 @@ import {
 
 import { MobileTopHeader } from './src/components/MobileTopHeader';
 import { BottomTabBar } from './src/components/BottomTabBar';
-import { AccountSwitcherSheet } from './src/components/AccountSwitcherSheet';
+import { AccountSwitcherSheet } from './src/screens/account/AccountSwitcherSheet';
 
 import { DrevoSplashScreen } from './src/screens/onboarding/DrevoSplashScreen';
 import { DrevoWelcomeScreen } from './src/screens/onboarding/DrevoWelcomeScreen';
@@ -45,7 +45,7 @@ import { CenterPortalScreen } from './src/screens/portals/CenterPortalScreen';
 import { InstructorDashboardScreen } from './src/screens/coach/InstructorDashboardScreen';
 
 import { StudentLearnHomeScreen } from './src/screens/student/StudentLearnHomeScreen';
-import { StudentProfileScreen } from './src/screens/student/StudentProfileScreen';
+import { StudentProfileScreen } from './src/screens/profile/StudentProfileScreen';
 
 import { CareDiagnosticsScreen } from './src/screens/life/CareDiagnosticsScreen';
 import { WarningLightDetailModal } from './src/screens/life/WarningLightDetailModal';

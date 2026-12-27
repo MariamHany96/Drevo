@@ -26,6 +26,7 @@ async function toProfile(page: Page) {
   const tab = page.getByRole('button', { name: /^(Profile|حسابي)$/ }).last();
   await expect(async () => { await page.clock.runFor(400); await expect(tab).toBeVisible({ timeout: 200 }); }).toPass();
   await tab.click(); await expect(page.getByTestId('student-profile-view')).toBeVisible();
+  await page.evaluate('document.fonts.ready.then(() => 1)'); // before that the rows have another height, and a press scrolls further
 }
 interface Setup { answers?: Answers; settings?: Record<string, string>; guest?: boolean; push?: [Permission, Permission?] }
 async function profile(page: Page, size: Size, language: Language, o: Setup = {}) {
@@ -108,6 +109,13 @@ for (const language of ['en', 'ar'] as const) {
   test(`help without a support number ${at}`, async ({ page }) => { await profile(page, 'phone', language); await button(page, HELP).click(); await shot(page, `profile-help-no-phone-${language}`); });
   test(`profile, sign out ${at}`, async ({ page }) => { const sent = record(page); await profile(page, 'tall', language); await page.getByTestId('profile-sign-out-btn').click(); await expect(page.getByTestId('welcome-get-started-btn')).toBeVisible(); expect(sent).toEqual(['POST /api/auth/logout {}']); });
 
+  // New, not in the original: signing out had nothing to show that it was working.
+  test(`profile, slow sign out shows the loader ${at}`, async ({ page }) => {
+    await profile(page, 'tall', language); let finish = () => {}; await page.route((u) => u.pathname === '/api/auth/logout', (r) => { finish = () => void r.fulfill({ json: { success: true } }); });
+    const loader = page.getByTestId('global-loader'); await page.getByTestId('profile-sign-out-btn').click(); await expect(loader).toBeAttached(); await expect(page.getByRole('status')).toHaveCount(0);
+    await page.clock.runFor(350); await expect(page.getByRole('status')).toHaveCount(1); finish(); await expect(loader).toHaveCount(0); await expect(page.getByTestId('welcome-get-started-btn')).toBeVisible();
+  });
+
   // ---- The account sheet
   test(`sheet, coach ${at}`, async ({ page }) => { await sheet(page, 'tall', language, { coach: true }); await shot(page, `account-coach-${at}`); });
   test(`sheet, all optional parts ${at}`, async ({ page }) => {
@@ -131,7 +139,7 @@ for (const language of ['en', 'ar'] as const) {
   test(`sheet, report ${at}`, async ({ page }) => {
     const sent = record(page); await sheet(page, 'tall', language, { answers: { '/api/reports': { status: 500, body: { success: false } } } });
     await button(page, REPORT).click(); await blurred(page); await shot(page, `account-report-${at}`); await page.getByRole('textbox').focus(); await shot(page, `account-report-focus-${at}`);
-    await page.getByRole('textbox').fill(' abc '); await button(page, SEND).click(); await expect(page.getByRole('alert')).toBeVisible(); await blurred(page); await shot(page, `account-report-short-${at}`);
+    await page.getByRole('textbox').fill(' lost '); await button(page, SEND).click(); await expect(page.getByRole('alert')).toBeVisible(); await blurred(page); await shot(page, `account-report-short-${at}`);
     await page.getByRole('textbox').fill('  The map did not open.  '); await button(page, SEND).click(); await expect(page.getByText(/Not sent\. Try again|لم يتم الإرسال/)).toBeVisible();
     await page.route((u) => u.pathname === '/api/reports', (r) => r.fulfill({ json: { success: true } })); await button(page, SEND).click(); await expect(page.getByRole('textbox')).toHaveCount(0); await expect(page.getByTestId('message')).toHaveText(/We received your report|وصلنا بلاغك/);
     await button(page, REPORT).click(); await expect(page.getByRole('textbox')).toHaveValue(''); await page.getByRole('textbox').fill('Again, please'); await page.route((u) => u.pathname === '/api/reports', () => {}); await button(page, SEND).click(); await blurred(page); await shot(page, `account-report-sending-${at}`);

@@ -25,5 +25,4 @@ export {
   StudentLearnHomeScreen,
   type StudentLearnHomeScreenProps,
 } from './StudentLearnHomeScreen';
-export { StudentProfileScreen } from './StudentProfileScreen';
 export { TheoryVideoStage } from './TheoryVideoStage';

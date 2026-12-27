@@ -19,8 +19,10 @@ const VARIANT: Record<ButtonVariant, ReturnType<typeof look>> = {
   success: look(colors.emeraldBright, 'white'),
   dark: look(colors.ink, 'white'),
   glass: look('rgba(255,255,255,0.14)', 'white', 'rgba(255,255,255,0.5)'),
+  glassSoft: look('rgba(255,255,255,0.16)', 'white', 'rgba(255,255,255,0.35)'),
   accent: look(colors.amber, 'ink'),
   dangerOutline: look(colors.white, 'crimson', 'rgba(180,35,24,0.25)'),
+  dangerQuiet: look(colors.white, 'ink', colors.crimsonBorder),
 };
 const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: number; gap: number; text: FontSizeName; icon: number }> = {
   xsmall: { height: 34, paddingX: 10, paddingY: 6, gap: 6, text: 'caption', icon: 14 },
@@ -29,10 +31,22 @@ const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: num
   large: { height: 54, paddingX: 18, paddingY: 12, gap: 8, text: 'bodyXLarge', icon: 16 },
 };
 
-export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, paddingX, glow = false, disabledOpacity = 55, testId }: ButtonProps) {
+export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, paddingX, glow = false, disabledOpacity = 55, look: buttonLook, testId }: ButtonProps) {
   const { row } = useDirection();
   const s = SIZE[size], v = VARIANT[variant], icon = iconSize ?? s.icon, visible = height ?? s.height, off = disabled || loading;
   const reach = Math.max(0, (44 - Math.max(visible, 28)) / 2);
+  if (buttonLook === 'raised') return (
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? text} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.82} disabled={off} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
+      style={[row, { borderWidth: 1, borderColor: v.box.borderColor ?? v.box.backgroundColor, backgroundColor: v.box.backgroundColor, minHeight: s.height, paddingHorizontal: s.paddingX, borderRadius: radii.button, gap: 8, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, variant === 'primary' && !off && DREVO_SHADOWS.button, off && { opacity: 0.52 }]}>
+      {loading ? <Loader color={v.words} /> : (
+        <>
+          {startIcon ? <Icon name={startIcon} size={icon} color={iconColor ?? v.words} /> : null}
+          <Text style={textLook(s.text, 'extrabold', v.words)} numberOfLines={1}>{text}</Text>
+          {endIcon ? <Icon name={endIcon} size={icon} color={iconColor ?? v.words} /> : null}
+        </>
+      )}
+    </TouchableOpacity>
+  );
   return (
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.85} disabled={off} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
       style={[row, v.box, glow && DREVO_SHADOWS.button, { minHeight: visible, paddingHorizontal: paddingX ?? s.paddingX, paddingVertical: variant === 'accent' ? 7 : s.paddingY, borderRadius: radii[radius], gap: variant === 'glass' ? 6 : s.gap, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, off && { opacity: disabledOpacity / 100 }]}>

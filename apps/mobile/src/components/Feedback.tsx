@@ -30,6 +30,12 @@ export function EmptyState({ icon, title, description, actionText, onAction }: E
 /** What went wrong, and what the person can do about it. */
 export function ErrorState({ message, onRetry, children, look, testId }: ErrorStateProps) {
   const { row } = useDirection();
+  if (look === 'banner') return (
+    <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 12, padding: 10, borderColor: colors.crimsonBorder, alignItems: 'center' }]}>
+      <Icon name="alertCircle" color="crimson" />
+      <View style={{ flex: 1 }}><AppText text={message} weight="semibold" color="crimson" /></View>
+    </View>
+  );
   if (look) return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 14, alignItems: 'center' }, look === 'centred' && { padding: 12 }]}>
       {look === 'line' ? <Icon name="alertCircle" color="crimson" /> : null}
@@ -47,7 +53,7 @@ export function ErrorState({ message, onRetry, children, look, testId }: ErrorSt
     </View>
   );
 }
-export const ErrorText = ({ text }: ErrorTextProps) => <View accessibilityRole="alert" accessibilityLiveRegion="polite"><AppText text={text} size="label" weight="semibold" color="crimson" /></View>;
+export const ErrorText = ({ text, size = 'label', weight = 'semibold' }: ErrorTextProps) => <View accessibilityRole="alert" accessibilityLiveRegion="polite"><AppText text={text} size={size} weight={weight} color="crimson" /></View>;
 export function Toast({ text }: ToastProps) {
   const { row } = useDirection();
   if (!text) return null;

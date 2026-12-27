@@ -12,7 +12,7 @@ export { Loader } from './Loader';
 export { OTPInput } from './OTPInput';
 export { Alert, BottomSheet, Modal } from './Overlays';
 export { PhoneInput } from './PhoneInput';
-export { AppImage, Badge, Card, Chip, Divider, ListItem } from './Surfaces';
+export { AppImage, Badge, Card, Chip, CountBadge, Divider, ListGroup, ListItem } from './Surfaces';
 export { Table } from './Table';
 export { PasswordInput, SearchBar, TextInput } from './TextInput';
 export { Avatar, DrevoLogo } from '@shared/ui';

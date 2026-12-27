@@ -11,20 +11,24 @@ const describe = (id: string, error?: string | null) => ({ 'aria-invalid': error
 
 const LOOK = {
   student: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink',
+  profile: 'w-full min-h-[52px] px-4 rounded-[14px] bg-white border-[1.5px] border-border-strong text-[15px] font-medium text-ink focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border/55',
+  report: 'w-full p-3 rounded-medium border border-border-strong text-[16px] leading-[1.4286] focus:outline-none focus:border-cobalt',
   coach: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border/50 transition-colors',
 };
+/** The labels that go with a look. The others follow `labelSize`. */
+const LABEL = { profile: { labelSize: 'label', labelWeight: 'semibold', labelLineHeight: 22 }, report: { labelSize: 'bodyLarge', labelGap: 0 } } as const;
 
-export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, mono, labelSize, labelEnd, success, look, testId }: TextInputProps) {
+export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, mono, labelSize, labelEnd, success, required, look, testId }: TextInputProps) {
   const id = useId();
   const change = (typed: string) => onChange(digitsOnly ? toAsciiDigits(typed).replace(/\D/g, '').slice(0, maxLength) : typed);
-  const common = { id, value, placeholder, disabled, maxLength, 'data-testid': testId, dir: direction === 'ltr' ? 'ltr' : undefined, inputMode: KEYBOARD[keyboard], ...describe(id, error) } as const;
+  const common = { id, value, placeholder, disabled, maxLength, required, 'data-testid': testId, dir: direction === 'ltr' ? 'ltr' : undefined, inputMode: KEYBOARD[keyboard], ...describe(id, error) } as const;
   return (
-    <FormField label={label} error={error} hint={hint} inputId={id} labelSize={labelSize} labelEnd={labelEnd} success={success}>
-      <div className="relative">
+    <FormField label={label} error={error} hint={hint} inputId={id} labelSize={labelSize} labelEnd={labelEnd} success={success} {...(look === 'profile' || look === 'report' ? LABEL[look] : {})}>
+      <div className={look === 'report' ? 'text-sm' : 'relative'}>
         {startIcon && <span className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><Icon name={startIcon} color="inkMuted" /></span>}
         {multiline
-          ? <textarea {...common} rows={4} onChange={(e) => change(e.target.value)} className={`${frame(error)} px-4 py-2.5 rounded-[14px]`} />
-          : <input {...common} type={range ? 'number' : 'text'} min={range?.min} max={range?.max} onChange={(e) => change(e.target.value)} className={`${look ? LOOK[look] : `${frame(error)} min-h-[52px] py-2.5 pe-4 rounded-[14px] ${startIcon ? 'ps-11' : 'ps-4'}`} ${mono ? 'font-mono tabular-nums' : ''}`} />}
+          ? <textarea {...common} rows={4} onChange={(e) => change(e.target.value)} className={look ? LOOK[look] : `${frame(error)} px-4 py-2.5 rounded-[14px]`} />
+          : <input {...common} type={range ? 'number' : keyboard === 'phone' ? 'tel' : 'text'} min={range?.min} max={range?.max} onChange={(e) => change(e.target.value)} className={`${look ? LOOK[look] : `${frame(error)} min-h-[52px] py-2.5 pe-4 rounded-[14px] ${startIcon ? 'ps-11' : 'ps-4'}`} ${mono ? 'font-mono tabular-nums' : ''}`} />}
       </div>
     </FormField>
   );

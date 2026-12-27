@@ -12,7 +12,7 @@ export { Loader } from './Loader';
 export { OTPInput } from './OTPInput';
 export { Alert, BottomSheet, Modal } from './Overlays';
 export { PhoneInput } from './PhoneInput';
-export { AppImage, Badge, Card, Chip, Divider, ListItem } from './Surfaces';
+export { AppImage, Badge, Card, Chip, CountBadge, Divider, ListGroup, ListItem } from './Surfaces';
 export { PasswordInput, SearchBar, TextInput } from './TextInput';
 
 /** Older ones. DrevoButton and TextInputField go away when the last screen has moved. */
@@ -25,7 +25,6 @@ export { MapViewCard } from './MapViewCard';
 export type { MapDiscoveryMarker, MapViewCardProps } from './MapViewCard';
 export { MobileTopHeader } from './MobileTopHeader';
 export { NotificationsOverlayModal } from './NotificationsOverlayModal';
-export { AccountSwitcherSheet } from './AccountSwitcherSheet';
 export { TrafficSignGraphic } from './TrafficSignGraphic';
 export { DrevoButton, TextInputField } from './UiControls';
 export { LocationPointsEditor } from './LocationPointsEditor';

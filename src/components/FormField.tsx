@@ -2,12 +2,12 @@ import type { FormFieldProps } from '@core/types/components';
 import { AppText } from './AppText';
 
 /** The label above an input, and the error or hint below it. */
-export function FormField({ label, error, hint, children, inputId, labelSize = 'body', labelGap = 6, labelEnd, success }: FormFieldProps) {
+export function FormField({ label, error, hint, children, inputId, labelSize = 'body', labelWeight = 'bold', labelLineHeight, labelGap = 6, labelEnd, success }: FormFieldProps) {
   return (
     <div className="w-full">
       {label && (
         <div className="flex items-center justify-between" style={{ marginBottom: labelGap }}>
-          <label htmlFor={inputId}><AppText text={label} size={labelSize} weight="bold" color="ink" /></label>
+          <label htmlFor={inputId}><AppText text={label} size={labelSize} weight={labelWeight} color="ink" lineHeight={labelLineHeight} /></label>
           {labelEnd && <span className="font-mono tabular-nums"><AppText text={labelEnd} weight="bold" color="inkMuted" lineHeight={22} /></span>}
         </div>
       )}

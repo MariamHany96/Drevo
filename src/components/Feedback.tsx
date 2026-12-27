@@ -17,6 +17,12 @@ export function EmptyState({ icon, title, description, actionText, onAction }: E
 }
 /** What went wrong, and what the person can do about it. */
 export function ErrorState({ message, onRetry, children, look, textSize = 'body', testId }: ErrorStateProps) {
+  if (look === 'banner') return (
+    <div role="alert" data-testid={testId} className="p-3 rounded-medium bg-crimson-soft border border-crimson-border-light flex items-start gap-2">
+      <span className="mt-0.5 shrink-0"><Icon name="alertCircle" color="crimson" /></span>
+      <AppText text={message} weight="semibold" color="crimson" />
+    </div>
+  );
   if (look) return (
     <div role="alert" data-testid={testId} className={`rounded-[14px] bg-crimson-soft border border-crimson-border-warm flex items-center gap-2 ${look === 'centred' ? 'p-3 justify-center' : 'p-3.5'}`}>
       {look === 'line' && <Icon name="alertCircle" color="crimson" />}
@@ -34,7 +40,7 @@ export function ErrorState({ message, onRetry, children, look, textSize = 'body'
     </div>
   );
 }
-export const ErrorText = ({ text }: ErrorTextProps) => <div role="alert"><AppText text={text} size="label" weight="semibold" color="crimson" /></div>;
+export const ErrorText = ({ text, size = 'label', weight = 'semibold' }: ErrorTextProps) => <div role="alert"><AppText text={text} size={size} weight={weight} color="crimson" /></div>;
 export function Toast({ text }: ToastProps) {
   return (
     <div aria-live="polite" className="fixed inset-x-4 top-4 z-[60] flex justify-center pointer-events-none">

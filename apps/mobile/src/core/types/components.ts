@@ -47,8 +47,10 @@ export interface AppTextProps extends Testable {
   opacity?: number;
   /** `wide` for small tags in capitals. `normal` for a big title that is not drawn tighter, as big titles usually are. */
   tracking?: 'normal' | 'wide';
-  /** `content` lets the words decide, for names, numbers and phone numbers that may not be in the language of the screen. */
-  direction?: 'language' | 'content';
+  /** `content` lets the words decide, for names, numbers and phone numbers that may not be in the language of the screen. `ltr` is for a phone number on a line of its own. */
+  direction?: 'language' | 'content' | 'ltr';
+  /** Letters of equal width, for numbers. */
+  mono?: boolean;
   /** Marks a heading for screen readers, and picks h1 to h4 on the web. */
   headingLevel?: 1 | 2 | 3 | 4;
 }
@@ -60,11 +62,13 @@ export type ButtonVariant = 'primary'
   /** Very light, for small extras such as the language on a white page. */
   | 'quiet' | 'outline' | 'text' | 'danger' | 'success' | 'dark'
   /** On the coloured headers. */
-  | 'glass'
+  | 'glass' | 'glassSoft'
   /** The yellow button on dark notices. */
   | 'accent'
   /** White with red words, inside error messages. */
-  | 'dangerOutline';
+  | 'dangerOutline'
+  /** White with a red edge, for opening something dangerous. */
+  | 'dangerQuiet';
 export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
 export interface ButtonProps extends Testable {
   text: string;
@@ -88,6 +92,10 @@ export interface ButtonProps extends Testable {
   glow?: boolean;
   /** How visible the button stays while it is off, from 0 to 100. */
   disabledOpacity?: number;
+  /** The usual button of the signed-in screens: a soft shadow, and grey while a filled one is off. Kept until the design is unified. */
+  look?: 'raised';
+  /** Sends the form around it, also with the Enter key. Web only. */
+  submits?: boolean;
 }
 export interface IconButtonProps extends Testable {
   icon: IconName;
@@ -113,7 +121,7 @@ export interface LinkProps extends Testable {
   lineHeight?: number;
 }
 
-export interface FormFieldProps { label?: string; error?: string | null; hint?: string; children: ReactNode; /** The id of the input, on the web. */ inputId?: string; labelSize?: FontSizeName; /** The space under the label. */ labelGap?: number; /** On the other side of the label, such as a counter. */ labelEnd?: ReactNode; /** Good news about what was typed. */ success?: string | null }
+export interface FormFieldProps { label?: string; error?: string | null; hint?: string; children: ReactNode; /** The id of the input, on the web. */ inputId?: string; labelSize?: FontSizeName; labelWeight?: FontWeightName; labelLineHeight?: number; /** The space under the label. */ labelGap?: number; /** On the other side of the label, such as a counter. */ labelEnd?: ReactNode; /** Good news about what was typed. */ success?: string | null }
 export interface TextInputProps extends Testable {
   value: string;
   onChange: (value: string) => void;
@@ -137,33 +145,54 @@ export interface TextInputProps extends Testable {
   labelSize?: FontSizeName;
   labelEnd?: ReactNode;
   success?: string | null;
-  /** The two registration forms draw their fields a little differently from the rest. Kept until the design is unified. */
-  look?: 'student' | 'coach';
+  /** The browser asks for it before the form is sent. Web only. */
+  required?: boolean;
+  /** These forms draw their fields a little differently from the rest. Kept until the design is unified. */
+  look?: 'student' | 'coach' | 'profile' | 'report';
 }
 export interface PasswordInputProps extends Omit<TextInputProps, 'multiline' | 'startIcon' | 'keyboard' | 'direction' | 'digitsOnly' | 'range' | 'mono' | 'look' | 'labelEnd' | 'success' | 'labelSize'> { isNew?: boolean }
 export interface PhoneInputProps extends Testable { value: string; onChange: (digits: string) => void; label?: string; error?: string | null; /** Rounder, as in registration. */ look?: 'registration' }
 export interface OTPInputProps extends Testable { value: string[]; onChange: (digits: string[]) => void; error?: boolean; size?: 'medium' | 'large' }
 export interface SearchBarProps extends Testable { value: string; onChange: (value: string) => void; placeholder: string; onClear?: () => void }
 export interface CheckboxProps extends Testable { checked: boolean; onChange: (checked: boolean) => void; label: string; disabled?: boolean }
-export interface SwitchProps extends Testable { value: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }
+export interface SwitchProps extends Testable { value: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean; /** `large` is drawn the same on every phone. */ size?: 'medium' | 'large' }
 export interface SelectOption { value: string; text: string }
 export interface SelectProps extends Testable { value: string; options: SelectOption[]; onChange: (value: string) => void; label?: string; error?: string | null; disabled?: boolean }
 
 export interface LoaderProps { size?: 'small' | 'large'; color?: ColorName; label?: string }
 export interface SkeletonProps { rows?: number; height?: number }
 export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void }
-export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** One line, centred on its icon. */ look?: 'line' | 'centred'; textSize?: FontSizeName }
+export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows. */ look?: 'line' | 'centred' | 'banner'; textSize?: FontSizeName }
 /** An error in words only, under the thing it is about. */
-export interface ErrorTextProps { text: string }
+export interface ErrorTextProps { text: string; size?: FontSizeName; weight?: FontWeightName }
 export interface ToastProps { text: string | null }
 export interface AlertProps { isOpen: boolean; title: string; message: string; confirmText: string; onConfirm: () => void; cancelText?: string; onCancel: () => void; danger?: boolean }
-export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; footer?: ReactNode; children: ReactNode }
+export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; footer?: ReactNode; children: ReactNode }
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string }
 export interface BadgeProps { text: string; tone?: Tone; icon?: IconName }
-export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large' }
-export interface ListItemProps extends Testable { title: string; subtitle?: string; icon?: IconName; end?: ReactNode; onPress?: () => void }
+export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large'; /** `half` is one of two next to each other, `pill` is one of many. */ look?: 'half' | 'pill' }
+export interface ListItemProps extends Testable {
+  title: string;
+  subtitle?: ReactNode;
+  icon?: IconName;
+  /** On the other side. Rows that can be pressed show an arrow there, `null` leaves it out. */
+  end?: ReactNode;
+  onPress?: () => void;
+  /** Opens a page outside the app instead. */
+  url?: string;
+  /** `large` puts the icon on a coloured tile. */
+  size?: 'small' | 'medium' | 'large';
+  tone?: 'neutral' | 'danger';
+  numberOfLines?: number;
+  /** For a row that opens something under it. */
+  isExpanded?: boolean;
+}
+/** Rows in one frame with a line between them. */
+export interface ListGroupProps { children: ReactNode }
+/** A small round number, such as unread messages. Nothing at zero. */
+export interface CountBadgeProps { count: number }
 export interface AppImageProps { source: unknown; /** Empty for decoration. */ label: string; width?: number; height?: number; radius?: RadiusName; fit?: 'cover' | 'contain' }
 export interface HeaderProps { title: string; subtitle?: string; onBack?: () => void; end?: ReactNode }
 export interface TabItem<T extends string = string> { value: T; text: string; icon?: IconName }

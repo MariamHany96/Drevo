@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Switch as NativeSwitch, View } from 'react-native';
+import { Pressable, Switch as NativeSwitch, TouchableOpacity, View } from 'react-native';
 import type { CheckboxProps, SelectProps, SwitchProps } from '../core/types/components';
 import { colors } from '../core/utils/designTokens';
 import { useDirection } from '../hooks/useDirection';
+import { DREVO_SHADOWS } from '../theme/drevoTheme';
 import { AppText } from './AppText';
 import { FormField } from './FormField';
 import { Icon } from './Icon';
@@ -18,9 +19,15 @@ export function Checkbox({ checked, onChange, label, disabled, testId }: Checkbo
     </Pressable>
   );
 }
-export const Switch = ({ value, onChange, label, disabled, testId }: SwitchProps) => (
+export const Switch = ({ value, onChange, label, disabled, size, testId }: SwitchProps) => (size === 'large' ? (
+  <TouchableOpacity testID={testId} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled }} activeOpacity={0.85} disabled={disabled} onPress={() => onChange(!value)} style={{ width: 56, height: 44, justifyContent: 'center' }}>
+    <View style={{ width: 56, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center', backgroundColor: value ? colors.cobalt : colors.borderStrong }}>
+      <View style={[{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, transform: [{ translateX: value ? 24 : 0 }] }, DREVO_SHADOWS.soft]} />
+    </View>
+  </TouchableOpacity>
+) : (
   <NativeSwitch testID={testId} accessibilityLabel={label} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ false: colors.borderStrong, true: colors.cobalt }} thumbColor={colors.white} />
-);
+));
 /** Opens the choices in a sheet from the bottom. */
 export function Select({ value, options, onChange, label, error, disabled, testId }: SelectProps) {
   const { row } = useDirection();

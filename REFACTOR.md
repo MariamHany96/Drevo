@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2) and the whole onboarding feature are done on `refactor/frontend`: splash, welcome, sign-in, and student and coach registration, on both apps. The registration part **waits for review**. Account and profile is next, only after that review.
+**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, and account and profile are done on `refactor/frontend`, on both apps. The account and profile part **waits for review**. Notifications is next, only after that review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -228,7 +228,7 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. Review of the registration flows.
+1. Review of account and profile, and the questions at the end of that part of section 10.
 2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
 3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
@@ -313,11 +313,11 @@ All on 26 December 2026:
 
 **Small changes that nobody sees:** labels are tied to their inputs, icon buttons and code boxes have names for screen readers, and small words on mobile react to a touch near them.
 
-**The global loader** is mounted in both apps but no request uses it yet. Counting is now off unless a request asks for it, because the screens that have not moved show their own loaders. Each feature switches it on for actions without a spinner. On mobile it cannot cover a window that is already open, so buttons in windows keep their own spinner.
+**The global loader** is mounted in both apps but in this phase no request used it. Counting is now off unless a request asks for it, because the screens that have not moved show their own loaders. Each feature switches it on for actions without a spinner. On mobile it cannot cover a window that is already open, so buttons in windows keep their own spinner.
 
 **Bug found, not fixed:** on a web page 320 wide in Arabic, the language button on the sign-in screen is cut off at the edge. The original has it too.
 
-**Cost:** the first web download grew from 200 to 213 KB compressed, mostly because all icons and the texts are now in one place.
+**Cost:** the first web download grew from 200 to 216 KB compressed, mostly because all icons and the texts are now in one place.
 
 ### How to compare screens
 
@@ -355,9 +355,48 @@ All on 26 December 2026:
 
 **Left as it is:** `LocationPointsEditor`, the map in the coach registration. The centre and administrator pages use it too, so it moves with them.
 
+### Account and profile, 27 December 2026
+
+**What moved.** The student profile with its windows for editing, help and the guide, the account sheet, and the account actions (report, terms, delete). The six old files had 2,973 lines. Their screens now have 263, plus shared pieces.
+
+| Part | Where |
+| --- | --- |
+| Changing and saving a profile | `src/core/client/useProfileEditor.ts` |
+| Report a problem, delete the account | `src/core/client/useAccountActions.ts` |
+| Turn on and test notifications | `src/core/client/usePushSettings.ts` |
+| What the profile page says | `src/core/client/profileSummary.ts`, `src/core/data/profileHelp.ts` |
+| Screens | Web `src/features/account`, `src/features/profile`. Mobile `src/screens/account`, `src/screens/profile` |
+| Texts | `textAccountEn.ts`, `textProfileEn.ts` and the Arabic pairs |
+
+On mobile the sheet left `components/` and the profile left `screens/student/`, so both apps have the same folders.
+
+| Check | Result |
+| --- | --- |
+| Web against the original, 116 pictures: 5 screen sizes, 2 languages, all states | No difference |
+| Requests for saving, reports, notifications, deleting and signing out | Same |
+| Mobile against the original, 90 states in the browser stand-in | Same picture, actions and data in all |
+| Registration and sign-in again, both apps | No new difference |
+| Mobile on a real phone | **Not done** |
+
+**New, from the approved exception:** signing out now uses the global loader, on every account including staff. It shows only when the server takes longer than 0.3 seconds.
+
+**Added to the shared components:** `ListGroup`, `CountBadge`, three sizes of `ListItem`, a large `Switch`, `half` and `pill` for `Chip`, `mono` for `AppText`, and `look="raised"` for `Button`. The last one is the old button of the signed-in screens, with a soft shadow and grey while off. Most remaining screens use it.
+
+**Changed in a shared component:** the mobile `Icon` turns arrows around in Arabic with a frame around them, not on the drawing. The original profile did it that way.
+
+**Bugs found, not fixed.** All are in the original too:
+
+- Web, Arabic: the arrow of a closed help question points the wrong way.
+- Web: the profile picture is a rounded square inside a circle, so white lines show above and below it and the verified tick is cut off.
+- Web, tablet and desktop: the icon in "I already have an account" is squeezed.
+- Mobile: the notifications label says "Ready" also after the person refused them.
+- Both: "Enable" and "Test" notifications show a spinner at the same time, although only one was pressed. This is against the rule of one loader. Changing it is visible, so it needs a yes.
+
+**Not moved:** `PWAInstallButton`, the install banner on the web. It belongs to the platform code and the sign-in screens show it too. The payments and notifications windows open from here but move with their own features.
+
 ## 11. Remaining work
 
-1. Account and profile, notifications, chat, payments, learn, coach, centre, admin, life, demo.
+1. Notifications, chat, payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
 3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
 4. A run through both languages on real phones.

@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { Children, Fragment, type ReactNode } from 'react';
 import { Image, TouchableOpacity, View, type ImageSourcePropType } from 'react-native';
-import type { AppImageProps, BadgeProps, CardProps, ChipProps, ListItemProps, Tone } from '../core/types/components';
+import type { AppImageProps, BadgeProps, CardProps, ChipProps, CountBadgeProps, ListGroupProps, ListItemProps, Tone } from '../core/types/components';
 import { resolveImageSource } from '../assets/drevoAssets';
 import { colors, radius as radii } from '../core/utils/designTokens';
 import { useDirection } from '../hooks/useDirection';
+import { openExternalUrl } from '../services/nativeBridge';
 import { DREVO_SHADOWS } from '../theme/drevoTheme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -27,8 +28,15 @@ export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
   return <View style={[TONE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></View>;
 }
 const CHIP = { small: { height: 36, paddingX: 12, radius: 12, text: 'body' }, medium: { height: 40, paddingX: 14, radius: 20, text: 'label' }, large: { height: 44, paddingX: 18, radius: 22, text: 'bodyLarge' } } as const;
-export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', testId }: ChipProps) {
+const CHIP_LOOK = { half: { flex: 1, minHeight: 48, borderRadius: 14 }, pill: { minHeight: 38, borderRadius: radii.full } };
+export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', look, testId }: ChipProps) {
   const { row } = useDirection();
+  if (look) return (
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.82} disabled={disabled} onPress={onPress} hitSlop={look === 'pill' ? 3 : undefined}
+      style={[CHIP_LOOK[look], { paddingHorizontal: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? colors.cobaltSoft : colors.white, borderColor: selected ? colors.cobalt : colors.border }, disabled && { opacity: 0.55 }]}>
+      <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} direction="content" />
+    </TouchableOpacity>
+  );
   const s = CHIP[size], reach = (44 - s.height) / 2;
   return (
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.82} disabled={disabled} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
@@ -39,17 +47,32 @@ export function Chip({ text, selected = false, icon, onPress, disabled, size = '
   );
 }
 export const Divider = () => <View style={{ height: 1, backgroundColor: colors.border }} />;
-export function ListItem({ title, subtitle, icon, end, onPress, testId }: ListItemProps) {
+export const ListGroup = ({ children }: ListGroupProps) => (
+  <View style={{ backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radii.card, overflow: 'hidden' }}>
+    {Children.toArray(children).map((row, i) => <Fragment key={i}>{i > 0 ? <Divider /> : null}{row}</Fragment>)}
+  </View>
+);
+export const CountBadge = ({ count }: CountBadgeProps) => (count > 0 ? <View style={{ minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.cobalt, alignItems: 'center', justifyContent: 'center' }}><AppText text={count} size="caption" weight="bold" color="white" direction="content" mono /></View> : null);
+
+const ROW = {
+  small: { height: 48, gap: 12, title: { size: 'label' }, subtitle: { size: 'body' } }, medium: { height: 52, gap: 14, title: { size: 'bodyXLarge' }, subtitle: { size: 'label' } }, large: { height: 60, gap: 14, title: { size: 'bodyXLarge' }, subtitle: { size: 'label' } },
+} as const;
+/** One row of a list: a setting, a link or a choice. */
+export function ListItem({ title, subtitle, icon, end, onPress, url, size = 'small', tone = 'neutral', numberOfLines, isExpanded, testId }: ListItemProps) {
   const { row } = useDirection();
+  const s = ROW[size], isDanger = tone === 'danger', color = isDanger ? 'crimson' : 'cobalt', press = url ? () => void openExternalUrl(url) : onPress;
   const inside: ReactNode = (
     <>
-      {icon ? <Icon name={icon} size="large" color="cobalt" /> : null}
-      <View style={{ flex: 1 }}><AppText text={title} size="label" weight="bold" color="ink" />{subtitle ? <AppText text={subtitle} color="inkMuted" /> : null}</View>
-      {end ?? (onPress ? <Icon name="chevronForward" color="inkMuted" /> : null)}
+      {icon ? (size === 'large' ? <View style={{ width: 40, height: 40, borderRadius: radii.medium, backgroundColor: isDanger ? colors.crimsonSoft : colors.cobaltSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size="large" color={color} /></View> : <Icon name={icon} size="large" color={color} />) : null}
+      <View style={{ flex: 1 }}>
+        <AppText text={title} {...s.title} weight="bold" color={isDanger ? 'crimson' : 'ink'} numberOfLines={numberOfLines} />
+        {subtitle ? <View style={size === 'small' ? null : { marginTop: 1 }}><AppText text={subtitle} {...s.subtitle} color="inkMuted" numberOfLines={numberOfLines} /></View> : null}
+      </View>
+      {end !== undefined ? end : (press ? <Icon name="chevronForward" color="inkMuted" /> : null)}
     </>
   );
-  const style = [row, { minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center' as const, gap: 12 }];
-  return onPress ? <TouchableOpacity testID={testId} accessibilityRole="button" activeOpacity={0.8} onPress={onPress} style={style}>{inside}</TouchableOpacity> : <View testID={testId} style={style}>{inside}</View>;
+  const style = [row, { minHeight: s.height, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center' as const, gap: s.gap }];
+  return press ? <TouchableOpacity testID={testId} accessibilityRole={url ? 'link' : 'button'} accessibilityState={isExpanded === undefined ? undefined : { expanded: isExpanded }} activeOpacity={0.8} onPress={press} style={style}>{inside}</TouchableOpacity> : <View testID={testId} style={style}>{inside}</View>;
 }
 export function AppImage({ source, label, width, height, radius, fit = 'cover' }: AppImageProps) {
   return <Image source={resolveImageSource(source as string | ImageSourcePropType)} accessible={Boolean(label)} accessibilityLabel={label || undefined} resizeMode={fit} style={{ width, height, borderRadius: radius ? radii[radius] : undefined }} />;

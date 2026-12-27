@@ -1,3 +1,4 @@
+import type { LoaderOption } from '../client/loadingStore';
 import {
   Instructor,
   StudentPackagePass,
@@ -69,9 +70,9 @@ export interface AccountInfo {
 type Result<T = {}> = { success: boolean; error?: string; errorAr?: string; code?: string } & Partial<T>;
 
 /** One request, one answer. Network trouble becomes a readable message instead of a crash. */
-async function call<T = {}>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<Result<T>> {
+async function call<T = {}>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, loading?: LoaderOption): Promise<Result<T>> {
   try {
-    const res = await apiFetch(path, { method, headers: jsonHeaders(body !== undefined), ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+    const res = await apiFetch(path, { ...loading, method, headers: jsonHeaders(body !== undefined), ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
     const data = await parseApiJson(res);
     return Array.isArray(data) ? ({ success: res.ok, items: data } as any) : { ...data, success: res.ok && data?.success !== false };
   } catch (e: any) {
@@ -86,7 +87,7 @@ export const ApiService = {
   // --- Account and session
   getMe: () => call<AccountInfo>('GET', '/api/auth/me') as Promise<AccountInfo>,
   async signOut(deviceToken?: string): Promise<void> {
-    if (getSessionToken()) await call('POST', '/api/auth/logout', { deviceToken });
+    if (getSessionToken()) await call('POST', '/api/auth/logout', { deviceToken }, { loader: true });
     await endSession();
   },
   async adminLogin(email: string, password: string, code: string) {
