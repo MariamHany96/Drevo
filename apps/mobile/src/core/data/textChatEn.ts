@@ -24,6 +24,8 @@ export const textChatEn = {
   quickWaiting: 'Waiting at the gate wearing navy t-shirt',
   placeholder: 'Type message to coordinate pickup point...',
   send: 'Send',
+  notSent: 'Your message was not sent. {reason}',
+  tryAgain: 'Please try again.',
   /** These two are sent as messages. */
   placeMessage: 'Meeting point selected: {place}',
   pinMessage: 'Shared live GPS coordinates ({lat}, {lng})',

@@ -26,6 +26,8 @@ export const textChatAr: SameKeys<typeof textChatEn> = {
   quickWaiting: 'أنا واقف أمام البوابة لابس تيشرت كحلي',
   placeholder: 'اكتب رسالتك لتحديد نقطة اللقاء أو موقع الانتظار...',
   send: 'إرسال',
+  notSent: 'لم تُرسل رسالتك. {reason}',
+  tryAgain: 'حاول مرة أخرى.',
   placeMessage: 'تم تحديد نقطة اللقاء: {place}',
   pinMessage: 'أرسلت إحداثيات موقعي المباشر ({lat}, {lng})',
 };

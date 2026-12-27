@@ -79,7 +79,28 @@ for (const language of ['en', 'ar'] as const) {
     await refresh(page).locator('xpath=following-sibling::button').click(); await expect(page).toHaveTitle('closed'); await expect(input(page)).toHaveCount(0); await news({ bookingId: 'b1' }); await page.clock.runFor(6100); expect(seen.reads).toBe(6);
   });
   test(`chat, map link ${language}`, async ({ page }) => { await visit(page, 'tall', language, { list: PINS }); const link = page.getByRole('link').first(); await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/?mlat=30.0195&mlon=31.4285#map=17/30.0195/31.4285'); await expect(link).toHaveAttribute('rel', 'noopener noreferrer'); await expect(link).toHaveAttribute('target', '_blank'); });
-  test(`chat, refused message ${language}`, async ({ page }) => { await visit(page, 'phone', language, { status: 400, reply: { success: false, error: 'No' } }); await input(page).fill('1234'); await send(page).click(); await expect(badge(page)).toBeVisible(); await expect(input(page)).toHaveValue(''); });
+  test(`chat, refused message ${language}`, async ({ page }) => {
+    const refusal = { success: false, error: 'Too many requests. Please wait a minute.', errorAr: 'طلبات كثيرة. انتظر دقيقة.' };
+    const { sent } = await visit(page, 'phone', language, { status: 429, reply: refusal }); const alert = page.getByRole('alert');
+    await input(page).fill('1234'); await send(page).click(); await expect(alert).toContainText(language === 'ar' ? refusal.errorAr : refusal.error); await expect(input(page)).toHaveValue('1234'); await expect(badge(page)).toHaveCount(0); await expect(send(page)).toBeEnabled();
+    await settled(page); await blurred(page); await shot(page, `chat-refused-${language}`);
+    await page.route('**/api/messages/**', (r) => (r.request().method() === 'POST' ? r.abort() : r.fallback())); await quick(page, /^(Arrived at|وصلت عند)/).click(); await expect(alert).toContainText(/Please try again|حاول مرة أخرى/); await expect(input(page)).toHaveValue('1234');
+    await page.route('**/api/messages/**', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: { ...message('ok', 'student', 'Laila Hassan', 'Now it worked'), success: true } }) : r.fallback())); await send(page).click(); await expect(badge(page)).toBeVisible(); await expect(alert).toHaveCount(0); await expect(input(page)).toHaveValue(''); expect(sent.length).toBe(1);
+  });
+  test(`chat, reading older messages ${language}`, async ({ page }) => {
+    const list: object[] = Array.from({ length: 14 }, (_, i) => message(`m${i}`, i % 2 ? 'instructor' : 'student', 'Laila Hassan', `Message ${i}`, { createdAt: '2026-12-26T06:41:00Z' }));
+    const { seen } = await visit(page, 'phone', language, { list });
+    const where = () => page.evaluate<{ top: number; left: number }>(`(() => { const s = [...document.querySelectorAll('.overflow-y-auto')].at(-1); return { top: s.scrollTop, left: Math.round(s.scrollHeight - s.clientHeight - s.scrollTop) }; })()`);
+    const news = async () => { const before = seen.reads; await page.clock.runFor(3000); await expect.poll(() => seen.reads).toBe(before + 1); await page.waitForTimeout(150); await settled(page); return where(); };
+    expect((await where()).left).toBeLessThan(2);
+    // At the end it stays at the end, also when the last message grows.
+    list[13] = { ...list[13], messageType: 'landmark_pickup', meetingPointName: 'City Stars - Gate 4' }; expect((await news()).left).toBeLessThan(2);
+    // Further up nothing moves, until there is a new message.
+    await page.evaluate(`[...document.querySelectorAll('.overflow-y-auto')].at(-1).scrollTop = 40`); await settled(page); expect((await news()).top).toBe(40); expect((await news()).top).toBe(40);
+    list.push(message('m14', 'instructor', 'Karim Mansour', 'Something new')); expect((await news()).left).toBeLessThan(2);
+    // Opened again, it starts at the end.
+    await page.evaluate(`[...document.querySelectorAll('.overflow-y-auto')].at(-1).scrollTop = 40`); await settled(page); await refresh(page).locator('xpath=following-sibling::button').click(); await page.getByTestId('open').click(); await expect(page.getByText('Something new')).toBeVisible(); await settled(page); expect((await where()).left).toBeLessThan(2);
+  });
   /** The visible part of a small button, which can be higher than it looks. */
   const chip = (page: Page, name: RegExp) => page.getByRole('dialog').or(page.locator('.max-w-lg')).last().getByText(name).last().locator('xpath=ancestor-or-self::*[contains(@class,"bg-white")][1]');
   test(`chat, hover ${language}`, async ({ page }) => {

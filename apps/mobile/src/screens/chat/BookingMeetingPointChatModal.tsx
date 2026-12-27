@@ -1,5 +1,5 @@
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, EmptyState, IconButton, Loader, SuccessStrip, TextInput } from '../../components';
+import { AppText, EmptyState, ErrorState, IconButton, Loader, SuccessStrip, TextInput } from '../../components';
 import type { BookingChatProps } from '../../core/client/useBookingChat';
 import { colors, radius } from '../../core/utils/designTokens';
 import { seeThrough } from '../../helpers/seeThrough';
@@ -33,7 +33,8 @@ export function BookingMeetingPointChatModal(props: BookingChatProps) {
           </ScrollView>
 
           <QuickAnswers answers={chat.quickAnswers} />
-          <View style={[row, styles.writing]}>
+          {chat.sendError ? <View style={styles.notSent}><ErrorState look="compact" message={chat.sendError} /></View> : null}
+          <View style={[row, styles.writing, { borderTopColor: chat.sendError ? colors.surface : colors.border }]}>
             <View style={{ flex: 1 }}><TextInput look="chat" value={chat.draft} onChange={chat.setDraft} onSubmit={chat.sendDraft} placeholder={translate('chat.placeholder')} /></View>
             <IconButton variant="primary" icon="send" iconSize="medium" iconTurns radius="tile" disabled={!chat.canSend} accessibilityLabel={translate('chat.send')} onPress={chat.sendDraft} />
           </View>
@@ -48,5 +49,6 @@ const styles = StyleSheet.create({
   messages: { flex: 1, backgroundColor: colors.surfaceMuted },
   messagesInside: { padding: 16, gap: 12, flexGrow: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 8 },
-  writing: { padding: 12, paddingBottom: Platform.OS === 'ios' ? 20 : 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, alignItems: 'center', gap: 8 },
+  writing: { padding: 12, paddingBottom: Platform.OS === 'ios' ? 20 : 12, backgroundColor: colors.surface, borderTopWidth: 1, alignItems: 'center', gap: 8 },
+  notSent: { paddingHorizontal: 12, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
 });

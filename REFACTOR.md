@@ -444,10 +444,11 @@ The two apps show notifications differently: other titles, icons, times and acti
 
 **Global loader:** not used here. Sending turns the send button off, and the refresh every 3 seconds must stay silent.
 
-**Bugs found, not fixed.** All are in the original too:
+**Bugs found.** All are in the original too. The first two are fixed:
 
-- **Both, important: a message that was refused looks sent.** When the server answers with an error, the app still says "Delivered with instant notification" and empties the field, so the words are lost. The app never looks at the answer's `success`.
-- **Web, important: older messages cannot be read in peace.** The list jumps to the end every 3 seconds, also when nothing is new. Mobile only moves for a new message.
+- **Fixed on 28 December 2026 with approval. Both, important: a message that was refused looked sent.** The app said "Delivered with instant notification" and emptied the field. Now the words stay in the field, and a red note above it says that the message was not sent and why. It also shows when there is no connection, where nothing was said before. New texts: `chat.notSent`, `chat.tryAgain`.
+- **Fixed on 28 December 2026 with approval. Web, important: older messages could not be read in peace.** The list jumped to the end every 3 seconds. Now it moves only for a new message, as on mobile, or when the reader is already at the end.
+- Both: pressing a place or a quick answer also empties what was being typed in the field.
 - Both: the time of a message is world time, two or three hours behind Cairo.
 - Both: every message shows two ticks, whether it was read or not.
 - Both: a place that was just sent shows without its coloured box for up to 3 seconds, because the server's first answer names its type differently.

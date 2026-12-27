@@ -8,11 +8,23 @@ const listen = (onNews: (bookingId?: string) => void) => {
   window.addEventListener('drivemate:chat-notification', hear);
   return () => window.removeEventListener('drivemate:chat-notification', hear);
 };
-/** The chat of a booking in the browser. It keeps the last message in view. */
+/** How far from the end still counts as being at the end. */
+const NEAR_END_PX = 40;
+
+/** The chat of a booking in the browser. It moves to a new message, and otherwise stays where the reader is. */
 export function useChat(props: BookingChatProps) {
   const { isRtl } = useApp();
   const chat = useBookingChat(props, { isRtl, locate: getNativeLocation, listen });
-  const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chat.lastAnswer]);
-  return { ...chat, isRtl, endRef };
+  const listRef = useRef<HTMLDivElement>(null), isAtEnd = useRef(true), lastSeen = useRef<string>(undefined);
+  const lastId = chat.messages.at(-1)?.id;
+  // Every time the window opens, it starts at the end.
+  useEffect(() => { isAtEnd.current = true; }, [props.isOpen]);
+  // A message can grow after it was sent, so the end is looked for after every answer.
+  useEffect(() => {
+    const list = listRef.current;
+    if (list && (isAtEnd.current || lastId !== lastSeen.current)) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+    lastSeen.current = lastId;
+  }, [chat.lastAnswer]);
+  const onScroll = () => { const list = listRef.current; if (list) isAtEnd.current = list.scrollHeight - list.clientHeight - list.scrollTop < NEAR_END_PX; };
+  return { ...chat, isRtl, listRef, onScroll };
 }

@@ -48,6 +48,7 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
   const [isLocating, setIsLocating] = useState(false);
   const [isGpsRefused, setIsGpsRefused] = useState(false);
   const [justSent, setJustSent] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const refresh = async () => {
     if (!bookingId) return;
@@ -56,6 +57,7 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
   };
   useEffect(() => {
     if (!isOpen || !bookingId) return;
+    setSendError(null);
     setIsLoading(true);
     void refresh().finally(() => setIsLoading(false));
     const stop = listen?.((about) => { if (!about || about === bookingId) void refresh(); });
@@ -67,16 +69,21 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
     const text = typed.trim();
     if (!text && !place?.name) return;
     setIsSending(true);
+    setSendError(null);
     const sent = await ApiService.sendBookingMessage(bookingId, {
       senderRole: currentRole, senderName: currentUserName, messageText: text || place?.name || '', messageType, meetingPointName: place?.name, lat: place?.lat, lng: place?.lng,
       recipientRole, recipientId, requestId, driverId, centerId, studentId,
     });
-    if (sent) {
+    // A refusal is an answer too: only a saved message has an id.
+    if (sent?.id) {
       onSent?.();
       setMessages((list) => withoutRepeats([...list, sent]));
       setDraft('');
       setJustSent(true);
       setTimeout(() => setJustSent(false), SENT_NOTE_MS);
+    } else {
+      setJustSent(false);
+      setSendError(translate('chat.notSent', { reason: (isRtl ? sent?.errorAr : sent?.error) || translate('chat.tryAgain') }));
     }
     setIsSending(false);
   };
@@ -110,7 +117,7 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
     })),
     /** Changes with every answer of the server, also when nothing is new. */
     lastAnswer: messages,
-    draft, setDraft, isLoading, isLocating, isGpsRefused, justSent,
+    draft, setDraft, isLoading, isLocating, isGpsRefused, justSent, sendError,
     canSend: Boolean(draft.trim()) && !isSending,
     refresh: () => void refresh(),
     sendDraft: () => void send(draft),
