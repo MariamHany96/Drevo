@@ -34,8 +34,8 @@ export function useProfile() {
   const toggleLock = async () => {
     triggerHaptic('light');
     if (isLocked) {
-      await app.disableFaceId();
-      app.setShowBookingSuccessToast(translate('profile.lockTurnedOff'));
+      const ok = await app.disableFaceId();
+      app.setShowBookingSuccessToast(translate(ok ? 'profile.lockTurnedOff' : 'profile.lockStillOn'));
     } else {
       const ok = await app.enableFaceIdForPhone(app.studentProfile.phone);
       app.setShowBookingSuccessToast(translate(ok ? 'profile.lockTurnedOn' : 'profile.lockFailed'));

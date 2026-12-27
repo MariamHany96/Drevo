@@ -270,6 +270,7 @@ All on 26 December 2026:
 | S9 | The fake biometric check is gone |
 | S14 | The console gets a short reason, not the whole error |
 | S16 | The sales demo is not in a normal web build. It is still inside the mobile bundle |
+| S17 | Approved 27 December 2026. Turning the app lock off asks for face, fingerprint or the phone's code, and the lock stays on when that fails. Deleting the account still clears it without asking. New words: "Confirm to turn off the app lock" and "App lock is still on. We could not verify you. Try again.", with the Arabic for both. Not tried on a phone |
 
 **Phase 1**
 
@@ -391,6 +392,7 @@ On mobile the sheet left `components/` and the profile left `screens/student/`, 
 - Web: the profile picture is a rounded square inside a circle, so white lines show above and below it and the verified tick is cut off.
 - Web, tablet and desktop: the icon in "I already have an account" is squeezed.
 - Mobile: the notifications label says "Ready" also after the person refused them.
+- Mobile: the app lock stays on after signing out. If the person has removed face and fingerprint from the phone, Drevo stays locked, also after signing in again, until they set one up.
 - Both: "Enable" and "Test" notifications show a spinner at the same time, although only one was pressed. This is against the rule of one loader. Changing it is visible, so it needs a yes.
 
 **Not moved:** `PWAInstallButton`, the install banner on the web. It belongs to the platform code and the sign-in screens show it too. The payments and notifications windows open from here but move with their own features.
@@ -399,5 +401,5 @@ On mobile the sheet left `components/` and the profile left `screens/student/`, 
 
 1. Notifications, chat, payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
-3. Open security items: S2, S5, S8, S10 to S13, S15, S17, B3, B4.
+3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
 4. A run through both languages on real phones.

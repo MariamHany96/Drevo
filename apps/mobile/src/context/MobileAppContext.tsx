@@ -66,7 +66,7 @@ import {
 } from '../services/nativeBridge';
 import { authenticateWithBiometrics } from '../services/biometrics';
 import { getDeviceToken, onPushActivity, registerForPush } from '../services/notifications';
-import { setTextLanguage } from '@helpers/translate';
+import { setTextLanguage, translate } from '@helpers/translate';
 
 export interface BookingPreferences {
   selectedDateIso: string | 'all';
@@ -122,7 +122,8 @@ interface AppContextType {
   setAuthScreen: (screen: AuthScreenType) => void;
   faceIdEnabledPhone: string | null;
   enableFaceIdForPhone: (phone: string) => Promise<boolean>;
-  disableFaceId: () => Promise<void>;
+  /** Asks for face or fingerprint first. False means the lock is still on. */
+  disableFaceId: () => Promise<boolean>;
   saveAccountSession: (profile: StudentProfile) => Promise<void>;
   loginStudentByPhone: (
     phone: string
@@ -1003,9 +1004,16 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setFaceIdEnabledPhone(phone);
     return true;
   };
-  const disableFaceId = async () => {
+  /** Without asking. Only for an account that no longer exists. */
+  const clearAppLock = async () => {
     await storageSet('drivemate_face_id_phone', '');
     setFaceIdEnabledPhone(null);
+  };
+  const disableFaceId = async (): Promise<boolean> => {
+    const r = await authenticateWithBiometrics(translate('profile.lockConfirmOff'));
+    if (!r.success) return false;
+    await clearAppLock();
+    return true;
   };
 
   const continueAsGuest = () => {
@@ -1030,7 +1038,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
   const deleteAccount = async (): Promise<{ success: boolean; error?: string; errorAr?: string }> => {
     const r = await ApiService.deleteAccount();
-    if (r.success) { await disableFaceId(); showWelcome(); }
+    if (r.success) { await clearAppLock(); showWelcome(); }
     return r;
   };
   useEffect(() => onSessionEnded(() => {

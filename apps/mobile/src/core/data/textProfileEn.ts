@@ -28,6 +28,8 @@ export const textProfileEn = {
   lockOff: 'Ask for face or fingerprint when the app opens',
   lockTurnedOn: 'App lock is on.',
   lockTurnedOff: 'App lock is off',
+  lockConfirmOff: 'Confirm to turn off the app lock',
+  lockStillOn: 'App lock is still on. We could not verify you. Try again.',
   lockFailed: 'Not turned on. Set up face or fingerprint unlock in your phone settings, then try again.',
   edit: 'Edit Profile',
   editText: 'Update your learner details and zone',
