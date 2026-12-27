@@ -3,23 +3,20 @@ import {
   Animated,
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { DREVO_ASSETS } from '../../assets/drevoAssets';
-import { DREVO_COLORS } from '../../theme/drevoTheme';
+import { AppText } from '../../components';
+import { colors } from '../../core/utils/designTokens';
+import { translate } from '../../helpers/translate';
 
 interface DrevoSplashScreenProps {
-  isRtl: boolean;
   onContinue: () => void;
 }
 
-export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({
-  isRtl,
-  onContinue,
-}) => {
+export const DrevoSplashScreen = ({ onContinue }: DrevoSplashScreenProps) => {
   const progressAnim = useRef(new Animated.Value(0.25)).current;
 
   useEffect(() => {
@@ -59,9 +56,9 @@ export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({
       >
         <Defs>
           <LinearGradient id="splashGrad" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0%" stopColor="#0030B8" />
-            <Stop offset="55%" stopColor="#0044FC" />
-            <Stop offset="100%" stopColor="#2F63FF" />
+            <Stop offset="0%" stopColor={colors.cobaltDeep} />
+            <Stop offset="55%" stopColor={colors.cobalt} />
+            <Stop offset="100%" stopColor={colors.cobaltLight} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="390" height="844" fill="url(#splashGrad)" />
@@ -88,9 +85,7 @@ export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({
           <View style={styles.track}>
             <Animated.View style={[styles.bar, { width: barWidth }]} />
           </View>
-          <Text style={styles.tapText}>
-            {isRtl ? 'اضغط للمتابعة' : 'Tap to continue'}
-          </Text>
+          <AppText text={translate('signIn.tapToContinue')} size="label" lineHeight={18} color="white" opacity={75} align="center" />
         </View>
       </View>
     </TouchableOpacity>
@@ -100,7 +95,7 @@ export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: DREVO_COLORS.cobalt,
+    backgroundColor: colors.cobalt,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -129,12 +124,6 @@ const styles = StyleSheet.create({
   bar: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: DREVO_COLORS.amber,
-  },
-  tapText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '500',
-    color: 'rgba(255,255,255,0.75)',
+    backgroundColor: colors.amber,
   },
 });

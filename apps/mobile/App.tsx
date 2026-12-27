@@ -39,6 +39,7 @@ import { InstructorOnboardingFlow } from './src/screens/onboarding/InstructorOnb
 
 import { CenterPitchDemoScreen } from './src/screens/portals/CenterPitchDemoScreen';
 import { AppLock } from './src/components/AppLock';
+import { GlobalLoader } from './src/components/Feedback';
 import { PREVIEW_FEATURES } from './src/core/config';
 import { CenterPortalScreen } from './src/screens/portals/CenterPortalScreen';
 import { InstructorDashboardScreen } from './src/screens/coach/InstructorDashboardScreen';
@@ -385,7 +386,6 @@ const DrevoMobileCoordinator: React.FC = () => {
         <StatusBar barStyle="light-content" />
         {toastBanner}
         <DrevoSplashScreen
-          isRtl={isRtl}
           onContinue={() => setAuthScreen('welcome')}
         />
       </View>
@@ -608,6 +608,7 @@ export default function App() {
           <AppLock>
             <DrevoMobileCoordinator />
           </AppLock>
+          <GlobalLoader />
         </MobileNavigationProvider>
       </MobileAppProvider>
     </ErrorBoundary>

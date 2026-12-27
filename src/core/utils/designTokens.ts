@@ -57,6 +57,11 @@ export const colors = {
 
   // Dark Reels Surface
   reelsBg: '#050914',
+
+  // Kept apart from their near twins until the design is unified
+  onCobalt: '#DCE4FF',
+  amberVivid: '#FFB020',
+  crimsonBorderWarm: '#F5C2BE',
 } as const;
 
 export const radius = {
@@ -72,13 +77,18 @@ export const radius = {
   pillSegment: 12,
   input: 14,
   badge: 8,
+  medium: 12,
+  tile: 16,
+  capsule: 22,
   full: 9999,
 } as const;
 
 /** Font sizes in use. Rarer sizes are added when the screens that use them move over. */
-export const fontSize = { micro: 10, caption: 11, body: 12, label: 13, bodyLarge: 14, bodyXLarge: 15, subtitle: 16, titleSmall: 17, titleMedium: 18, title: 20, titleLarge: 22, heading: 28 } as const;
+export const fontSize = { micro: 10, caption: 11, body: 12, label: 13, bodyLarge: 14, bodyXLarge: 15, subtitle: 16, titleSmall: 17, titleMedium: 18, title: 20, titleLarge: 22, heading: 28, display: 32 } as const;
 export const fontWeight = { regular: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800', black: '900' } as const;
 export const spacing = { xxs: 4, xs: 6, sm: 8, md: 10, lg: 12, xl: 14, xxl: 16, xxxl: 20, huge: 24 } as const;
 
 export type ColorName = keyof typeof colors;
 export type FontSizeName = keyof typeof fontSize;
+export type FontWeightName = keyof typeof fontWeight;
+export type RadiusName = keyof typeof radius;

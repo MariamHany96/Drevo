@@ -12,7 +12,7 @@
     "worker": "node server/worker.ts",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
-    "lint": "eslint server tests src --max-warnings=0",
+    "lint": "eslint server tests visual src --max-warnings=0",
     "test": "vitest run",
     "visual": "playwright test",
     "visual:update": "playwright test --update-snapshots",

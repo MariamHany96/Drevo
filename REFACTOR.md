@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 26 December 2026:** the audit, the approved security fixes and most of Phase 1 are done, on `refactor/frontend`. The component proposal, [REFACTOR-components.md](REFACTOR-components.md), waits for approval. Nothing is moved to shared components yet.
+**Status, 27 December 2026:** the security fixes, Phase 1 and the shared components (Phase 2) are done on `refactor/frontend`. The pilot (splash, welcome and sign-in, on both apps) is done and **waits for review**. The registration flows are next, only after that review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -228,7 +228,7 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. C1 to C6 in [REFACTOR-components.md](REFACTOR-components.md).
+1. Review of the pilot, and the questions under "Pilot" in section 10.
 2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
 3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
@@ -253,6 +253,7 @@ All on 26 December 2026:
 - The global loader shows only for actions a person starts.
 - Add a screenshot comparison tool, for development only. The package is named in C6 and is not installed yet.
 - Exception to "do not edit the backend": B1 and B2 only.
+- 27 December 2026: C1 to C6 in [REFACTOR-components.md](REFACTOR-components.md), all as suggested. `@playwright/test` 1.66.1 was added for development.
 
 ## 10. Completed work
 
@@ -279,7 +280,6 @@ All on 26 December 2026:
 | `translate("common.close")` with values and Arabic plurals | `src/helpers/translate.ts`. Texts are in `src/core/data/text*En.ts` and `text*Ar.ts`, one pair per feature |
 | Path aliases on web, mobile and in tests | `@components`, `@hooks`, `@theme`, `@helpers`, `@icons`, `@features` |
 
-Left in Phase 1: `Icon`, which is in the component proposal, and the screenshot tool.
 
 **Checks after this work:** types, lint and the shared code check pass. 97 tests pass: the 78 original ones and 19 new. One original test finds its request another way, because the student id is now hidden. Web and Android builds pass. In the web app I checked both languages, sign-in, sign-out and guest browsing by hand. **Nothing was checked on a phone.**
 
@@ -288,3 +288,45 @@ Left in Phase 1: `Icon`, which is in the component proposal, and the screenshot 
 - New words shown to users: "This account is suspended. Please contact Drevo." and the Arabic for it.
 - A suspended centre can no longer open its portal, so it no longer sees the notice there with the administrator's reason.
 - A suspended coach cannot delete their own account until an administrator lifts the suspension.
+
+### Phase 2 and pilot, 27 December 2026
+
+**Shared components.** Both apps have the same set, in `src/components` and `apps/mobile/src/components`. The props are written once, in `src/core/types/components.ts`. All 133 icons go through `Icon` names, in `src/icons` and `apps/mobile/src/icons`. `Table` is web only.
+
+**Pilot.** Splash, welcome and sign-in use them. The sign-in logic is one hook for both apps, `src/core/client/usePhoneSignIn.ts`, because the old code did the same thing twice. Each app connects it in `hooks/useLogin.ts`. The texts are in `textSignInEn.ts` and `textSignInAr.ts`.
+
+| Check | Result |
+| --- | --- |
+| Web against the original, 42 pictures: 4 screen sizes, 2 languages, all states | No pixel changed |
+| Web keyboard, paste and the requests sent | Same |
+| Every shared web component: draws, has a name, works, in both languages | Passed |
+| Mobile against the original, 32 states, drawn by a stand-in in a browser | Same requests, actions and vibrations. Small drawing differences only |
+| Mobile on a real phone | **Not done.** Nothing here can run it |
+
+**Things that did not fit the approved list.** They were kept exactly, not unified:
+
+- A `display` text size: 32 on web and 31 on mobile, for the welcome title.
+- Button variants `muted`, `glass`, `accent` and `dangerOutline`.
+- Sign-in buttons have a corner of 12 and a glow. The welcome buttons have a corner of 14 and none.
+- Sign-in buttons are 52 high with size 16 text. On mobile the usual large button is 54 with 15.
+- Near twins: `#FFB020` and `#FFB547`, `#F5C2BE` and `#F5C2C0`.
+
+**Small changes that nobody sees:** labels are tied to their inputs, icon buttons and code boxes have names for screen readers, and small words on mobile react to a touch near them.
+
+**The global loader** is mounted in both apps but no request uses it yet. Counting is now off unless a request asks for it, because the screens that have not moved show their own loaders. Each feature switches it on for actions without a spinner. On mobile it cannot cover a window that is already open, so buttons in windows keep their own spinner.
+
+**Bug found, not fixed:** on a web page 320 wide in Arabic, the language button on the sign-in screen is cut off at the edge. The original has it too.
+
+**Cost:** the first web download grew from 200 to 211 KB compressed, mostly because all icons are now in one place.
+
+### How to compare screens
+
+`npm run visual` compares the web screens with the pictures in `visual/screens`, taken from the original code. Use `npm run visual:update` only after a new look was approved. "Flaky" in the result is fine: Chrome sometimes smooths the edges of a few letters differently, also when the original is compared with itself, and the picture then matches on a second try. A real change fails three times. This was tested with one pixel of space, one letter and one shade of colour. The pictures belong to Chrome on Windows: another system draws letters slightly differently, so this is not part of the GitHub checks.
+
+## 11. Remaining work
+
+1. After the review: the student and coach registration flows, which finish the onboarding feature. They reuse the header, phone, code and language parts of the pilot.
+2. Account and profile, notifications, chat, payments, learn, coach, centre, admin, life, demo.
+3. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
+4. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
+5. A run through both languages on real phones.

@@ -1,6 +1,6 @@
 # Component proposal (Phase 2)
 
-**Status: waiting for approval. None of this is built.**
+**Status: approved on 27 December 2026 and built.** What was added while building is in [REFACTOR.md](REFACTOR.md), section 10.
 
 How to read it:
 

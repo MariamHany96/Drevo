@@ -1,0 +1,151 @@
+/**
+ * The props of the shared components. The web and the mobile app each have their own version of every component,
+ * and both must accept exactly these props.
+ */
+import type { ReactNode } from 'react';
+import type { ColorName, FontSizeName, FontWeightName, RadiusName } from '../utils/designTokens';
+
+export type IconName =
+  | 'activity' | 'alertCircle' | 'alertOctagon' | 'alertTriangle' | 'arrowBack' | 'arrowForward' | 'arrowUpRight' | 'award' | 'barChart3' | 'battery'
+  | 'bell' | 'bellRing' | 'bookOpen' | 'briefcase' | 'building' | 'building2' | 'calendar' | 'calendarCheck' | 'calendarDays' | 'car' | 'carFront'
+  | 'check' | 'checkCheck' | 'checkCircle' | 'checkCircle2' | 'chevronBack' | 'chevronDown' | 'chevronForward' | 'chevronUp' | 'clipboardCheck'
+  | 'clipboardPaste' | 'clock' | 'close' | 'compass' | 'copy' | 'cpu' | 'creditCard' | 'crosshair' | 'disc' | 'dollarSign' | 'download' | 'edit2'
+  | 'edit3' | 'externalLink' | 'eye' | 'eyeOff' | 'fileCheck' | 'fileDown' | 'fileSpreadsheet' | 'fileText' | 'film' | 'flag' | 'fuel' | 'gauge'
+  | 'globe' | 'graduationCap' | 'heart' | 'helpCircle' | 'home' | 'image' | 'inbox' | 'info' | 'keyRound' | 'layers' | 'lightbulb' | 'link'
+  | 'loader2' | 'lock' | 'logOut' | 'mail' | 'map' | 'mapPin' | 'messageCircle' | 'messageSquare' | 'minus' | 'moon' | 'navigation' | 'package'
+  | 'pause' | 'pauseCircle' | 'percent' | 'phone' | 'phoneCall' | 'pieChart' | 'play' | 'playCircle' | 'plus' | 'plusCircle' | 'plusSquare' | 'power'
+  | 'presentation' | 'qrCode' | 'radio' | 'receipt' | 'receiptText' | 'refreshCw' | 'repeat' | 'rotateCcw' | 'save' | 'scale' | 'scanEye' | 'scanFace'
+  | 'search' | 'send' | 'settings2' | 'share' | 'share2' | 'shieldAlert' | 'shieldCheck' | 'slidersHorizontal' | 'smartphone' | 'sparkles' | 'star'
+  | 'sun' | 'sunset' | 'target' | 'thumbsUp' | 'trash2' | 'trendingUp' | 'truck' | 'upload' | 'user' | 'userCheck' | 'userCircle2' | 'userPlus'
+  | 'users' | 'volume2' | 'volumeX' | 'wallet' | 'wifiOff' | 'wrench' | 'xCircle' | 'zap';
+export type IconSize = 'tiny' | 'small' | 'medium' | 'large' | 'xlarge' | 'huge';
+/** Only these turn around in Arabic. */
+export const DIRECTIONAL_ICONS: ReadonlySet<IconName> = new Set<IconName>(['arrowBack', 'arrowForward', 'chevronBack', 'chevronForward']);
+export const ICON_SIZES: Record<IconSize, number> = { tiny: 12, small: 14, medium: 16, large: 18, xlarge: 20, huge: 24 };
+
+interface Testable { testId?: string }
+export interface IconProps {
+  name: IconName;
+  /** A number is for the rarer sizes that have no name. */
+  size?: IconSize | number;
+  /** Left out, the icon takes the colour of the text around it (web) or the main text colour (mobile). */
+  color?: ColorName;
+  strokeWidth?: number;
+  /** Read aloud by screen readers. Without it the icon counts as decoration. */
+  label?: string;
+}
+export interface AppTextProps extends Testable {
+  text: ReactNode;
+  size?: FontSizeName;
+  weight?: FontWeightName;
+  color?: ColorName;
+  align?: 'start' | 'center' | 'end';
+  numberOfLines?: number;
+  /** For the places where a size has another line height than usual. */
+  lineHeight?: number;
+  /** Lets the background show through, from 0 to 100. Only for words on dark or coloured surfaces. */
+  opacity?: number;
+  /** Marks a heading for screen readers, and picks h1 to h4 on the web. */
+  headingLevel?: 1 | 2 | 3 | 4;
+}
+export interface TitleProps { title: string; subTitle?: string }
+
+export type ButtonVariant = 'primary'
+  /** Grey on the web and light blue on mobile, as before. `muted` is grey on both. */
+  | 'secondary' | 'muted' | 'outline' | 'text' | 'danger' | 'success' | 'dark'
+  /** On the coloured headers. */
+  | 'glass'
+  /** The yellow button on dark notices. */
+  | 'accent'
+  /** White with red words, inside error messages. */
+  | 'dangerOutline';
+export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
+export interface ButtonProps extends Testable {
+  text: string;
+  onPress?: () => void;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
+  startIcon?: IconName;
+  endIcon?: IconName;
+  iconSize?: IconSize | number;
+  iconColor?: ColorName;
+  /** Shows a spinner in the button. Send the request with `loader: false`, so the global loader stays away. */
+  loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
+  accessibilityLabel?: string;
+  /** Kept from the old screens until the design is unified. */
+  height?: number;
+  radius?: RadiusName;
+  textSize?: FontSizeName;
+  paddingX?: number;
+  glow?: boolean;
+}
+export interface IconButtonProps extends Testable {
+  icon: IconName;
+  accessibilityLabel: string;
+  onPress?: () => void;
+  size?: 32 | 36 | 40 | 44;
+  iconSize?: IconSize | number;
+  variant?: 'muted' | 'outline' | 'glass' | 'plain';
+  radius?: RadiusName;
+  disabled?: boolean;
+}
+export interface LinkProps extends Testable {
+  text: string;
+  onPress: () => void;
+  size?: FontSizeName;
+  weight?: FontWeightName;
+  color?: 'cobalt' | 'inkMuted';
+  startIcon?: IconName;
+  underline?: boolean;
+  /** Room around the words, which can also be pressed. */
+  paddingX?: number;
+  paddingY?: number;
+  lineHeight?: number;
+}
+
+export interface FormFieldProps { label?: string; error?: string | null; hint?: string; children: ReactNode; /** The id of the input, on the web. */ inputId?: string; labelSize?: FontSizeName }
+export interface TextInputProps extends Testable {
+  value: string;
+  onChange: (value: string) => void;
+  label?: string;
+  placeholder?: string;
+  error?: string | null;
+  hint?: string;
+  startIcon?: IconName;
+  multiline?: boolean;
+  disabled?: boolean;
+  /** `ltr` for numbers, links and codes, in both languages. */
+  direction?: 'auto' | 'ltr';
+  keyboard?: 'text' | 'number' | 'phone' | 'email' | 'url';
+  maxLength?: number;
+}
+export interface PasswordInputProps extends Omit<TextInputProps, 'multiline' | 'startIcon' | 'keyboard' | 'direction'> { isNew?: boolean }
+export interface PhoneInputProps extends Testable { value: string; onChange: (digits: string) => void; label?: string; error?: string | null }
+export interface OTPInputProps extends Testable { value: string[]; onChange: (digits: string[]) => void; error?: boolean }
+export interface SearchBarProps extends Testable { value: string; onChange: (value: string) => void; placeholder: string; onClear?: () => void }
+export interface CheckboxProps extends Testable { checked: boolean; onChange: (checked: boolean) => void; label: string; disabled?: boolean }
+export interface SwitchProps extends Testable { value: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }
+export interface SelectOption { value: string; text: string }
+export interface SelectProps extends Testable { value: string; options: SelectOption[]; onChange: (value: string) => void; label?: string; error?: string | null; disabled?: boolean }
+
+export interface LoaderProps { size?: 'small' | 'large'; color?: ColorName; label?: string }
+export interface SkeletonProps { rows?: number; height?: number }
+export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void }
+export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode }
+export interface ToastProps { text: string | null }
+export interface AlertProps { isOpen: boolean; title: string; message: string; confirmText: string; onConfirm: () => void; cancelText?: string; onCancel: () => void; danger?: boolean }
+export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; footer?: ReactNode; children: ReactNode }
+
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
+export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string }
+export interface BadgeProps { text: string; tone?: Tone; icon?: IconName }
+export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; onPress: () => void; disabled?: boolean }
+export interface ListItemProps extends Testable { title: string; subtitle?: string; icon?: IconName; end?: ReactNode; onPress?: () => void }
+export interface AppImageProps { source: unknown; /** Empty for decoration. */ label: string; width?: number; height?: number; radius?: RadiusName; fit?: 'cover' | 'contain' }
+export interface HeaderProps { title: string; subtitle?: string; onBack?: () => void; end?: ReactNode }
+export interface TabItem<T extends string = string> { value: T; text: string; icon?: IconName }
+export interface TabsProps<T extends string = string> { tabs: TabItem<T>[]; activeTab: T; onChange: (tab: T) => void; label: string }
+export interface ScreenContainerProps { children: ReactNode; background?: 'canvas' | 'white'; entrance?: 'push' | 'fade' }
+export interface TermsAndConditionsProps { termsUrl?: string; privacyUrl?: string }

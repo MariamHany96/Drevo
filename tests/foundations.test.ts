@@ -20,8 +20,8 @@ describe('global loading', () => {
     expect(seen).toEqual([true, true, true, false]);
     stop();
   });
-  it('shows for changes, not for reading, unless the request says otherwise', () => {
-    expect([showsLoader(), showsLoader({ method: 'GET' }), showsLoader({ method: 'post' }), showsLoader({ method: 'POST', loader: false }), showsLoader({ loader: true })]).toEqual([false, false, true, false, true]);
+  it('shows only for requests that ask for it', () => {
+    expect([showsLoader(), showsLoader({}), showsLoader({ loader: false }), showsLoader({ loader: true })]).toEqual([false, false, false, true]);
   });
   it('the web request function counts back down after success, an error, a timeout and a cancel, and sends the same request', async () => {
     const file = '../src/core/api/apiBase.ts';
@@ -36,7 +36,7 @@ describe('global loading', () => {
     expect(ok.mock.calls[0][1]).not.toHaveProperty('loader');
     for (const name of ['TypeError', 'TimeoutError', 'AbortError']) {
       vi.stubGlobal('fetch', answer(() => { throw Object.assign(new Error('failed'), { name }); }));
-      await expect(apiFetch('/api/x', { method: 'POST' })).rejects.toMatchObject({ name });
+      await expect(apiFetch('/api/x', { method: 'POST', loader: true })).rejects.toMatchObject({ name });
       expect(isLoading()).toBe(false);
     }
     expect(during).toEqual([true, true, true, true]);

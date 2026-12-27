@@ -42,6 +42,9 @@
   --color-crimson-soft: #FDECEA;
   --color-crimson-border: #F5C2C0;
   --color-reels-bg: #050914;
+  --color-on-cobalt: #DCE4FF;
+  --color-amber-vivid: #FFB020;
+  --color-crimson-border-warm: #F5C2BE;
   --radius-header-wave: 28px;
   --radius-auth-wave: 32px;
   --radius-card: 20px;
@@ -54,6 +57,9 @@
   --radius-pill-segment: 12px;
   --radius-input: 14px;
   --radius-badge: 8px;
+  --radius-medium: 12px;
+  --radius-tile: 16px;
+  --radius-capsule: 22px;
 }
 
 @layer base {

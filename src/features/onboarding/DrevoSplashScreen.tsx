@@ -1,12 +1,12 @@
-import React from 'react';
+import { AppText } from '@components/index';
+import { translate } from '@helpers/translate';
 import logoWhiteImg from '@assets/drevo/logoWhite.png';
 
 interface DrevoSplashScreenProps {
-  isRtl: boolean;
   onContinue: () => void;
 }
 
-export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({ isRtl, onContinue }) => {
+export const DrevoSplashScreen = ({ onContinue }: DrevoSplashScreenProps) => {
   return (
     <div
       onClick={onContinue}
@@ -43,11 +43,9 @@ export const DrevoSplashScreen: React.FC<DrevoSplashScreenProps> = ({ isRtl, onC
             aria-hidden="true"
             className="w-24 h-1 rounded-[2px] bg-white/25 overflow-hidden block relative"
           >
-            <span className="yd-load block h-1 rounded-[2px] bg-[#FFB547]" />
+            <span className="yd-load block h-1 rounded-[2px] bg-amber" />
           </span>
-          <span className="text-[13px] leading-[18px] font-medium text-white/75">
-            {isRtl ? 'اضغط للمتابعة' : 'Tap to continue'}
-          </span>
+          <AppText text={translate('signIn.tapToContinue')} size="label" color="white" opacity={75} />
         </div>
       </div>
     </div>

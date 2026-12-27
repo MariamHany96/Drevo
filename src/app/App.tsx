@@ -5,6 +5,7 @@ import { MobileAppShell } from '@app/MobileAppShell';
 import { isNativePlatform } from '@platform/nativeBridge';
 import { AdminSignIn } from '@features/admin/AdminSignIn';
 import { PREVIEW_FEATURES } from '@core/config';
+import { GlobalLoader } from '@components/index';
 import { SkeletonList } from '@shared/ui';
 import { OfflineIndicator } from '@platform/pwa/PWAInstallButton';
 
@@ -139,6 +140,7 @@ export default function App() {
     <AppProvider>
       <MobileNavigationProvider>
         <OfflineIndicator />
+        <GlobalLoader />
         {mapsQuotaExceeded && <QuotaBanner />}
         <Suspense fallback={<div className="p-6"><SkeletonList rows={4} /></div>}>
           <AppCoordinator showDemo={showDemo} onCloseDemo={handleCloseDemo} />

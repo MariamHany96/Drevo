@@ -1,10 +1,12 @@
 import { textCommonAr } from '../data/textCommonAr';
 import { textCommonEn } from '../data/textCommonEn';
+import { textSignInAr } from '../data/textSignInAr';
+import { textSignInEn } from '../data/textSignInEn';
 import type { Plural, SameKeys, TextPath } from './textTypes';
 
 export type TextLanguage = 'en' | 'ar';
-const en = { common: textCommonEn };
-const ar: SameKeys<typeof en> = { common: textCommonAr };
+const en = { common: textCommonEn, signIn: textSignInEn };
+const ar: SameKeys<typeof en> = { common: textCommonAr, signIn: textSignInAr };
 export type TextKey = TextPath<typeof en>;
 export type TextValues = Record<string, string | number>;
 

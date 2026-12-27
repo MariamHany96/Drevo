@@ -34,7 +34,6 @@ export const MobileAppShell: React.FC = () => {
   const {
     role,
     setRole,
-    language,
     authScreen,
     setAuthScreen,
     continueAsGuest,
@@ -62,7 +61,6 @@ export const MobileAppShell: React.FC = () => {
     pendingPaymentPackage,
   } = useApp();
 
-  const isRtl = language === 'ar';
   const { activeTab, setActiveTab, showAccountSheet, setShowAccountSheet } = useMobileNavigation();
 
   const [showComparisonDrawer, setShowComparisonDrawer] = useState(false);
@@ -241,7 +239,6 @@ export const MobileAppShell: React.FC = () => {
   if (role !== 'instructor' && authScreen === 'splash') {
     return (
       <DrevoSplashScreen
-        isRtl={isRtl}
         onContinue={() => setAuthScreen('welcome')}
       />
     );

@@ -19,8 +19,8 @@ export async function withLoading<T>(run: () => Promise<T>, show = true): Promis
 }
 
 export interface LoaderOption {
-  /** Leave out to follow the rule in `showsLoader`. Use false for background work and for buttons with their own spinner. */
+  /** True for an action a person started that has no spinner of its own. Each feature switches it on when it moves to the shared components. */
   loader?: boolean;
 }
-/** Reading is background work by default. Changing something is an action a person started. */
-export const showsLoader = (init?: { method?: string } & LoaderOption) => init?.loader ?? !['GET', 'HEAD'].includes((init?.method ?? 'GET').toUpperCase());
+/** Off unless asked for: the screens that have not moved yet show their own loaders, and two at once would be wrong. */
+export const showsLoader = (init?: LoaderOption) => init?.loader ?? false;

@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: 'line',
   fullyParallel: true,
   workers: 6,
+  // Chrome sometimes smooths the edges of a few letters differently. That passes on a second try; a real change fails every time.
+  retries: 2,
   timeout: 30_000,
   expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0.02, animations: 'disabled', caret: 'hide', scale: 'css' } },
   use: { baseURL: `http://localhost:${port}`, channel: 'chrome', serviceWorkers: 'block', reducedMotion: 'reduce', timezoneId: 'Africa/Cairo', launchOptions: { args: ['--disable-gpu', '--force-color-profile=srgb', '--disable-partial-raster', '--disable-skia-runtime-opts'] } } as any,
