@@ -49,6 +49,11 @@
   --color-crimson-hover: #FFF5F5;
   --color-surface-hover: #FAFBFD;
   --color-ink-hover: #141E46;
+  --color-mint: #6EE7B7;
+  --color-mint-soft: #ECFDF5;
+  --color-mint-border: #A4F4CF;
+  --color-mint-icon: #009966;
+  --color-mint-ink: #006045;
   --color-selected: #DBEAFE;
   --color-unselected: #F8FAFC;
   --color-unselected-border: #D8DEEA;
@@ -64,6 +69,7 @@
   --radius-pill-segment: 12px;
   --radius-input: 14px;
   --radius-badge: 8px;
+  --radius-inner: 10px;
   --radius-medium: 12px;
   --radius-tile: 16px;
   --radius-capsule: 22px;

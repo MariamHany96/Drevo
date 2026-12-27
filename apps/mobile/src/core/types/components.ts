@@ -31,6 +31,8 @@ export interface IconProps {
   /** Left out, the icon takes the colour of the text around it (web) or the main text colour (mobile). */
   color?: ColorName;
   strokeWidth?: number;
+  /** Turns around in Arabic, for a drawing that does not always do so. */
+  turns?: boolean;
   /** Read aloud by screen readers. Without it the icon counts as decoration. */
   label?: string;
 }
@@ -70,7 +72,9 @@ export type ButtonVariant = 'primary'
   /** White with a red edge, for opening something dangerous. */
   | 'dangerQuiet'
   /** White with grey words that turn red under the mouse, for clearing a list. */
-  | 'clear';
+  | 'clear'
+  /** Light blue with blue words, for a small extra action. */
+  | 'soft';
 export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
 export interface ButtonProps extends Testable {
   text: string;
@@ -90,6 +94,9 @@ export interface ButtonProps extends Testable {
   height?: number;
   radius?: RadiusName;
   textSize?: FontSizeName;
+  textWeight?: FontWeightName;
+  /** Turns the icon while something runs. Web only. */
+  iconSpins?: boolean;
   paddingX?: number;
   glow?: boolean;
   /** How visible the button stays while it is off, from 0 to 100. */
@@ -105,18 +112,28 @@ export interface IconButtonProps extends Testable {
   onPress?: () => void;
   size?: 32 | 36 | 40 | 44;
   iconSize?: IconSize | number;
-  /** `bordered` is `outline` with a stronger grey under the mouse. */
-  variant?: 'muted' | 'outline' | 'bordered' | 'glass' | 'plain';
+  /** `bordered` is `outline` with a stronger grey under the mouse. `onColor` is for the coloured headers, without an edge. */
+  variant?: 'primary' | 'muted' | 'outline' | 'bordered' | 'glass' | 'onColor' | 'plain';
   iconColor?: ColorName;
+  /** Turns the icon while something runs. Web only. */
+  iconSpins?: boolean;
+  /** Turns the drawing around in Arabic. */
+  iconTurns?: boolean;
+  /** Shows the label under the mouse. Web only. */
+  tooltip?: boolean;
+  /** Sends the form around it, also with the Enter key. Web only. */
+  submits?: boolean;
   radius?: RadiusName;
   disabled?: boolean;
 }
 export interface LinkProps extends Testable {
   text: string;
-  onPress: () => void;
+  onPress?: () => void;
+  /** Opens a page outside the app instead. */
+  url?: string;
   size?: FontSizeName;
   weight?: FontWeightName;
-  color?: 'cobalt' | 'inkMuted';
+  color?: 'cobalt' | 'inkMuted' | 'white';
   startIcon?: IconName;
   iconSize?: IconSize | number;
   underline?: boolean;
@@ -153,7 +170,9 @@ export interface TextInputProps extends Testable {
   /** The browser asks for it before the form is sent. Web only. */
   required?: boolean;
   /** These forms draw their fields a little differently from the rest. Kept until the design is unified. */
-  look?: 'student' | 'coach' | 'profile' | 'report';
+  look?: 'student' | 'coach' | 'profile' | 'report' | 'chat';
+  /** The send key of the phone's keyboard. Mobile only: on the web the form does this. */
+  onSubmit?: () => void;
 }
 export interface PasswordInputProps extends Omit<TextInputProps, 'multiline' | 'startIcon' | 'keyboard' | 'direction' | 'digitsOnly' | 'range' | 'mono' | 'look' | 'labelEnd' | 'success' | 'labelSize'> { isNew?: boolean }
 export interface PhoneInputProps extends Testable { value: string; onChange: (digits: string) => void; label?: string; error?: string | null; /** Rounder, as in registration. */ look?: 'registration' }
@@ -164,20 +183,22 @@ export interface SwitchProps extends Testable { value: boolean; onChange: (value
 export interface SelectOption { value: string; text: string }
 export interface SelectProps extends Testable { value: string; options: SelectOption[]; onChange: (value: string) => void; label?: string; error?: string | null; disabled?: boolean }
 
-export interface LoaderProps { size?: 'small' | 'large'; color?: ColorName; label?: string }
+export interface LoaderProps { size?: 'small' | 'medium' | 'large'; color?: ColorName; label?: string }
 export interface SkeletonProps { rows?: number; height?: number }
-export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void; /** `page` fills an empty page, without a frame. */ look?: 'page' }
-export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows. */ look?: 'line' | 'centred' | 'banner'; textSize?: FontSizeName }
+export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void; /** `page` fills an empty page, without a frame. `plain` is smaller, in the middle of the space it gets. */ look?: 'page' | 'plain' }
+export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows, `compact` the smallest, in words only. */ look?: 'line' | 'centred' | 'banner' | 'compact'; textSize?: FontSizeName }
 /** An error in words only, under the thing it is about. */
 export interface ErrorTextProps { text: string; size?: FontSizeName; weight?: FontWeightName }
 export interface ToastProps { text: string | null }
+/** Good news in a strip across a window. */
+export interface SuccessStripProps extends Testable { text: string }
 export interface AlertProps { isOpen: boolean; title: string; message: string; confirmText: string; onConfirm: () => void; cancelText?: string; onCancel: () => void; danger?: boolean }
 export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; /** Before the close button. Mobile only. */ headerEnd?: ReactNode; footer?: ReactNode; children: ReactNode }
 
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string }
-export interface BadgeProps { text: string; tone?: Tone; icon?: IconName }
-export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large'; /** `half` is one of two next to each other, `pill` is one of many. */ look?: 'half' | 'pill' }
+export interface BadgeProps { text: string; /** `glass` is a small one on the coloured headers. */ tone?: Tone | 'glass'; icon?: IconName }
+export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; iconColor?: ColorName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large'; /** `half` is one of two next to each other, `pill` is one of many. `suggestion` does something at once and is never selected, in `small` and `medium`. */ look?: 'half' | 'pill' | 'suggestion' }
 export interface ListItemProps extends Testable {
   title: string;
   subtitle?: ReactNode;

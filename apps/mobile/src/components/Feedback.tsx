@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, ToastProps } from '../core/types/components';
+import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, SuccessStripProps, ToastProps } from '../core/types/components';
 import { useGlobalLoading } from '../core/client/useGlobalLoading';
 import { colors } from '../core/utils/designTokens';
 import { translate } from '../helpers/translate';
@@ -26,6 +26,13 @@ export function EmptyState({ icon, title, description, actionText, onAction, loo
       {actionText && onAction ? <Button text={actionText} size="small" variant="outline" onPress={onAction} /> : null}
     </View>
   );
+  if (look === 'plain') return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 8 }}>
+      <Icon name={icon} size={38} color="borderStrong" />
+      <AppText text={title} size="label" weight="bold" color="ink" align="center" />
+      {description ? <AppText text={description} size="caption" weight="regular" color="inkMuted" align="center" lineHeight={17} /> : null}
+    </View>
+  );
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}><Icon name={icon} size="xlarge" color="inkMuted" /></View>
@@ -43,6 +50,9 @@ export function ErrorState({ message, onRetry, children, look, testId }: ErrorSt
       <Icon name="alertCircle" color="crimson" />
       <View style={{ flex: 1 }}><AppText text={message} weight="semibold" color="crimson" /></View>
     </View>
+  );
+  if (look === 'compact') return (
+    <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: colors.crimsonSoft, borderWidth: 1, borderColor: colors.crimsonBorder }}><AppText text={message} size="caption" color="crimson" /></View>
   );
   if (look) return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 14, alignItems: 'center' }, look === 'centred' && { padding: 12 }]}>
@@ -62,6 +72,10 @@ export function ErrorState({ message, onRetry, children, look, testId }: ErrorSt
   );
 }
 export const ErrorText = ({ text, size = 'label', weight = 'semibold' }: ErrorTextProps) => <View accessibilityRole="alert" accessibilityLiveRegion="polite"><AppText text={text} size={size} weight={weight} color="crimson" /></View>;
+export function SuccessStrip({ text, testId }: SuccessStripProps) {
+  const { row } = useDirection();
+  return <View testID={testId} accessibilityLiveRegion="polite" style={[row, styles.strip]}><Icon name="sparkles" size="small" color="emeraldBright" /><AppText text={text} size="caption" weight="bold" color="emerald" direction="content" /></View>;
+}
 export function Toast({ text }: ToastProps) {
   const { row } = useDirection();
   if (!text) return null;
@@ -93,6 +107,7 @@ const styles = StyleSheet.create({
   empty: { padding: 24, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: colors.surfaceMuted, alignItems: 'center', gap: 10 },
   emptyIcon: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   error: { padding: 14, borderRadius: 16, backgroundColor: colors.crimsonSoft, borderWidth: 1, borderColor: colors.crimsonBorderWarm, gap: 8 },
+  strip: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.emeraldSoftAlt, borderBottomWidth: 1, borderBottomColor: colors.emeraldBorder, alignItems: 'center', justifyContent: 'center', gap: 6 },
   toastPlace: { position: 'absolute', left: 16, right: 16, zIndex: 999, alignItems: 'center' },
   toast: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1, borderColor: colors.cobaltBorder, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', gap: 10, width: '100%', maxWidth: 420, ...DREVO_SHADOWS.card },
   cover: { zIndex: 1000, elevation: 1000, alignItems: 'center', justifyContent: 'center' },

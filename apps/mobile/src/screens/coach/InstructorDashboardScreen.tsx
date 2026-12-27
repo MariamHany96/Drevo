@@ -2085,7 +2085,6 @@ export const InstructorDashboardScreen: React.FC = () => {
         driverId={instructorProfile.id}
         centerId={chatAssignment?.centerId || instructorProfile.centerId}
         studentId={chatAssignment?.studentId || activeSession?.studentId || ''}
-        isRtl={isRtl}
       />
 
       {showReviewsModal && (

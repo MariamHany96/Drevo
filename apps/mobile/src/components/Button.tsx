@@ -24,6 +24,7 @@ const VARIANT: Record<ButtonVariant, ReturnType<typeof look>> = {
   dangerOutline: look(colors.white, 'crimson', 'rgba(180,35,24,0.25)'),
   dangerQuiet: look(colors.white, 'ink', colors.crimsonBorder),
   clear: look(colors.white, 'inkMuted', colors.border),
+  soft: look(colors.cobaltSoft, 'cobalt'),
 };
 const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: number; gap: number; text: FontSizeName; icon: number }> = {
   xsmall: { height: 34, paddingX: 10, paddingY: 6, gap: 6, text: 'caption', icon: 14 },
@@ -32,7 +33,7 @@ const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: num
   large: { height: 54, paddingX: 18, paddingY: 12, gap: 8, text: 'bodyXLarge', icon: 16 },
 };
 
-export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, paddingX, glow = false, disabledOpacity = 55, look: buttonLook, testId }: ButtonProps) {
+export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, textWeight, paddingX, glow = false, disabledOpacity = 55, look: buttonLook, testId }: ButtonProps) {
   const { row } = useDirection();
   const s = SIZE[size], v = VARIANT[variant], icon = iconSize ?? s.icon, visible = height ?? s.height, off = disabled || loading;
   const reach = Math.max(0, (44 - Math.max(visible, 28)) / 2);
@@ -52,7 +53,7 @@ export function Button({ text, onPress, size = 'medium', variant = 'primary', st
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.85} disabled={off} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
       style={[row, v.box, glow && DREVO_SHADOWS.button, { minHeight: visible, paddingHorizontal: paddingX ?? s.paddingX, paddingVertical: variant === 'accent' ? 7 : s.paddingY, borderRadius: radii[radius], gap: variant === 'glass' ? 6 : s.gap, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, off && { opacity: disabledOpacity / 100 }]}>
       {loading ? <Loader color={v.words} /> : startIcon ? <Icon name={startIcon} size={icon} color={iconColor ?? v.words} /> : null}
-      <Text style={[textLook(textSize ?? s.text, variant === 'accent' ? 'extrabold' : 'bold', v.words), { flexShrink: 1, textAlign: 'center' }]}>{text}</Text>
+      <Text style={[textLook(textSize ?? s.text, textWeight ?? (variant === 'accent' ? 'extrabold' : 'bold'), v.words), { flexShrink: 1, textAlign: 'center' }]}>{text}</Text>
       {endIcon && !loading ? <Icon name={endIcon} size={icon} color={iconColor ?? v.words} /> : null}
     </TouchableOpacity>
   );

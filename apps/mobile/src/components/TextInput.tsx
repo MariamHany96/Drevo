@@ -14,15 +14,17 @@ const box = { minHeight: 48, borderRadius: 14, borderWidth: 1.5, backgroundColor
 
 const registration = { height: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.white, paddingHorizontal: 16, fontSize: 16, fontWeight: '500', color: colors.ink } as const;
 
-export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, labelSize, labelEnd, success, look, testId }: TextInputProps) {
+const chat = { minHeight: 44, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.canvas, paddingHorizontal: 14, fontSize: 12, color: colors.ink } as const;
+
+export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, labelSize, labelEnd, success, look, onSubmit, testId }: TextInputProps) {
   const { isRtl, text } = useDirection();
   const longest = range ? String(range.max).length : maxLength;
   const change = (typed: string) => onChange(digitsOnly || range ? toAsciiDigits(typed).replace(/\D/g, '').slice(0, longest) : typed);
   return (
     <FormField label={label} error={error} hint={hint} labelSize={labelSize} labelGap={look && 6} labelEnd={labelEnd} success={success}>
       <View>
-        <NativeInput testID={testId} accessibilityLabel={label ?? placeholder} value={value} onChangeText={change} placeholder={placeholder} placeholderTextColor={look ? `${colors.inkMuted}99` : '#6B7189'} keyboardType={KEYBOARD[keyboard]} multiline={multiline} editable={!disabled} maxLength={longest}
-          style={[look ? registration : [box, { borderColor: error ? colors.crimson : colors.border }], multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }, direction === 'ltr' || range ? { textAlign: 'left', writingDirection: 'ltr' } : text, startIcon && (isRtl ? { paddingRight: 44 } : { paddingLeft: 44 }), disabled && { opacity: 0.6 }]} />
+        <NativeInput testID={testId} accessibilityLabel={label ?? placeholder} value={value} onChangeText={change} placeholder={placeholder} placeholderTextColor={look && look !== 'chat' ? `${colors.inkMuted}99` : '#6B7189'} keyboardType={KEYBOARD[keyboard]} multiline={multiline} editable={!disabled} maxLength={longest} returnKeyType={onSubmit && 'send'} onSubmitEditing={onSubmit}
+          style={[look === 'chat' ? chat : look ? registration : [box, { borderColor: error ? colors.crimson : colors.border }], multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }, direction === 'ltr' || range ? { textAlign: 'left', writingDirection: 'ltr' } : text, startIcon && (isRtl ? { paddingRight: 44 } : { paddingLeft: 44 }), disabled && { opacity: 0.6 }]} />
         {startIcon ? <View pointerEvents="none" style={[{ position: 'absolute', top: 16 }, isRtl ? { right: 14 } : { left: 14 }]}><Icon name={startIcon} color="inkMuted" /></View> : null}
       </View>
     </FormField>

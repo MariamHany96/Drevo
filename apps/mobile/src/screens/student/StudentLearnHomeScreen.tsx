@@ -3944,7 +3944,6 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         driverId={resolvedChatTarget.driverId}
         centerId={resolvedChatTarget.centerId}
         studentId={studentProfile.id || ''}
-        isRtl={isRtl}
       />
 
       <StudentRatingModal

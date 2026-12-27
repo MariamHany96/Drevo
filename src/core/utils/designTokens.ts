@@ -66,6 +66,11 @@ export const colors = {
   crimsonHover: '#FFF5F5',
   surfaceHover: '#FAFBFD',
   inkHover: '#141E46',
+  mint: '#6EE7B7',
+  mintSoft: '#ECFDF5',
+  mintBorder: '#A4F4CF',
+  mintIcon: '#009966',
+  mintInk: '#006045',
 
   // Something that was chosen
   selected: '#DBEAFE',
@@ -86,6 +91,7 @@ export const radius = {
   pillSegment: 12,
   input: 14,
   badge: 8,
+  inner: 10,
   medium: 12,
   tile: 16,
   capsule: 22,

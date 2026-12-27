@@ -55,7 +55,7 @@ import {
   CANONICAL_EGYPT_REGIONS,
   resolveAreaBilingualLabels,
 } from '../../core/booking/areaMatcher';
-import { BookingMeetingPointChatModal } from '../modals/BookingMeetingPointChatModal';
+import { BookingMeetingPointChatModal } from '../chat/BookingMeetingPointChatModal';
 import {
   CenterPackagesMobileSection,
   DriverPackagesMobileModal,

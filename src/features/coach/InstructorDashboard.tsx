@@ -2921,7 +2921,6 @@ export const InstructorDashboard: React.FC = () => {
         driverId={instructorProfile.id}
         centerId={chatAssignment?.centerId || instructorProfile.centerId}
         studentId={chatAssignment?.studentId || activeSession?.studentId || ''}
-        isRtl={isRtl}
       />
 
       {/* Instructor Reviews Modal */}

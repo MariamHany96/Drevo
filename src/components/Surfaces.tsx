@@ -17,13 +17,29 @@ export function Card({ children, padding = 'medium', tone = 'neutral', onPress, 
     : <div data-testid={testId} className={look}>{children}</div>;
 }
 export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
+  if (tone === 'glass') return <span className="inline-block px-2 py-0.5 rounded-badge bg-white/15 border border-white/25"><AppText text={text} size="micro" weight="bold" color="white" lineHeight={22} /></span>;
   return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-badge border ${TONE[tone]}`}>{icon && <Icon name={icon} size="tiny" color={TEXT[tone]} />}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></span>;
 }
 const CHIP = {
   small: { box: 'min-h-[36px] px-3 rounded-medium', reach: 4, text: 'body' }, medium: { box: 'h-10 px-3.5 rounded-[20px]', reach: 2, text: 'label' }, large: { box: 'h-11 px-4 rounded-capsule', reach: 0, text: 'bodyLarge' },
 } as const;
+/** The button is 44 high with the visible chip inside it, so the row around it needs room above and below. */
+const SUGGESTION = {
+  small: { reach: 'py-1.5', box: 'rounded-badge', text: 'micro', weight: 'regular' }, medium: { reach: 'pt-1 pb-2 dm-press', box: 'rounded-medium shadow-2xs group-hover:border-cobalt', text: 'caption', weight: 'medium' },
+} as const;
 const CHIP_LOOK = { half: { box: 'min-h-[48px] px-3 py-2 rounded-[14px] yd-press', hover: 'hover:bg-canvas' }, pill: { box: 'min-h-[38px] px-3 rounded-full', hover: 'hover:border-cobalt/50' } };
-export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', look, testId }: ChipProps) {
+export function Chip({ text, selected = false, icon, iconColor, onPress, disabled, size = 'small', look, testId }: ChipProps) {
+  if (look === 'suggestion') {
+    const kind = SUGGESTION[size === 'small' ? 'small' : 'medium'];
+    return (
+      <button type="button" data-testid={testId} disabled={disabled} onClick={onPress} className={`group shrink-0 cursor-pointer disabled:opacity-50 ${kind.reach}`}>
+        <span className={`flex items-center gap-1 px-2.5 py-1 whitespace-nowrap border bg-white border-border text-ink-secondary group-hover:text-cobalt group-hover:bg-cobalt-soft transition-all ${kind.box}`}>
+          {icon && <Icon name={icon} size="tiny" color={iconColor} />}
+          <AppText text={text} size={kind.text} weight={kind.weight} lineHeight={22} />
+        </span>
+      </button>
+    );
+  }
   if (look) return (
     <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`border transition-colors cursor-pointer disabled:opacity-50 ${CHIP_LOOK[look].box} ${selected ? 'bg-cobalt-soft border-cobalt' : `bg-white border-border ${CHIP_LOOK[look].hover}`}`}>
       <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} align="center" />

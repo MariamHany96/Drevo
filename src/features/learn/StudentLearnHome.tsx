@@ -3502,7 +3502,6 @@ export const StudentLearnHome: React.FC<StudentLearnHomeProps> = ({ sectionTab =
             driverId={target.driverId}
             centerId={target.centerId}
             studentId={studentProfile.id || ''}
-            isRtl={isRtl}
           />
         );
       })()}

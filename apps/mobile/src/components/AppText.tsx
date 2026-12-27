@@ -1,6 +1,7 @@
 import { Text, type TextStyle } from 'react-native';
 import type { AppTextProps } from '../core/types/components';
 import { colors, fontSize, fontWeight, type ColorName, type FontSizeName } from '../core/utils/designTokens';
+import { seeThrough } from '../helpers/seeThrough';
 import { useDirection } from '../hooks/useDirection';
 import { DREVO_TYPE } from '../theme/drevoTheme';
 
@@ -8,7 +9,6 @@ import { DREVO_TYPE } from '../theme/drevoTheme';
 const LINE_HEIGHT: Partial<Record<FontSizeName, number>> = { heading: 34, display: 37 };
 const TRACKING: Partial<Record<FontSizeName, number>> = { heading: -0.5, display: -0.6 };
 const sizeOf = (size: FontSizeName) => (size === 'display' ? 31 : fontSize[size]);
-const seeThrough = (color: ColorName, percent: number) => `rgba(${[1, 3, 5].map((i) => parseInt(colors[color].slice(i, i + 2), 16)).join(',')},${percent / 100})`;
 
 /** The look of a size, for the few places that need a Text of their own. */
 export const textLook = (size: FontSizeName, weight: keyof typeof fontWeight, color?: ColorName): TextStyle => ({

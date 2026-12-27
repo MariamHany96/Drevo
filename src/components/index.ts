@@ -2,7 +2,7 @@
 export { AppText } from './AppText';
 export { Button } from './Button';
 export { Checkbox, Select, Switch } from './Choices';
-export { EmptyState, ErrorState, ErrorText, GlobalLoader, Skeleton, Toast } from './Feedback';
+export { EmptyState, ErrorState, ErrorText, GlobalLoader, Skeleton, SuccessStrip, Toast } from './Feedback';
 export { FormField } from './FormField';
 export { Icon } from './Icon';
 export { IconButton } from './IconButton';

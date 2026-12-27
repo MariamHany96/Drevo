@@ -24,6 +24,8 @@ async function visit(page: Page, size: Size, language: Language, { who = 'studen
     seen.reads++;
     return list ? r.fulfill({ json: list }) : undefined;
   });
+  // The typefaces come first: the window scrolls to its end once, and a late one would change where that is.
+  await page.evaluate(`Promise.all([400, 500, 600, 700, 800].flatMap((w) => ${language === 'ar' ? "['Cairo']" : "['Inter', '\\'JetBrains Mono\\'']"}.map((f) => document.fonts.load(w + ' 12px ' + f, 'Aa1 →أب١'))))`);
   await page.getByTestId('open').click();
   if (list) await expect(list.length ? page.getByText(/^(09|08|06):4|^06:/).first() : page.getByText(/Coordinate your|ابدأ التنسيق/)).toBeVisible();
   else await expect(page.getByText(/Loading coordination|جاري تحميل/)).toBeVisible();
@@ -78,8 +80,10 @@ for (const language of ['en', 'ar'] as const) {
   });
   test(`chat, map link ${language}`, async ({ page }) => { await visit(page, 'tall', language, { list: PINS }); const link = page.getByRole('link').first(); await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/?mlat=30.0195&mlon=31.4285#map=17/30.0195/31.4285'); await expect(link).toHaveAttribute('rel', 'noopener noreferrer'); await expect(link).toHaveAttribute('target', '_blank'); });
   test(`chat, refused message ${language}`, async ({ page }) => { await visit(page, 'phone', language, { status: 400, reply: { success: false, error: 'No' } }); await input(page).fill('1234'); await send(page).click(); await expect(badge(page)).toBeVisible(); await expect(input(page)).toHaveValue(''); });
+  /** The visible part of a small button, which can be higher than it looks. */
+  const chip = (page: Page, name: RegExp) => page.getByRole('dialog').or(page.locator('.max-w-lg')).last().getByText(name).last().locator('xpath=ancestor-or-self::*[contains(@class,"bg-white")][1]');
   test(`chat, hover ${language}`, async ({ page }) => {
     await visit(page, 'desktop', language, { list: PINS.slice(0, 2) }); await input(page).fill('1234'); await blurred(page);
-    for (const [name, target] of Object.entries({ refresh: refresh(page), close: refresh(page).locator('xpath=following-sibling::button'), gps: gpsButton(page), place: place(page), quick: quick(page, /^(Arrived at|وصلت عند)/), send: send(page), mine: page.getByRole('link').first(), theirs: page.getByRole('link').last() })) { await target.hover(); await expect(target).toHaveScreenshot(`chat-hover-${name}-${language}.png`); }
+    for (const [name, target] of Object.entries({ refresh: refresh(page), close: refresh(page).locator('xpath=following-sibling::button'), gps: gpsButton(page), place: chip(page, /^(City Stars|سيتي ستارز)/), quick: chip(page, /^(Arrived at|وصلت عند)/), send: send(page), mine: page.getByRole('link').first(), theirs: page.getByRole('link').last() })) { await target.hover(); await expect(target).toHaveScreenshot(`chat-hover-${name}-${language}.png`); }
   });
 }

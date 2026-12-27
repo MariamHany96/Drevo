@@ -3654,7 +3654,6 @@ export const CenterWebPortal: React.FC = () => {
         requestId={chatTarget?.requestId}
         centerId={activeCenter.id}
         studentId={chatTarget?.studentId || ''}
-        isRtl={isRtl}
       />
     </div>
   );

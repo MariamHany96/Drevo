@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, and notifications are done on `refactor/frontend`, on both apps. The notifications part **waits for review**. Chat is next, only after that review.
+**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, and chat are done on `refactor/frontend`, on both apps. The chat part **waits for review**. Payments is next, only after that review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -229,7 +229,7 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. Review of notifications, and the bugs listed at the end of the account and notifications parts of section 10.
+1. Review of chat, and the bugs listed at the end of the account, notifications and chat parts of section 10.
 2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
 3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
@@ -424,9 +424,40 @@ The two apps show notifications differently: other titles, icons, times and acti
 - Web: "Clear all" hides the list only until the page is loaded again. The server keeps them.
 - Web: unread cards were meant to have a light blue background, but it never shows.
 
+### Chat, 27 December 2026
+
+**What moved.** The window where a student and a coach or centre agree where to meet. Both apps had their own copy of the same logic. It is now one hook, `src/core/client/useBookingChat.ts`. Each app adds only its own location, vibration, scrolling and live news in `hooks/useChat.ts`. The five meeting places and four quick answers are in `src/core/data/chatPresets.ts`, the texts in `textChatEn.ts` and `textChatAr.ts`. On mobile the window left `screens/modals/` for `src/screens/chat/`. The name of the window stays until Phase 4.
+
+**Decision, approved:** the chat follows the language of the app. Before, the centre portal on mobile always showed it in Arabic, because it did not pass the language. The `isRtl` prop is gone from all callers.
+
+| Check | Result |
+| --- | --- |
+| Web against the original, 54 tests: 5 screen sizes, 2 languages, all states, and under the mouse | No difference |
+| Requests for writing, places, quick answers and location, and how often it asks for news | Same |
+| Mobile against the original, 40 states in the browser stand-in | Same picture, actions and data in all |
+| All earlier screens again, both apps | No new difference |
+| Mobile on a real phone | **Not done** |
+
+**Added to the shared components:** `SuccessStrip`; `look="suggestion"` for `Chip`; `glass` for `Badge`; `soft`, `textWeight` and `iconSpins` for `Button`; `primary`, `onColor`, `submits`, `iconSpins`, `iconTurns` and `tooltip` for `IconButton`; `url` and `white` for `Link`; `look="chat"` and `onSubmit` for `TextInput`; `plain` for `EmptyState`; `compact` for `ErrorState`; `medium` for `Loader`; `turns` for `Icon`. New colours, all with the exact old values: `mint`, `mintSoft`, `mintBorder`, `mintIcon`, `mintInk`.
+
+**Accessibility, without a visible change:** names for the refresh, close and send buttons, and for the window. On the web the small places and quick answers can be pressed in an area 44 high. On mobile they are 24 to 27 high and react 6 above and below, so about 36 to 39. Reaching 44 there needs higher rows, which is visible.
+
+**Global loader:** not used here. Sending turns the send button off, and the refresh every 3 seconds must stay silent.
+
+**Bugs found, not fixed.** All are in the original too:
+
+- **Both, important: a message that was refused looks sent.** When the server answers with an error, the app still says "Delivered with instant notification" and empties the field, so the words are lost. The app never looks at the answer's `success`.
+- **Web, important: older messages cannot be read in peace.** The list jumps to the end every 3 seconds, also when nothing is new. Mobile only moves for a new message.
+- Both: the time of a message is world time, two or three hours behind Cairo.
+- Both: every message shows two ticks, whether it was read or not.
+- Both: a place that was just sent shows without its coloured box for up to 3 seconds, because the server's first answer names its type differently.
+- Both: the quick answer about the car always says the same silver Nissan and plate, whoever sends it.
+- Mobile, Arabic: the rows of places and quick answers start at their end, so the first ones are out of sight.
+- Web: while the chat first loads, the refresh button turns and a loader shows in the middle. This is against the rule of one loader. Changing it is visible, so it needs a yes.
+
 ## 11. Remaining work
 
-1. Chat, payments, learn, coach, centre, admin, life, demo.
+1. Payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
 3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
 4. A run through both languages on real phones.

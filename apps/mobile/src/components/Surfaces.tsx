@@ -3,6 +3,7 @@ import { Image, TouchableOpacity, View, type ImageSourcePropType } from 'react-n
 import type { AppImageProps, BadgeProps, CardProps, ChipProps, CountBadgeProps, ListGroupProps, ListItemProps, Tone } from '../core/types/components';
 import { resolveImageSource } from '../assets/drevoAssets';
 import { colors, radius as radii } from '../core/utils/designTokens';
+import { seeThrough } from '../helpers/seeThrough';
 import { useDirection } from '../hooks/useDirection';
 import { openExternalUrl } from '../services/nativeBridge';
 import { DREVO_SHADOWS } from '../theme/drevoTheme';
@@ -25,12 +26,21 @@ export function Card({ children, padding = 'medium', tone = 'neutral', onPress, 
 }
 export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
   const { row } = useDirection();
+  if (tone === 'glass') return <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderRadius: radii.badge, backgroundColor: seeThrough('white', 16), borderColor: seeThrough('white', 25) }}><AppText text={text} size="micro" weight="bold" color="white" direction="content" /></View>;
   return <View style={[TONE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></View>;
 }
 const CHIP = { small: { height: 36, paddingX: 12, radius: 12, text: 'body' }, medium: { height: 40, paddingX: 14, radius: 20, text: 'label' }, large: { height: 44, paddingX: 18, radius: 22, text: 'bodyLarge' } } as const;
+const SUGGESTION = { small: { paddingVertical: 5, borderRadius: radii.badge }, medium: { paddingVertical: 6, borderRadius: radii.medium } };
 const CHIP_LOOK = { half: { flex: 1, minHeight: 48, borderRadius: 14 }, pill: { minHeight: 38, borderRadius: radii.full } };
-export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', look, testId }: ChipProps) {
+export function Chip({ text, selected = false, icon, iconColor, onPress, disabled, size = 'small', look, testId }: ChipProps) {
   const { row } = useDirection();
+  if (look === 'suggestion') return (
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ disabled }} activeOpacity={0.85} disabled={disabled} onPress={onPress} hitSlop={{ top: 6, bottom: 6 }}
+      style={[row, SUGGESTION[size === 'small' ? 'small' : 'medium'], { paddingHorizontal: 10, borderWidth: 1, alignItems: 'center', gap: 5, backgroundColor: colors.white, borderColor: colors.border }, disabled && { opacity: 0.55 }]}>
+      {icon ? <Icon name={icon} size="tiny" color={iconColor ?? 'inkMuted'} /> : null}
+      <AppText text={text} size={size === 'small' ? 'micro' : 'caption'} weight="semibold" color="inkSecondary" direction="content" />
+    </TouchableOpacity>
+  );
   if (look) return (
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.82} disabled={disabled} onPress={onPress} hitSlop={look === 'pill' ? 3 : undefined}
       style={[CHIP_LOOK[look], { paddingHorizontal: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? colors.cobaltSoft : colors.white, borderColor: selected ? colors.cobalt : colors.border }, disabled && { opacity: 0.55 }]}>

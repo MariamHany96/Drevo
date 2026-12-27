@@ -1,5 +1,5 @@
 export { BookingConfirmation, type BookingConfirmationProps } from './BookingConfirmation';
-export { BookingMeetingPointChatModal } from './BookingMeetingPointChatModal';
+export { BookingMeetingPointChatModal } from '../chat/BookingMeetingPointChatModal';
 export {
   CoachBookingJourneyModal,
   type CoachBookingJourneyModalProps,

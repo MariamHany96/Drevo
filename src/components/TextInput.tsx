@@ -13,6 +13,7 @@ const LOOK = {
   student: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink',
   profile: 'w-full min-h-[52px] px-4 rounded-[14px] bg-white border-[1.5px] border-border-strong text-[15px] font-medium text-ink focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border/55',
   report: 'w-full p-3 rounded-medium border border-border-strong text-[16px] leading-[1.4286] focus:outline-none focus:border-cobalt',
+  chat: 'w-full block px-3.5 py-2.5 bg-canvas border border-border rounded-tile text-xs text-ink focus:outline-none focus:border-cobalt focus:bg-white transition-all',
   coach: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border/50 transition-colors',
 };
 /** The labels that go with a look. The others follow `labelSize`. */

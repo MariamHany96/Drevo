@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, ToastProps } from '@core/types/components';
+import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, SuccessStripProps, ToastProps } from '@core/types/components';
 import { useGlobalLoading } from '@core/client/useGlobalLoading';
 import { translate } from '@helpers/translate';
 import { EmptyState as EmptyBox, SkeletonBlock, SkeletonList } from '@shared/ui';
@@ -23,6 +23,13 @@ export function EmptyState({ icon, title, description, actionText, onAction, loo
       {actionText && onAction && <Button text={actionText} size="small" variant="outline" onPress={onAction} />}
     </div>
   );
+  if (look === 'plain') return (
+    <div className="h-full flex flex-col items-center justify-center text-center px-6">
+      <span className="mb-2"><Icon name={icon} size={40} color="borderStrong" /></span>
+      <AppText text={title} weight="bold" color="ink" />
+      {description && <div className="mt-1"><AppText text={description} size="caption" weight="regular" color="inkMuted" /></div>}
+    </div>
+  );
   return <EmptyBox icon={<Icon name={icon} size="xlarge" />} title={title} description={description} actionLabel={actionText} onAction={onAction} />;
 }
 /** What went wrong, and what the person can do about it. */
@@ -32,6 +39,9 @@ export function ErrorState({ message, onRetry, children, look, textSize = 'body'
       <span className="mt-0.5 shrink-0"><Icon name="alertCircle" color="crimson" /></span>
       <AppText text={message} weight="semibold" color="crimson" />
     </div>
+  );
+  if (look === 'compact') return (
+    <div role="alert" data-testid={testId} className="px-2.5 py-1.5 rounded-badge bg-crimson-soft border border-crimson/20"><AppText text={message} size="caption" color="crimson" lineHeight={22} /></div>
   );
   if (look) return (
     <div role="alert" data-testid={testId} className={`rounded-[14px] bg-crimson-soft border border-crimson-border-warm flex items-center gap-2 ${look === 'centred' ? 'p-3 justify-center' : 'p-3.5'}`}>
@@ -51,6 +61,9 @@ export function ErrorState({ message, onRetry, children, look, textSize = 'body'
   );
 }
 export const ErrorText = ({ text, size = 'label', weight = 'semibold' }: ErrorTextProps) => <div role="alert"><AppText text={text} size={size} weight={weight} color="crimson" /></div>;
+export const SuccessStrip = ({ text, testId }: SuccessStripProps) => (
+  <div role="status" data-testid={testId} className="px-3 py-1.5 bg-mint-soft border-b border-mint-border flex items-center justify-center gap-1.5 shrink-0"><Icon name="sparkles" size="small" color="mintIcon" /><AppText text={text} size="caption" weight="bold" color="mintInk" lineHeight={22} /></div>
+);
 export function Toast({ text }: ToastProps) {
   return (
     <div aria-live="polite" className="fixed inset-x-4 top-4 z-[60] flex justify-center pointer-events-none">
