@@ -13,8 +13,8 @@ const NEAR_END_PX = 40;
 
 /** The chat of a booking in the browser. It moves to a new message, and otherwise stays where the reader is. */
 export function useChat(props: BookingChatProps) {
-  const { isRtl } = useApp();
-  const chat = useBookingChat(props, { isRtl, locate: getNativeLocation, listen });
+  const { isRtl, instructorProfile } = useApp();
+  const chat = useBookingChat(props, { isRtl, car: instructorProfile.vehicleModel, locate: getNativeLocation, listen });
   const listRef = useRef<HTMLDivElement>(null), isAtEnd = useRef(true), lastSeen = useRef<string>(undefined);
   const lastId = chat.messages.at(-1)?.id;
   // Every time the window opens, it starts at the end.

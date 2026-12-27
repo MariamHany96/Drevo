@@ -6,7 +6,7 @@ export const CHAT_PLACES = [
   { nameAr: 'مول العرب - بوابة ٣ (محور ٢٦ يوليو)', nameEn: 'Mall of Arabia - Gate 3', lat: 30.0074, lng: 30.9734 },
   { nameAr: 'شارع التسعين أمام كازيون ماركت', nameEn: '90th St in front of Kazyon', lat: 30.0245, lng: 31.439 },
 ];
-/** Answers sent with one press. */
+/** Answers sent with one press. The one about the car is for coaches, who have one, and the question about it for students. */
 export const CHAT_QUICK_ANSWERS = [
-  { text: 'chat.quickArrived', type: 'arrival_notice' }, { text: 'chat.quickOnMyWay', type: 'text' }, { text: 'chat.quickCar', type: 'arrival_notice' }, { text: 'chat.quickWaiting', type: 'text' },
+  { text: 'chat.quickArrived', type: 'arrival_notice' }, { text: 'chat.quickOnMyWay', type: 'text' }, { text: 'chat.quickCar', type: 'arrival_notice', only: 'coach' }, { text: 'chat.quickAskCar', type: 'text', only: 'student' }, { text: 'chat.quickWaiting', type: 'text' },
 ] as const;

@@ -1,5 +1,5 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, Button, Chip, ErrorState, Icon } from '../../../components';
+import { StyleSheet, View } from 'react-native';
+import { AppText, Button, Chip, ErrorState, Icon, SideScroll } from '../../../components';
 import type { BookingChat } from '../../../core/client/useBookingChat';
 import { colors } from '../../../core/utils/designTokens';
 import { translate } from '../../../helpers/translate';
@@ -15,9 +15,9 @@ export function PlacesBar({ chat }: { chat: BookingChat }) {
         <Button variant="soft" size="xsmall" radius="badge" iconSize={13} startIcon="navigation" disabled={chat.isLocating} disabledOpacity={60} text={translate(chat.isLocating ? 'chat.locating' : 'chat.shareGps')} onPress={chat.sendOwnPlace} />
       </View>
       {chat.isGpsRefused ? <ErrorState look="compact" message={translate('chat.gpsRefusedMobile')} /> : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={[row, styles.places]}>
+      <View style={styles.places}><SideScroll>
         {chat.places.map((place) => <Chip key={place.name} look="suggestion" size="medium" icon="mapPin" iconColor="crimson" text={place.name} onPress={place.send} />)}
-      </ScrollView>
+      </SideScroll></View>
     </View>
   );
 }
@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   bar: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 6 },
   top: { alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   label: { flex: 1, minWidth: 0, alignItems: 'center', gap: 4 },
-  /** A little higher than it looks, so the small buttons also react just above and below. */
-  scroll: { marginTop: -6, marginBottom: -4 },
-  places: { gap: 6, paddingTop: 6, paddingBottom: 6 },
+  /** The buttons are 44 high and look smaller, so they reach into the room around them. */
+  places: { marginTop: -6, marginBottom: -8 },
 });

@@ -17,7 +17,7 @@ export function BookingMeetingPointChatModal(props: BookingChatProps) {
   return (
     <div dir={chat.isRtl ? 'rtl' : 'ltr'} className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-ink/70 backdrop-blur-xs">
       <div role="dialog" aria-modal="true" aria-label={translate('chat.title', { name: chat.partner })} className="relative w-full max-w-lg bg-white rounded-card-lg shadow-2xl flex flex-col h-[640px] max-h-[90vh] overflow-hidden border border-border dm-animate-in">
-        <ChatHeader name={chat.partner} role={chat.partnerRole} avatar={props.partnerAvatar} place={props.pickupLocation} isLoading={chat.isLoading} onRefresh={chat.refresh} onClose={props.onClose} />
+        <ChatHeader name={chat.partner} role={chat.partnerRole} avatar={props.partnerAvatar} place={props.pickupLocation} isRefreshing={chat.isLoading && chat.messages.length > 0} onRefresh={chat.refresh} onClose={props.onClose} />
         {chat.justSent && <SuccessStrip text={translate('chat.sent')} testId="chat-notification-sent-badge" />}
         <PlacesBar chat={chat} />
 

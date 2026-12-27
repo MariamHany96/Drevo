@@ -6,7 +6,7 @@ import { translate } from '@helpers/translate';
 const LINE = 14.66;
 
 /** One message: blue and on the far side when it is the reader's own. */
-export function MessageBubble({ message: { isMine, sender, time, text, place, pin } }: { message: ChatMessage }) {
+export function MessageBubble({ message: { isMine, sender, time, text, isRead, place, pin } }: { message: ChatMessage }) {
   return (
     <div className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
       <div className={`max-w-[85%] rounded-tile p-3 shadow-2xs space-y-1 ${isMine ? 'bg-cobalt text-white rounded-ee-xs' : 'bg-white text-ink border border-border rounded-es-xs'}`}>
@@ -27,7 +27,7 @@ export function MessageBubble({ message: { isMine, sender, time, text, place, pi
           </div>
         )}
         <div className="break-words"><AppText text={text} weight="regular" lineHeight={19.5} /></div>
-        <div className="flex justify-end pt-0.5 opacity-70"><Icon name="checkCheck" size="tiny" color="mint" /></div>
+        {isMine && <div className="flex justify-end pt-0.5 opacity-70"><Icon name={isRead ? 'checkCheck' : 'check'} size="tiny" color="mint" label={translate(isRead ? 'chat.read' : 'chat.delivered')} /></div>}
       </div>
     </div>
   );

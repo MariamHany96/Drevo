@@ -16,7 +16,8 @@ interface Setup { who?: string; list?: object[] | null; long?: boolean; gps?: 'f
 async function visit(page: Page, size: Size, language: Language, { who = 'student', list = LIST, long, gps = 'found', reply = message('new', 'student', 'Laila Hassan', 'What the server saved'), status = 200 }: Setup = {}) {
   const sent: string[] = [], seen = { reads: 0 };
   await page.addInitScript(`Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: (yes, no) => { const how = '${gps}'; if (how === 'found') yes({ coords: { latitude: 30.12345678, longitude: 31.98765432, accuracy: 12 } }); else if (how === 'refused') no(new Error('denied')); } } });`);
-  await open(page, { size, language, path: `/visual/chat.html?who=${who}${long ? '&long=1' : ''}` });
+  const isCoach = /oach/.test(who);
+  await open(page, { size, language, ...(isCoach && { storage: { drevo_session: 't' }, answers: { '/api/auth/me': { body: { success: true, accountType: 'instructor', instructor: { id: 'c1', name: 'Karim Mansour', phone: '+201112223334', verified: true, status: 'active', vehicleModel: 'Hyundai Elantra' } } }, '/api/notifications': { body: [] } } }), path: `/visual/chat.html?who=${who}${long ? '&long=1' : ''}` });
   const note = (r: Route) => sent.push(`${r.request().method()} ${new URL(r.request().url()).pathname} ${r.request().postData()}`);
   await page.route('**/api/sessions/*/live-location', (r) => { note(r); return r.fulfill({ json: { success: true } }); });
   await page.route('**/api/messages/**', (r) => {
@@ -27,7 +28,7 @@ async function visit(page: Page, size: Size, language: Language, { who = 'studen
   // The typefaces come first: the window scrolls to its end once, and a late one would change where that is.
   await page.evaluate(`Promise.all([400, 500, 600, 700, 800].flatMap((w) => ${language === 'ar' ? "['Cairo']" : "['Inter', '\\'JetBrains Mono\\'']"}.map((f) => document.fonts.load(w + ' 12px ' + f, 'Aa1 →أب١'))))`);
   await page.getByTestId('open').click();
-  if (list) await expect(list.length ? page.getByText(/^(09|08|06):4|^06:/).first() : page.getByText(/Coordinate your|ابدأ التنسيق/)).toBeVisible();
+  if (list) await expect(list.length ? page.getByText(/^08:4/).first() : page.getByText(/Coordinate your|ابدأ التنسيق/)).toBeVisible();
   else await expect(page.getByText(/Loading coordination|جاري تحميل/)).toBeVisible();
   await settled(page);
   return { sent, seen };
@@ -59,10 +60,11 @@ for (const language of ['en', 'ar'] as const) {
     await input(page).fill('again'); await send(page).click(); await expect.poll(() => sent.length).toBe(2); expect(sent.join('\n')).toMatchSnapshot(`chat-requests-${language}.txt`);
   });
   test(`chat, places and quick answers ${language}`, async ({ page }) => {
-    const { sent } = await visit(page, 'desktop', language, { who: 'centerCoach' });
-    const names = [/^(Arrived at|وصلت عند)/, /^(On my way|أنا في الطريق)/, /^(Silver Nissan|السيارة نيسان)/, /^(Waiting at|أنا واقف)/];
+    const { sent } = await visit(page, 'desktop', language, { who: 'centerCoach', reply: { ...message('new', 'center_driver', 'Karim Mansour', 'What the server saved'), messageType: 'location', meetingPointName: 'City Stars - Gate 4' } });
+    await expect(quick(page, /^(Which car|ما نوع)/)).toHaveCount(0); await input(page).fill('56');
+    const names = [/^(Arrived at|وصلت عند)/, /^(On my way|أنا في الطريق)/, /^(My car: Hyundai Elantra|سيارتي: Hyundai Elantra)$/, /^(I am waiting|أنا واقف)/];
     for (const [i, press] of [place(page), ...names.map((n) => quick(page, n))].entries()) { await press.click(); await expect.poll(() => sent.length).toBe(i + 1); await expect(badge(page)).toBeVisible(); }
-    expect(sent.join('\n')).toMatchSnapshot(`chat-quick-requests-${language}.txt`);
+    await expect(input(page)).toHaveValue('56'); expect(sent.join('\n')).toMatchSnapshot(`chat-quick-requests-${language}.txt`);
   });
   for (const who of ['student', 'coach']) test(`chat, own place ${who} ${language}`, async ({ page }) => {
     const { sent } = await visit(page, 'phone', language, { who }); await gpsButton(page).click(); await expect(badge(page)).toBeVisible(); expect(sent.join('\n')).toMatchSnapshot(`chat-gps-requests-${who}-${language}.txt`);

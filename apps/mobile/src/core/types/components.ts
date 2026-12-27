@@ -215,6 +215,8 @@ export interface ListItemProps extends Testable {
   /** For a row that opens something under it. */
   isExpanded?: boolean;
 }
+/** Items next to each other that scroll sideways, from the first one in both languages. */
+export interface SideScrollProps { children: ReactNode; gap?: number }
 /** Rows in one frame with a line between them. */
 export interface ListGroupProps { children: ReactNode }
 /** A small round number, such as unread messages. Nothing at zero. */

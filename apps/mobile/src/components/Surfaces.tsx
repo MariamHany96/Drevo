@@ -30,15 +30,17 @@ export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
   return <View style={[TONE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></View>;
 }
 const CHIP = { small: { height: 36, paddingX: 12, radius: 12, text: 'body' }, medium: { height: 40, paddingX: 14, radius: 20, text: 'label' }, large: { height: 44, paddingX: 18, radius: 22, text: 'bodyLarge' } } as const;
+/** The button is 44 high, with the smaller visible chip inside it. */
 const SUGGESTION = { small: { paddingVertical: 5, borderRadius: radii.badge }, medium: { paddingVertical: 6, borderRadius: radii.medium } };
 const CHIP_LOOK = { half: { flex: 1, minHeight: 48, borderRadius: 14 }, pill: { minHeight: 38, borderRadius: radii.full } };
 export function Chip({ text, selected = false, icon, iconColor, onPress, disabled, size = 'small', look, testId }: ChipProps) {
   const { row } = useDirection();
   if (look === 'suggestion') return (
-    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ disabled }} activeOpacity={0.85} disabled={disabled} onPress={onPress} hitSlop={{ top: 6, bottom: 6 }}
-      style={[row, SUGGESTION[size === 'small' ? 'small' : 'medium'], { paddingHorizontal: 10, borderWidth: 1, alignItems: 'center', gap: 5, backgroundColor: colors.white, borderColor: colors.border }, disabled && { opacity: 0.55 }]}>
-      {icon ? <Icon name={icon} size="tiny" color={iconColor ?? 'inkMuted'} /> : null}
-      <AppText text={text} size={size === 'small' ? 'micro' : 'caption'} weight="semibold" color="inkSecondary" direction="content" />
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ disabled }} activeOpacity={0.85} disabled={disabled} onPress={onPress} style={[{ minHeight: 44, justifyContent: 'center' }, disabled && { opacity: 0.55 }]}>
+      <View style={[row, SUGGESTION[size === 'small' ? 'small' : 'medium'], { paddingHorizontal: 10, borderWidth: 1, alignItems: 'center', gap: 5, backgroundColor: colors.white, borderColor: colors.border }]}>
+        {icon ? <Icon name={icon} size="tiny" color={iconColor ?? 'inkMuted'} /> : null}
+        <AppText text={text} size={size === 'small' ? 'micro' : 'caption'} weight="semibold" color="inkSecondary" direction="content" />
+      </View>
     </TouchableOpacity>
   );
   if (look) return (

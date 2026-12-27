@@ -6,8 +6,8 @@ import { getNativeLocation, triggerHaptic } from '../../../services/nativeBridge
 
 /** The chat of a booking on the phone. It moves to the last message when there is a new one. */
 export function useChat(props: BookingChatProps) {
-  const { isRtl } = useApp();
-  const chat = useBookingChat(props, { isRtl, locate: getNativeLocation, onSent: () => triggerHaptic('light') });
+  const { isRtl, instructorProfile } = useApp();
+  const chat = useBookingChat(props, { isRtl, car: instructorProfile.vehicleModel, locate: getNativeLocation, onSent: () => triggerHaptic('light') });
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null), count = chat.messages.length;
   useEffect(() => {
     if (count > 0) setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);

@@ -1,10 +1,10 @@
 import { AppText, Avatar, Badge, Icon, IconButton } from '@components/index';
 import { translate } from '@helpers/translate';
 
-interface ChatHeaderProps { name: string; role: string; avatar?: string; place: string; isLoading: boolean; onRefresh: () => void; onClose: () => void }
+interface ChatHeaderProps { name: string; role: string; avatar?: string; place: string; /** While the messages load for the first time, the loader in the middle is enough. */ isRefreshing: boolean; onRefresh: () => void; onClose: () => void }
 
 /** Who the chat is with, and where they meet. */
-export function ChatHeader({ name, role, avatar, place, isLoading, onRefresh, onClose }: ChatHeaderProps) {
+export function ChatHeader({ name, role, avatar, place, isRefreshing, onRefresh, onClose }: ChatHeaderProps) {
   return (
     <header className="p-4 dm-herohead text-white flex items-center justify-between shrink-0 shadow-md">
       <div className="flex items-center gap-3">
@@ -15,7 +15,7 @@ export function ChatHeader({ name, role, avatar, place, isLoading, onRefresh, on
         </div>
       </div>
       <div className="flex items-center gap-1">
-        <IconButton variant="onColor" radius="medium" size={32} icon="refreshCw" iconSize="medium" iconSpins={isLoading} tooltip accessibilityLabel={translate('chat.refresh')} onPress={onRefresh} />
+        <IconButton variant="onColor" radius="medium" size={32} icon="refreshCw" iconSize="medium" iconSpins={isRefreshing} tooltip accessibilityLabel={translate('chat.refresh')} onPress={onRefresh} />
         <IconButton variant="onColor" radius="medium" size={36} icon="close" iconSize="xlarge" accessibilityLabel={translate('common.close')} onPress={onClose} />
       </div>
     </header>

@@ -12,6 +12,7 @@ export { Loader } from './Loader';
 export { OTPInput } from './OTPInput';
 export { Alert, BottomSheet, Modal } from './Overlays';
 export { PhoneInput } from './PhoneInput';
+export { SideScroll } from './SideScroll';
 export { AppImage, Badge, Card, Chip, CountBadge, Divider, ListGroup, ListItem } from './Surfaces';
 export { PasswordInput, SearchBar, TextInput } from './TextInput';
 

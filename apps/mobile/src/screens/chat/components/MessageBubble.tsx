@@ -8,7 +8,7 @@ import { useDirection } from '../../../hooks/useDirection';
 import { DREVO_SHADOWS } from '../../../theme/drevoTheme';
 
 /** One message: blue and on the far side when it is the reader's own. */
-export function MessageBubble({ message: { isMine, sender, time, text, place, pin } }: { message: ChatMessage }) {
+export function MessageBubble({ message: { isMine, sender, time, text, isRead, place, pin } }: { message: ChatMessage }) {
   const { isRtl, row } = useDirection();
   return (
     <View style={{ width: '100%', alignItems: isMine === isRtl ? 'flex-start' : 'flex-end' }}>
@@ -30,7 +30,7 @@ export function MessageBubble({ message: { isMine, sender, time, text, place, pi
           </View>
         ) : null}
         <AppText text={text} weight="regular" color={isMine ? 'white' : 'ink'} lineHeight={18} />
-        <View style={{ alignItems: 'flex-end' }}><Icon name="checkCheck" size="tiny" color="mint" /></View>
+        {isMine ? <View style={{ alignItems: 'flex-end' }}><Icon name={isRead ? 'checkCheck' : 'check'} size="tiny" color="mint" label={translate(isRead ? 'chat.read' : 'chat.delivered')} /></View> : null}
       </View>
     </View>
   );

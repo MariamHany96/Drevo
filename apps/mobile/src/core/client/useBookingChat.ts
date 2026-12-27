@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ApiService } from '../api/apiService';
 import { CHAT_PLACES, CHAT_QUICK_ANSWERS } from '../data/chatPresets';
+import { cairoClock } from '../utils/formatWhen';
 import { translate } from '../utils/translate';
 
 export type ChatRole = 'student' | 'instructor' | 'center_driver' | 'center_manager';
 type MessageType = 'text' | 'landmark_pickup' | 'arrival_notice' | 'gps_pin';
-interface Message { id: string; senderRole: ChatRole | 'system'; senderName: string; messageText: string; messageType: MessageType; meetingPointName?: string; lat?: number; lng?: number; createdAt: string }
+interface Message { id: string; senderRole: ChatRole | 'system'; senderName: string; messageText: string; messageType: MessageType; meetingPointName?: string; lat?: number; lng?: number; status?: 'sent' | 'delivered' | 'read'; createdAt: string }
 
 export interface BookingChatProps {
   isOpen: boolean;
@@ -26,6 +27,8 @@ export interface BookingChatProps {
 /** What differs between the two apps. */
 interface Device {
   isRtl: boolean;
+  /** The car of a signed-in coach. */
+  car?: string;
   locate: () => Promise<{ lat: number; lng: number }>;
   onSent?: () => void;
   /** Calls back when a message arrives, and returns a function that stops it. */
@@ -39,7 +42,7 @@ const withoutRepeats = (list: Message[]) => {
 };
 
 /** The chat between a student and a coach or centre about one booking. It asks for new messages every few seconds while it is open. */
-export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent, listen }: Device) {
+export function useBookingChat(props: BookingChatProps, { isRtl, car, locate, onSent, listen }: Device) {
   const { isOpen, bookingId, currentRole, currentUserName, partnerName, pickupLocation, recipientRole, recipientId, requestId, driverId, centerId, studentId } = props;
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
@@ -77,8 +80,9 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
     // A refusal is an answer too: only a saved message has an id.
     if (sent?.id) {
       onSent?.();
-      setMessages((list) => withoutRepeats([...list, sent]));
-      setDraft('');
+      // The first answer names the type in its own way. The next refresh has the one that was sent.
+      setMessages((list) => withoutRepeats([...list, { ...sent, messageType }]));
+      setDraft((now) => (now === typed ? '' : now)); // a place or quick answer leaves what is being typed
       setJustSent(true);
       setTimeout(() => setJustSent(false), SENT_NOTE_MS);
     } else {
@@ -110,7 +114,8 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
       id: m.id, text: m.messageText,
       isMine: m.senderRole === currentRole || (isCoach(currentRole) && isCoach(m.senderRole)),
       sender: currentRole === 'student' && m.senderRole === 'center_manager' ? translate('chat.coordinator') : m.senderName,
-      time: m.createdAt ? m.createdAt.slice(11, 16) : '',
+      time: cairoClock(m.createdAt),
+      isRead: m.status === 'read',
       place: m.messageType === 'landmark_pickup' ? m.meetingPointName || m.messageText : null,
       pin: m.messageType === 'gps_pin' && typeof m.lat === 'number' && typeof m.lng === 'number'
         ? { lat: m.lat.toFixed(5), lng: m.lng.toFixed(5), url: `https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lng}#map=17/${m.lat}/${m.lng}` } : null,
@@ -126,7 +131,10 @@ export function useBookingChat(props: BookingChatProps, { isRtl, locate, onSent,
       const name = isRtl ? p.nameAr : p.nameEn;
       return { name, send: () => void send(translate('chat.placeMessage', { place: name }), 'landmark_pickup', { name, lat: p.lat, lng: p.lng }) };
     }),
-    quickAnswers: CHAT_QUICK_ANSWERS.map(({ text, type }) => ({ text: translate(text), send: () => void send(translate(text), type) })),
+    quickAnswers: CHAT_QUICK_ANSWERS.filter((a) => !('only' in a) || (a.only === 'coach' ? isCoach(currentRole) && car : currentRole === 'student')).map(({ text, type }) => {
+      const words = translate(text, { car: car ?? '' });
+      return { text: words, send: () => void send(words, type) };
+    }),
   };
 }
 export type BookingChat = ReturnType<typeof useBookingChat>;
