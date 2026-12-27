@@ -1,0 +1,1 @@
+POST /api/messages/b1 {"senderRole":"instructor","senderName":"Karim Mansour","messageText":"Shared live GPS coordinates (30.1235, 31.9877)","messageType":"gps_pin","meetingPointName":"Road 90 North","lat":30.123457,"lng":31.987654,"recipientRole":"student","recipientId":"s1","requestId":"r1","driverId":"c1","centerId":"ctr1","studentId":"s1"}

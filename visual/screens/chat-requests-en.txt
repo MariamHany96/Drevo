@@ -1,0 +1,2 @@
+POST /api/messages/b1 {"senderRole":"student","senderName":"Laila Hassan","messageText":"12 34","messageType":"text","recipientRole":"instructor","recipientId":"c1","requestId":"r1","driverId":"c1","centerId":"ctr1","studentId":"s1"}
+POST /api/messages/b1 {"senderRole":"student","senderName":"Laila Hassan","messageText":"again","messageType":"text","recipientRole":"instructor","recipientId":"c1","requestId":"r1","driverId":"c1","centerId":"ctr1","studentId":"s1"}
