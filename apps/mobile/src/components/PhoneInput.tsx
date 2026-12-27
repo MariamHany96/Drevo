@@ -6,17 +6,18 @@ import { textLook } from './AppText';
 import { FormField } from './FormField';
 
 /** An Egyptian mobile number. Arabic digits are turned into Latin ones, and anything else is dropped. */
-export function PhoneInput({ value, onChange, label, error, testId }: PhoneInputProps) {
+export function PhoneInput({ value, onChange, label, error, look, testId }: PhoneInputProps) {
+  const inRegistration = look === 'registration';
   return (
-    <FormField label={label} error={error} labelSize="bodyLarge">
+    <FormField label={label} error={error} labelSize="bodyLarge" labelGap={inRegistration ? 6 : undefined}>
       <View style={styles.row}>
-        <View style={styles.country}>
+        <View style={[styles.country, inRegistration && { borderRadius: 14, borderColor: colors.borderStrong }]}>
           {/* Not AppText: in Arabic it would turn +20 into 20+. */}
-          <Text style={textLook('label', 'bold', 'inkMuted')}>EG</Text>
-          <Text style={textLook('bodyLarge', 'bold', 'ink')}>+20</Text>
+          <Text style={inRegistration ? textLook('bodyLarge', 'semibold', 'inkMuted') : textLook('label', 'bold', 'inkMuted')}>EG</Text>
+          <Text style={textLook(inRegistration ? 'bodyXLarge' : 'bodyLarge', 'bold', 'ink')}>+20</Text>
         </View>
-        <NativeInput testID={testId} accessibilityLabel={label} value={value} maxLength={11} keyboardType="phone-pad" autoComplete="tel" placeholder="01012345678" placeholderTextColor={`${colors.inkMuted}99`}
-          onChangeText={(t) => onChange(toAsciiDigits(t).replace(/\D/g, '').slice(0, 11))} style={styles.input} />
+        <NativeInput testID={testId} accessibilityLabel={label} value={value} maxLength={11} keyboardType="phone-pad" autoComplete="tel" placeholder={inRegistration ? '010 1234 5678' : '01012345678'} placeholderTextColor={`${colors.inkMuted}99`}
+          onChangeText={(t) => onChange(toAsciiDigits(t).replace(/\D/g, '').slice(0, 11))} style={[styles.input, inRegistration && { borderRadius: 14 }]} />
       </View>
     </FormField>
   );

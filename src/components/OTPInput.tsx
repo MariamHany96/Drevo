@@ -3,9 +3,13 @@ import type { OTPInputProps } from '@core/types/components';
 import { toAsciiDigits } from '@core/validation/egyptianValidation';
 import { translate } from '@helpers/translate';
 
+const SIZE = {
+  large: { row: 'gap-2.5 py-3', box: 'w-12 font-black text-2xl rounded-medium focus:bg-white focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border' },
+  medium: { row: 'gap-2 py-2', box: 'w-11 sm:w-12 font-extrabold text-xl rounded-[14px]' },
+};
 const digitsOf = (text: string) => toAsciiDigits(text).replace(/\D/g, '');
 /** One box for each digit of a code. Typing moves on, Backspace in an empty box steps back, and a pasted code fills them all. */
-export function OTPInput({ value, onChange, error, testId }: OTPInputProps) {
+export function OTPInput({ value, onChange, error, size = 'large', testId }: OTPInputProps) {
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const last = value.length - 1;
   const type = (index: number, text: string) => {
@@ -22,11 +26,11 @@ export function OTPInput({ value, onChange, error, testId }: OTPInputProps) {
     boxes.current[Math.min(pasted.length, last)]?.focus();
   };
   return (
-    <div dir="ltr" role="group" className="flex justify-center gap-2.5 py-3">
+    <div dir="ltr" role="group" className={`flex justify-center ${SIZE[size].row}`}>
       {value.map((digit, i) => (
         <input key={i} ref={(el) => { boxes.current[i] = el; }} data-testid={testId && `${testId}-${i}`} type="text" inputMode="numeric" maxLength={1} value={digit} aria-label={translate('common.digitOf', { number: i + 1, total: value.length })} aria-invalid={error || undefined}
           onChange={(e) => type(i, e.target.value)} onKeyDown={(e) => stepBack(i, e)} onPaste={paste}
-          className="w-12 h-14 text-center font-mono tabular-nums font-black text-2xl bg-canvas border border-border-strong rounded-medium text-cobalt focus:bg-white focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border" />
+          className={`h-14 text-center font-mono tabular-nums bg-canvas border border-border-strong text-cobalt ${SIZE[size].box}`} />
       ))}
     </div>
   );

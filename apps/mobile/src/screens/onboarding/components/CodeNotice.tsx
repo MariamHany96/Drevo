@@ -4,17 +4,17 @@ import { colors } from '../../../core/utils/designTokens';
 import { translate } from '../../../helpers/translate';
 import { useDirection } from '../../../hooks/useDirection';
 
-interface CodeNoticeProps { isLiveMessage: boolean; carrier: string; testCode: string; onUseTestCode: () => void }
+interface CodeNoticeProps { isLiveMessage: boolean; carrier: string; testCode: string; onUseTestCode: () => void; /** The words under a real message differ a little between sign-in and registration. */ liveText: string; /** No space between the two lines, as in registration. */ isTight?: boolean }
 
 /** Says where the code went. The test code shows only on a developer's own computer, where no message is sent. */
-export function CodeNotice({ isLiveMessage, carrier, testCode, onUseTestCode }: CodeNoticeProps) {
+export function CodeNotice({ isLiveMessage, carrier, testCode, onUseTestCode, liveText, isTight }: CodeNoticeProps) {
   const { row } = useDirection();
   if (isLiveMessage) return (
     <View style={[styles.notice, row, { backgroundColor: colors.emerald, alignItems: 'flex-start', gap: 10 }]}>
       <Icon name="smartphone" color="white" />
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: isTight ? 0 : 2 }}>
         <AppText text={`${carrier || translate('signIn.mobileCarrier')} · ${translate('signIn.liveMessage')}`} weight="bold" color="white" />
-        <AppText text={translate('signIn.liveMessageText')} size="caption" weight="regular" color="white" opacity={90} />
+        <AppText text={liveText} size="caption" weight="regular" color="white" opacity={90} />
       </View>
     </View>
   );

@@ -5,8 +5,8 @@ import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 
 /** The frame of a whole screen. The direction follows the language of the page. */
-export function ScreenContainer({ children, background = 'canvas', entrance = 'push' }: ScreenContainerProps) {
-  return <div className={`min-h-screen w-full flex flex-col ${entrance === 'push' ? 'yd-push' : 'yd-fade'} ${background === 'white' ? 'bg-white' : 'bg-canvas'}`}>{children}</div>;
+export function ScreenContainer({ children, background = 'canvas', entrance = 'push', fitWindow = false, testId }: ScreenContainerProps) {
+  return <div data-testid={testId} className={`w-full flex flex-col ${fitWindow ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'} ${{ push: 'yd-push', fade: 'yd-fade', none: '' }[entrance]} ${background === 'white' ? 'bg-white' : 'bg-canvas'}`}>{children}</div>;
 }
 export function Title({ title, subTitle }: TitleProps) {
   return <div className="flex flex-col gap-1"><AppText text={title} size="titleMedium" weight="extrabold" color="ink" headingLevel={2} />{subTitle && <AppText text={subTitle} size="label" color="inkMuted" />}</div>;

@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 27 December 2026:** the security fixes, Phase 1 and the shared components (Phase 2) are done on `refactor/frontend`. The pilot (splash, welcome and sign-in, on both apps) is done and **waits for review**. The registration flows are next, only after that review.
+**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2) and the whole onboarding feature are done on `refactor/frontend`: splash, welcome, sign-in, and student and coach registration, on both apps. The registration part **waits for review**. Account and profile is next, only after that review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -228,7 +228,7 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. Review of the pilot, and the questions under "Pilot" in section 10.
+1. Review of the registration flows.
 2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
 3. B3 and B4 in section 4. They are backend changes outside the approved exception.
 
@@ -317,16 +317,47 @@ All on 26 December 2026:
 
 **Bug found, not fixed:** on a web page 320 wide in Arabic, the language button on the sign-in screen is cut off at the edge. The original has it too.
 
-**Cost:** the first web download grew from 200 to 211 KB compressed, mostly because all icons are now in one place.
+**Cost:** the first web download grew from 200 to 213 KB compressed, mostly because all icons and the texts are now in one place.
 
 ### How to compare screens
 
 `npm run visual` compares the web screens with the pictures in `visual/screens`, taken from the original code. Use `npm run visual:update` only after a new look was approved. "Flaky" in the result is fine: Chrome sometimes smooths the edges of a few letters differently, also when the original is compared with itself, and the picture then matches on a second try. A real change fails three times. This was tested with one pixel of space, one letter and one shade of colour. The pictures belong to Chrome on Windows: another system draws letters slightly differently, so this is not part of the GitHub checks.
 
+### Registration, 27 December 2026
+
+**What moved.** Student and coach registration on both apps. The four screen files had 6,512 lines. They now have 329, plus shared pieces.
+
+| Part | Where |
+| --- | --- |
+| The texted code: digits, waiting time, test code. Sign-in uses it too | `src/core/client/usePhoneCode.ts` |
+| Name, phone and code, the same for students and coaches | `src/core/client/usePhoneRegistration.ts` |
+| Student preferences and saving the account | `src/core/client/useStudentRegistration.ts` |
+| Coach licence, car, schedule and sending the application | `src/core/client/useCoachRegistration.ts` |
+| Connection to each app's account | `hooks/useStudentFlow.ts`, `hooks/useCoachFlow.ts` in each onboarding folder |
+| `PhoneStep`, `StepScreen`, `ReadyScreen`, `ChoiceCards`, `AreaPicker` | `components/` in each onboarding folder |
+| Texts | `textRegisterEn.ts`, `textRegisterAr.ts` |
+
+| Check | Result |
+| --- | --- |
+| Web against the original, registration and sign-in, 4 screen sizes, 2 languages, all states | No difference |
+| The data sent for codes, students and coaches, compared word for word | Same |
+| Mobile against the original, 84 states in the browser stand-in | Same actions and data everywhere. 80 look the same, 4 differ by under 100 pixels in letter spacing or button edges |
+| Mobile on a real phone | **Not done** |
+
+**One tiny change in behaviour:** on the web, pasting a code now also clears the old "wrong code" message. Typing always did, and mobile did too.
+
+**Kept as they were, though they differ from sign-in.** These are good candidates to unify later:
+
+- Fields and the phone number have a corner of 14, in sign-in 12. Student and coach fields show the focus ring in two strengths.
+- Code boxes are smaller and lighter than in sign-in.
+- Errors come in four forms: with an icon at the top, with an icon in the middle, centred without an icon, and words only.
+- Switched-off buttons are 55% visible, in sign-in on the web 50%.
+
+**Left as it is:** `LocationPointsEditor`, the map in the coach registration. The centre and administrator pages use it too, so it moves with them.
+
 ## 11. Remaining work
 
-1. After the review: the student and coach registration flows, which finish the onboarding feature. They reuse the header, phone, code and language parts of the pilot.
-2. Account and profile, notifications, chat, payments, learn, coach, centre, admin, life, demo.
-3. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
-4. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
-5. A run through both languages on real phones.
+1. Account and profile, notifications, chat, payments, learn, coach, centre, admin, life, demo.
+2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
+3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
+4. A run through both languages on real phones.

@@ -19,12 +19,16 @@ export function Card({ children, padding = 'medium', tone = 'neutral', onPress, 
 export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
   return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-badge border ${TONE[tone]}`}>{icon && <Icon name={icon} size="tiny" color={TEXT[tone]} />}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></span>;
 }
-export function Chip({ text, selected = false, icon, onPress, disabled, testId }: ChipProps) {
+const CHIP = {
+  small: { box: 'min-h-[36px] px-3 rounded-medium', reach: 4, text: 'body' }, medium: { box: 'h-10 px-3.5 rounded-[20px]', reach: 2, text: 'label' }, large: { box: 'h-11 px-4 rounded-capsule', reach: 0, text: 'bodyLarge' },
+} as const;
+export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', testId }: ChipProps) {
+  const s = CHIP[size];
   return (
-    <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`relative inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-medium border cursor-pointer disabled:opacity-50 dm-press ${selected ? 'bg-cobalt-soft border-cobalt' : 'bg-white border-border hover:border-border-strong'}`}>
-      <span aria-hidden="true" className="absolute inset-x-0 -inset-y-1" />
+    <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`relative inline-flex items-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-50 dm-press ${s.box} ${selected ? 'bg-selected border-cobalt' : 'bg-white border-border-strong hover:border-cobalt/50'}`}>
+      {s.reach > 0 && <span aria-hidden="true" className="absolute inset-x-0" style={{ top: -s.reach, bottom: -s.reach }} />}
       {icon && <Icon name={icon} size="small" color={selected ? 'cobalt' : 'inkMuted'} />}
-      <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} />
+      <AppText text={text} size={s.text} weight="bold" color={selected ? 'cobalt' : 'ink'} lineHeight={22} />
     </button>
   );
 }

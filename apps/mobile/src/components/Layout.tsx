@@ -9,8 +9,8 @@ import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { Link } from './Link';
 
-/** The frame of a whole screen. `entrance` is for the web only. */
-export const ScreenContainer = ({ children, background = 'canvas' }: ScreenContainerProps) => <View style={{ flex: 1, backgroundColor: colors[background] }}>{children}</View>;
+/** The frame of a whole screen. `entrance` and `fitWindow` are for the web only: here a screen always fills the phone. */
+export const ScreenContainer = ({ children, background = 'canvas', testId }: ScreenContainerProps) => <View testID={testId} style={{ flex: 1, backgroundColor: colors[background] }}>{children}</View>;
 export const Title = ({ title, subTitle }: TitleProps) => (
   <View style={{ gap: 4 }}><AppText text={title} size="titleMedium" weight="extrabold" color="ink" headingLevel={2} />{subTitle ? <AppText text={subTitle} size="label" color="inkMuted" /> : null}</View>
 );

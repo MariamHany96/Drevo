@@ -62,6 +62,11 @@ export const colors = {
   onCobalt: '#DCE4FF',
   amberVivid: '#FFB020',
   crimsonBorderWarm: '#F5C2BE',
+
+  // Something that was chosen
+  selected: '#DBEAFE',
+  unselected: '#F8FAFC',
+  unselectedBorder: '#D8DEEA',
 } as const;
 
 export const radius = {

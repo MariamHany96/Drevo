@@ -12,6 +12,7 @@ const VARIANT: Record<ButtonVariant, ReturnType<typeof look>> = {
   primary: look(colors.cobalt, 'white'),
   secondary: look(colors.cobaltSoft, 'cobalt', colors.cobaltBorder),
   muted: look(colors.surfaceMuted, 'ink', colors.border),
+  quiet: look(colors.canvas, 'ink', colors.border),
   outline: look(colors.white, 'ink', colors.border),
   text: look('transparent', 'cobalt'),
   danger: look(colors.crimson, 'white'),
@@ -28,13 +29,13 @@ const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: num
   large: { height: 54, paddingX: 18, paddingY: 12, gap: 8, text: 'bodyXLarge', icon: 16 },
 };
 
-export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, paddingX, glow = false, testId }: ButtonProps) {
+export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, paddingX, glow = false, disabledOpacity = 55, testId }: ButtonProps) {
   const { row } = useDirection();
   const s = SIZE[size], v = VARIANT[variant], icon = iconSize ?? s.icon, visible = height ?? s.height, off = disabled || loading;
   const reach = Math.max(0, (44 - Math.max(visible, 28)) / 2);
   return (
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.85} disabled={off} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
-      style={[row, v.box, glow && DREVO_SHADOWS.button, { minHeight: visible, paddingHorizontal: paddingX ?? s.paddingX, paddingVertical: variant === 'accent' ? 7 : s.paddingY, borderRadius: radii[radius], gap: variant === 'glass' ? 6 : s.gap, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, off && { opacity: 0.55 }]}>
+      style={[row, v.box, glow && DREVO_SHADOWS.button, { minHeight: visible, paddingHorizontal: paddingX ?? s.paddingX, paddingVertical: variant === 'accent' ? 7 : s.paddingY, borderRadius: radii[radius], gap: variant === 'glass' ? 6 : s.gap, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, off && { opacity: disabledOpacity / 100 }]}>
       {loading ? <Loader color={v.words} /> : startIcon ? <Icon name={startIcon} size={icon} color={iconColor ?? v.words} /> : null}
       <Text style={[textLook(textSize ?? s.text, variant === 'accent' ? 'extrabold' : 'bold', v.words), { flexShrink: 1, textAlign: 'center' }]}>{text}</Text>
       {endIcon && !loading ? <Icon name={endIcon} size={icon} color={iconColor ?? v.words} /> : null}

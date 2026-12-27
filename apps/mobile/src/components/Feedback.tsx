@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { EmptyStateProps, ErrorStateProps, SkeletonProps, ToastProps } from '../core/types/components';
+import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, ToastProps } from '../core/types/components';
 import { useGlobalLoading } from '../core/client/useGlobalLoading';
 import { colors } from '../core/utils/designTokens';
 import { translate } from '../helpers/translate';
@@ -28,8 +28,14 @@ export function EmptyState({ icon, title, description, actionText, onAction }: E
   );
 }
 /** What went wrong, and what the person can do about it. */
-export function ErrorState({ message, onRetry, children, testId }: ErrorStateProps) {
+export function ErrorState({ message, onRetry, children, look, testId }: ErrorStateProps) {
   const { row } = useDirection();
+  if (look) return (
+    <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 14, alignItems: 'center' }, look === 'centred' && { padding: 12 }]}>
+      {look === 'line' ? <Icon name="alertCircle" color="crimson" /> : null}
+      <View style={{ flex: 1 }}><AppText text={message} weight="semibold" color="crimson" align={look === 'centred' ? 'center' : 'start'} /></View>
+    </View>
+  );
   return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
       <View style={[row, { alignItems: 'flex-start', gap: 8 }]}>
@@ -41,6 +47,7 @@ export function ErrorState({ message, onRetry, children, testId }: ErrorStatePro
     </View>
   );
 }
+export const ErrorText = ({ text }: ErrorTextProps) => <View accessibilityRole="alert" accessibilityLiveRegion="polite"><AppText text={text} size="label" weight="semibold" color="crimson" /></View>;
 export function Toast({ text }: ToastProps) {
   const { row } = useDirection();
   if (!text) return null;

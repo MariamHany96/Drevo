@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { PasswordInputProps, SearchBarProps, TextInputProps } from '@core/types/components';
+import { toAsciiDigits } from '@core/validation/egyptianValidation';
 import { translate } from '@helpers/translate';
 import { FormField } from './FormField';
 import { Icon } from './Icon';
@@ -8,16 +9,22 @@ const KEYBOARD = { text: 'text', number: 'numeric', phone: 'tel', email: 'email'
 const frame = (error?: string | null) => `w-full bg-white border text-[15px] font-medium text-ink placeholder:text-ink-muted/75 transition-all focus:outline-none disabled:opacity-60 ${error ? 'border-crimson focus:border-crimson' : 'border-border-strong hover:border-ink-muted focus:border-cobalt focus:ring-4 focus:ring-cobalt-border'}`;
 const describe = (id: string, error?: string | null) => ({ 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-error` : undefined });
 
-export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, testId }: TextInputProps) {
+const LOOK = {
+  student: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink',
+  coach: 'w-full min-w-0 box-border h-[52px] px-4 rounded-[14px] bg-white border border-border-strong text-[16px] font-medium text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt-border/50 transition-colors',
+};
+
+export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, mono, labelSize, labelEnd, success, look, testId }: TextInputProps) {
   const id = useId();
+  const change = (typed: string) => onChange(digitsOnly ? toAsciiDigits(typed).replace(/\D/g, '').slice(0, maxLength) : typed);
   const common = { id, value, placeholder, disabled, maxLength, 'data-testid': testId, dir: direction === 'ltr' ? 'ltr' : undefined, inputMode: KEYBOARD[keyboard], ...describe(id, error) } as const;
   return (
-    <FormField label={label} error={error} hint={hint} inputId={id}>
+    <FormField label={label} error={error} hint={hint} inputId={id} labelSize={labelSize} labelEnd={labelEnd} success={success}>
       <div className="relative">
         {startIcon && <span className="absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><Icon name={startIcon} color="inkMuted" /></span>}
         {multiline
-          ? <textarea {...common} rows={4} onChange={(e) => onChange(e.target.value)} className={`${frame(error)} px-4 py-2.5 rounded-[14px]`} />
-          : <input {...common} type="text" onChange={(e) => onChange(e.target.value)} className={`${frame(error)} min-h-[52px] py-2.5 pe-4 rounded-[14px] ${startIcon ? 'ps-11' : 'ps-4'}`} />}
+          ? <textarea {...common} rows={4} onChange={(e) => change(e.target.value)} className={`${frame(error)} px-4 py-2.5 rounded-[14px]`} />
+          : <input {...common} type={range ? 'number' : 'text'} min={range?.min} max={range?.max} onChange={(e) => change(e.target.value)} className={`${look ? LOOK[look] : `${frame(error)} min-h-[52px] py-2.5 pe-4 rounded-[14px] ${startIcon ? 'ps-11' : 'ps-4'}`} ${mono ? 'font-mono tabular-nums' : ''}`} />}
       </div>
     </FormField>
   );

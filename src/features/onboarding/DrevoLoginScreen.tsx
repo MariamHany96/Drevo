@@ -40,7 +40,7 @@ export const DrevoLoginScreen = ({ onBack, onCreateNewAccount, onContinueAsGuest
             </>
           ) : (
             <div className="space-y-4">
-              <CodeNotice isLiveMessage={login.isLiveMessage} carrier={login.carrier} testCode={login.testCode} onUseTestCode={login.fillTestCode} />
+              <CodeNotice isLiveMessage={login.isLiveMessage} carrier={login.carrier} testCode={login.testCode} onUseTestCode={login.fillTestCode} liveText={translate('signIn.liveMessageText')} testIds={{ notice: 'login-server-otp-display', button: 'login-autofill-otp-btn' }} />
               <OTPInput value={login.code} onChange={login.changeCode} testId="login-otp-digit" />
               <div className="flex items-center justify-between">
                 <Link text={translate('signIn.changeNumber')} color="inkMuted" weight="regular" underline onPress={login.editPhone} />

@@ -15,11 +15,11 @@ export const textLook = (size: FontSizeName, weight: keyof typeof fontWeight, co
 });
 
 /** All words on the screen. Without a colour it takes the one of the text around it. */
-export function AppText({ text, size = 'body', weight = 'medium', color, align = 'start', numberOfLines, lineHeight, opacity, headingLevel, testId }: AppTextProps) {
-  const { text: direction } = useDirection();
+export function AppText({ text, size = 'body', weight = 'medium', color, align = 'start', numberOfLines, lineHeight, opacity, tracking, direction, headingLevel, testId }: AppTextProps) {
+  const { text: language } = useDirection();
   return (
     <Text testID={testId} numberOfLines={numberOfLines} accessibilityRole={headingLevel ? 'header' : undefined}
-      style={[textLook(size, weight, color), direction, align === 'center' && { textAlign: 'center' }, align === 'end' && { textAlign: direction.textAlign === 'right' ? 'left' : 'right' }, lineHeight ? { lineHeight } : null, color && opacity !== undefined ? { color: seeThrough(color, opacity) } : null]}>
+      style={[textLook(size, weight, color), direction !== 'content' && language, align === 'center' && { textAlign: 'center' }, align === 'end' && { textAlign: language.textAlign === 'right' ? 'left' : 'right' }, lineHeight ? { lineHeight } : null, tracking && { letterSpacing: tracking === 'wide' ? 0.5 : undefined }, color && opacity !== undefined ? { color: seeThrough(color, opacity) } : null]}>
       {text}
     </Text>
   );

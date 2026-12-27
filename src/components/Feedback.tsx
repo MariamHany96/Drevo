@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { EmptyStateProps, ErrorStateProps, SkeletonProps, ToastProps } from '@core/types/components';
+import type { EmptyStateProps, ErrorStateProps, ErrorTextProps, SkeletonProps, ToastProps } from '@core/types/components';
 import { useGlobalLoading } from '@core/client/useGlobalLoading';
 import { translate } from '@helpers/translate';
 import { EmptyState as EmptyBox, SkeletonBlock, SkeletonList } from '@shared/ui';
@@ -16,7 +16,13 @@ export function EmptyState({ icon, title, description, actionText, onAction }: E
   return <EmptyBox icon={<Icon name={icon} size="xlarge" />} title={title} description={description} actionLabel={actionText} onAction={onAction} />;
 }
 /** What went wrong, and what the person can do about it. */
-export function ErrorState({ message, onRetry, children, testId }: ErrorStateProps) {
+export function ErrorState({ message, onRetry, children, look, textSize = 'body', testId }: ErrorStateProps) {
+  if (look) return (
+    <div role="alert" data-testid={testId} className={`rounded-[14px] bg-crimson-soft border border-crimson-border-warm flex items-center gap-2 ${look === 'centred' ? 'p-3 justify-center' : 'p-3.5'}`}>
+      {look === 'line' && <Icon name="alertCircle" color="crimson" />}
+      <AppText text={message} size={textSize} weight="semibold" color="crimson" align={look === 'centred' ? 'center' : undefined} lineHeight={textSize === 'body' ? 16 : 22} />
+    </div>
+  );
   return (
     <div role="alert" data-testid={testId} className="p-3.5 rounded-tile bg-crimson-soft border border-crimson-border-warm space-y-2">
       <div className="flex items-start gap-2">
@@ -28,6 +34,7 @@ export function ErrorState({ message, onRetry, children, testId }: ErrorStatePro
     </div>
   );
 }
+export const ErrorText = ({ text }: ErrorTextProps) => <div role="alert"><AppText text={text} size="label" weight="semibold" color="crimson" /></div>;
 export function Toast({ text }: ToastProps) {
   return (
     <div aria-live="polite" className="fixed inset-x-4 top-4 z-[60] flex justify-center pointer-events-none">

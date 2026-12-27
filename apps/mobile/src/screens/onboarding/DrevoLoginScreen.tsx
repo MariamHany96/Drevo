@@ -45,7 +45,7 @@ export const DrevoLoginScreen = ({ onBack, onCreateNewAccount, onContinueAsGuest
                 </View>
               ) : (
                 <View style={styles.step}>
-                  <CodeNotice isLiveMessage={login.isLiveMessage} carrier={login.carrier} testCode={login.testCode} onUseTestCode={login.fillTestCode} />
+                  <CodeNotice isLiveMessage={login.isLiveMessage} carrier={login.carrier} testCode={login.testCode} onUseTestCode={login.fillTestCode} liveText={translate('signIn.liveMessageText')} />
                   <OTPInput value={login.code} onChange={login.changeCode} testId="login-otp-digit" />
                   <View style={[row, styles.codeActions]}>
                     <Link text={translate('signIn.changeNumber')} color="inkMuted" weight="regular" underline onPress={login.editPhone} />

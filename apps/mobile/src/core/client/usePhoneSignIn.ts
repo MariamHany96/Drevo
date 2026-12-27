@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ApiService } from '../api/apiService';
 import { translate } from '../utils/translate';
 import { normalizeEgyptianMobile, validateOtpCode } from '../validation/egyptianValidation';
-
-const EMPTY_CODE = ['', '', '', '', '', ''];
-const RESEND_AFTER_SECONDS = 45;
+import { usePhoneCode } from './usePhoneCode';
 
 interface Options {
   isRtl: boolean;
@@ -18,25 +16,11 @@ interface Options {
 export function usePhoneSignIn({ isRtl, signInStudent, signInCoach, onSuccess }: Options) {
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [phone, setPhone] = useState('');
-  const [code, setCode] = useState(EMPTY_CODE);
-  const [secondsLeft, setSecondsLeft] = useState(RESEND_AFTER_SECONDS);
-  const [canResend, setCanResend] = useState(false);
+  const { setCode, codeWasSent, enterTestCode, ...sent } = usePhoneCode(step === 'code');
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasNoAccount, setHasNoAccount] = useState(false);
-  const [carrier, setCarrier] = useState('');
-  const [isLiveMessage, setIsLiveMessage] = useState(false);
-  const [testCode, setTestCode] = useState('');
-
-  useEffect(() => {
-    if (step !== 'code' || secondsLeft <= 0) {
-      if (step === 'code' && secondsLeft === 0) setCanResend(true);
-      return;
-    }
-    const id = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(id);
-  }, [step, secondsLeft]);
 
   const changePhone = (digits: string) => { setPhone(digits); if (error) setError(null); };
 
@@ -51,26 +35,17 @@ export function usePhoneSignIn({ isRtl, signInStudent, signInCoach, onSuccess }:
       setIsSending(false);
       if (!res.success) { setError((isRtl && res.errorAr) || res.error || res.message || translate('signIn.sendFailed')); return; }
       setStep('code');
-      setSecondsLeft(RESEND_AFTER_SECONDS);
-      setCanResend(false);
-      setCarrier(res.carrier || checked.carrier || '');
-      setIsLiveMessage(res.deliveryMode === 'live_gateway');
-      setTestCode(res.deliveryMode === 'sandbox' && res.testOtpCode ? res.testOtpCode : '');
-      setCode(EMPTY_CODE);
+      codeWasSent(res, checked.carrier);
     } catch (e: any) {
       setIsSending(false);
       setError(e?.message || translate('signIn.messageServiceError'));
     }
   };
 
-  const fillTestCode = () => {
-    const digits = testCode.replace(/\D/g, '');
-    setCode(EMPTY_CODE.map((_, i) => digits[i] ?? ''));
-    setError(null);
-  };
+  const fillTestCode = () => { enterTestCode(); setError(null); };
 
   const verify = async () => {
-    const checkedCode = validateOtpCode(code.join(''));
+    const checkedCode = validateOtpCode(sent.code.join(''));
     if (!checkedCode.valid) { setError((isRtl ? checkedCode.errorAr : checkedCode.errorEn) || translate('signIn.badCode')); return; }
     const checked = normalizeEgyptianMobile(phone);
     if (!checked.valid) { setError((isRtl ? checked.errorAr : checked.errorEn) || translate('signIn.badPhoneShort')); return; }
@@ -98,7 +73,7 @@ export function usePhoneSignIn({ isRtl, signInStudent, signInCoach, onSuccess }:
   };
 
   return {
-    step, phone, code, secondsLeft, canResend, isSending, isVerifying, error, hasNoAccount, carrier, isLiveMessage, testCode,
+    ...sent, step, phone, isSending, isVerifying, error, hasNoAccount,
     changePhone, changeCode: setCode, sendCode, fillTestCode, verify, editPhone: () => setStep('phone'),
   };
 }

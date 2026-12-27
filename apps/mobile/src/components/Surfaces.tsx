@@ -26,13 +26,15 @@ export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
   const { row } = useDirection();
   return <View style={[TONE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></View>;
 }
-export function Chip({ text, selected = false, icon, onPress, disabled, testId }: ChipProps) {
+const CHIP = { small: { height: 36, paddingX: 12, radius: 12, text: 'body' }, medium: { height: 40, paddingX: 14, radius: 20, text: 'label' }, large: { height: 44, paddingX: 18, radius: 22, text: 'bodyLarge' } } as const;
+export function Chip({ text, selected = false, icon, onPress, disabled, size = 'small', testId }: ChipProps) {
   const { row } = useDirection();
+  const s = CHIP[size], reach = (44 - s.height) / 2;
   return (
-    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.8} disabled={disabled} onPress={onPress} hitSlop={{ top: 4, bottom: 4 }}
-      style={[row, { minHeight: 36, paddingHorizontal: 12, borderRadius: radii.medium, borderWidth: 1, alignItems: 'center', gap: 6, backgroundColor: selected ? colors.cobaltSoft : colors.white, borderColor: selected ? colors.cobalt : colors.border }, disabled && { opacity: 0.55 }]}>
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.82} disabled={disabled} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
+      style={[row, { minHeight: s.height, paddingHorizontal: s.paddingX, borderRadius: s.radius, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: selected ? colors.selected : colors.white, borderColor: selected ? colors.cobalt : colors.borderStrong }, disabled && { opacity: 0.55 }]}>
       {icon ? <Icon name={icon} size="small" color={selected ? 'cobalt' : 'inkMuted'} /> : null}
-      <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} />
+      <AppText text={text} size={s.text} weight="bold" color={selected ? 'cobalt' : 'ink'} />
     </TouchableOpacity>
   );
 }
