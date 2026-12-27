@@ -33,7 +33,6 @@ export const textAccountAr = {
   pushIsOn: 'تم تفعيل الإشعارات.',
   pushWhileOpen: 'ستصلك الإشعارات أثناء فتح التطبيق فقط.',
   pushRefused: 'تم رفض إذن الإشعارات من المتصفح/الجهاز',
-  pushSaved: 'تم حفظ اختيارك للإشعارات.',
   testSent: 'تم إرسال الإشعار التجريبي.',
   testFailed: 'تعذر إرسال الإشعار التجريبي',
   testFailedMobile: 'تعذر إرسال الإشعار. حاول مرة أخرى.',

@@ -16,7 +16,8 @@ export function AuthHeader({ title, text, onBack }: { title: string; text: strin
       <div className="relative z-10 max-w-lg mx-auto w-full flex flex-col gap-[22px]">
         <div className="flex items-center gap-3">
           <IconButton icon="arrowBack" iconSize={22} variant="glass" accessibilityLabel={translate('common.back')} onPress={onBack} />
-          <DrevoLogo variant="light" size="md" />
+          {/* On very narrow screens the logo gives way, so the language button stays whole. */}
+          <DrevoLogo variant="light" size="md" className="!shrink min-w-0 [&>img]:min-w-0" />
           <span className="flex-1" />
           <LanguageButton />
         </div>

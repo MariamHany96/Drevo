@@ -75,6 +75,7 @@ export const colors = {
   // Something that was chosen
   selected: '#DBEAFE',
   unselected: '#F8FAFC',
+  unread: '#F8FAFF',
   unselectedBorder: '#D8DEEA',
 } as const;
 

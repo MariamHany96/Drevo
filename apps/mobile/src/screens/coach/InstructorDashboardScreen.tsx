@@ -2097,7 +2097,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         />
       )}
 
-      <NotificationsSheet isOpen={showNotificationsOverlay} onClose={() => setShowNotificationsOverlay(false)} role="instructor" />
+      <NotificationsSheet isOpen={showNotificationsOverlay} onClose={() => setShowNotificationsOverlay(false)} role="instructor" onOpenItem={() => { setShowNotificationsOverlay(false); setActiveTab('requests'); }} />
     </View>
   );
 };

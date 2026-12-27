@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 27 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, and chat are done on `refactor/frontend`, on both apps. The chat part **waits for review**. Payments is next, only after that review.
+**Status, 28 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, and chat are done on `refactor/frontend`, on both apps. All bugs reported so far that can be fixed inside the two apps are fixed (section 10, last part). What needs the server is open. Payments is next.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -203,9 +203,9 @@ These were in the original code. They were confirmed by reading it, not by runni
 - I saw no check of `videoUrl` in the coach video code of `server/modules/centers.ts`. I read only part of that file.
 - Sign-out while offline removes the token from the device, but it stays valid on the server until it expires.
 
-## 5. Bugs found, not fixed
+## 5. Bugs found in the audit
 
-Numbers 2 and 5 were later fixed as part of S4 and S1.
+All are fixed: 2 and 5 as part of S4 and S1, the others on 28 December 2026.
 
 1. Mobile `updatePlatformSettings` reports success and shows a success message even when the server refuses. Web checks first. Nothing on mobile seems to call it at the moment.
 2. Graduation state is not reset on sign-out (see S4).
@@ -229,9 +229,8 @@ Components I would skip, because the apps do not use them or barely do: `TimePic
 
 ## 7. Decisions needed
 
-1. Review of chat, and the bugs listed at the end of the account, notifications and chat parts of section 10.
-2. Still open from the audit: S5, S8, S10, S11 and S13. Each changes something small. I suggest yes for S8 and S13.
-3. B3 and B4 in section 4. They are backend changes outside the approved exception.
+1. The server: S2, S12, B3, B4 and the CSP in section 4. They are outside the approved exception, so nothing was changed.
+2. The new words from 28 December, listed at the end of section 10.
 
 ## 8. Plan after approval
 
@@ -317,7 +316,7 @@ All on 26 December 2026:
 
 **The global loader** is mounted in both apps but in this phase no request used it. Counting is now off unless a request asks for it, because the screens that have not moved show their own loaders. Each feature switches it on for actions without a spinner. On mobile it cannot cover a window that is already open, so buttons in windows keep their own spinner.
 
-**Bug found, not fixed:** on a web page 320 wide in Arabic, the language button on the sign-in screen is cut off at the edge. The original has it too.
+**Bug found, fixed on 28 December 2026:** on a web page 320 wide, the language button on the sign-in screen is cut off at the edge. The original has it too.
 
 **Cost:** the first web download grew from 200 to 216 KB compressed, mostly because all icons and the texts are now in one place.
 
@@ -386,7 +385,7 @@ On mobile the sheet left `components/` and the profile left `screens/student/`, 
 
 **Changed in a shared component:** the mobile `Icon` turns arrows around in Arabic with a frame around them, not on the drawing. The original profile did it that way.
 
-**Bugs found, not fixed.** All are in the original too:
+**Bugs found.** All are in the original too, and all were fixed by 28 December 2026:
 
 - Web, Arabic: the arrow of a closed help question points the wrong way.
 - Web: the profile picture is a rounded square inside a circle, so white lines show above and below it and the verified tick is cut off.
@@ -415,7 +414,7 @@ The two apps show notifications differently: other titles, icons, times and acti
 
 **Global loader:** not used here. The app changes the list at once and tells the server quietly.
 
-**Bugs found.** All are in the original too. Only the first is fixed:
+**Bugs found.** All are in the original too. All were fixed by 28 December 2026:
 
 - **Fixed on 27 December 2026 with approval, in its own commit. Mobile, important: coaches never saw their notifications.** The coach screen asks for the role `instructor`, but the server sends `independent_driver` or, for coaches of a centre, `center_driver`. The list now takes both, as on the web. "Mark all" marks the coach's list, which it could not do before. `tests/mobileNotifications.test.ts` covers it. Not tried on a real phone.
 - Mobile: pressing a notification only marks it as read. The web also opens the lessons or requests.
@@ -444,7 +443,7 @@ The two apps show notifications differently: other titles, icons, times and acti
 
 **Global loader:** not used here. Sending turns the send button off, and the refresh every 3 seconds must stay silent.
 
-**Bugs found.** All are in the original too. The first two are fixed:
+**Bugs found.** All are in the original too. All were fixed by 28 December 2026:
 
 - **Fixed on 28 December 2026 with approval. Both, important: a message that was refused looked sent.** The app said "Delivered with instant notification" and emptied the field. Now the words stay in the field, and a red note above it says that the message was not sent and why. It also shows when there is no connection, where nothing was said before. New texts: `chat.notSent`, `chat.tryAgain`.
 - **Fixed on 28 December 2026 with approval. Web, important: older messages could not be read in peace.** The list jumped to the end every 3 seconds. Now it moves only for a new message, as on mobile, or when the reader is already at the end.
@@ -456,9 +455,43 @@ The two apps show notifications differently: other titles, icons, times and acti
 - Mobile, Arabic: the rows of places and quick answers start at their end, so the first ones are out of sight.
 - Web: while the chat first loads, the refresh button turns and a loader shows in the middle. This is against the rule of one loader. Changing it is visible, so it needs a yes.
 
+### All reported points, 28 December 2026
+
+You asked for every reported point to be fixed without more questions. These were done inside the two apps:
+
+| Area | What changed |
+| --- | --- |
+| Chat | Cairo time. One tick on the reader's own messages, two only when read. A sent place keeps its coloured box. A place or quick answer leaves the typed words alone. One loader. On mobile the rows begin at the right in Arabic and can be pressed in an area 44 high |
+| Chat, quick answers | The invented silver Nissan and navy t-shirt are gone. A coach sends the car from their own profile, a student asks which car it is |
+| Notifications, mobile | Cairo time. Pressing one opens the lessons, coaches or requests, as on the web |
+| Notifications, web | "Clear all" is remembered in this browser. The switch says so when notifications are blocked. Unread cards have the light blue that was meant for them |
+| Account and profile | Web: the arrow of a help question in Arabic, the profile picture, and squeezed icons in all buttons. Mobile: "Denied" shows after refusing, also after a restart. Both: only the pressed notifications button shows a spinner |
+| App lock | Signing out turns it off, after the account has left the screen. A session that ends by itself keeps it on |
+| Sign-in, web | On screens 320 wide the logo gives way, so the language button is whole. English had the same fault |
+| S5 | The phone number is no longer stored for the app lock, and an old one is removed. Signing out clears gender and booking preferences. Learning progress is kept apart for each account, instead of being deleted or shown to the next person. What a visitor did moves to the first account that signs in and has none |
+| S8 | A mobile release build refuses a server address without https |
+| S10 and bug 4 | The message no longer shows the server address or a setting that does not exist |
+| S11 | Mobile uses the location on opening only when it was allowed before. The question comes with the location button. The web already did this |
+| S13 | Android no longer copies the app's storage to a backup |
+| Bugs 1 and 3 | Mobile reports refused platform settings. A rescue request no longer carries an invented phone number |
+
+The unused face sign-in of the web context was removed: it only stored a phone number.
+
+**New words:** `chat.quickCar`, `chat.quickAskCar`, `chat.quickWaiting`, `chat.delivered`, `chat.read`, `notifications.pushRefused`, and the message of S10. Each has English and Arabic.
+
+**Left as it is:** the server never marks a message as read, so two ticks will not appear until it does. "Clear all" is remembered only in the browser where it was pressed, because the server has no way to clear.
+
+| Check | Result |
+| --- | --- |
+| Tests | 105 pass, 6 of them new |
+| Web comparison, all 322 tests | Pass. The pictures with a wanted change were replaced and checked by eye, the rest are the ones from the original |
+| Mobile chat, notifications, account and lock in the browser stand-in | Work as described |
+| Types, lint, smoke, web and Android builds | Pass |
+| Mobile on a real phone | **Not done.** Most important there: app lock, location and notification permissions |
+
 ## 11. Remaining work
 
 1. Payments, learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
-3. Open security items: S2, S5, S8, S10 to S13, S15, B3, B4.
+3. Open security items: S2, S12, B3, B4 and the CSP need the server. S15 has no fix yet.
 4. A run through both languages on real phones.

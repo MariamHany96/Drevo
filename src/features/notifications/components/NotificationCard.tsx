@@ -4,7 +4,7 @@ import type { NotificationItem } from '../hooks/useNotifications';
 
 export function NotificationCard({ item, onPress }: { item: NotificationItem; onPress: () => void }) {
   return (
-    <button type="button" onClick={onPress} className={`w-full text-start bg-white rounded-card border p-4 flex items-start gap-3 transition-colors cursor-pointer yd-press ${item.isRead ? 'border-border' : 'border-cobalt-border'}`}>
+    <button type="button" onClick={onPress} className={`w-full text-start rounded-card border p-4 flex items-start gap-3 transition-colors cursor-pointer yd-press ${item.isRead ? 'bg-white border-border' : 'bg-unread border-cobalt-border'}`}>
       <span className={`w-10 h-10 rounded-button flex items-center justify-center shrink-0 ${item.isRead ? 'bg-surface-muted' : 'bg-cobalt-soft'}`}><Icon name="bell" size="large" color={item.isRead ? 'inkMuted' : 'cobalt'} /></span>
       <span className="flex-1 min-w-0 flex flex-col gap-1">
         <span className="flex items-center justify-between gap-2">

@@ -59,6 +59,7 @@ import {
 } from '../core/booking/shiftSchedule';
 import { doesInstructorCoverArea } from '../core/booking/matchingAlgorithm';
 import {
+  getNativeNotificationPermission,
   requestNativeNotificationPermission,
   sendNativeLocalNotification,
   storageGet,
@@ -120,10 +121,10 @@ interface AppContextType {
 
   authScreen: AuthScreenType;
   setAuthScreen: (screen: AuthScreenType) => void;
-  faceIdEnabledPhone: string | null;
-  enableFaceIdForPhone: (phone: string) => Promise<boolean>;
-  /** Asks for face or fingerprint first. False means the lock is still on. */
-  disableFaceId: () => Promise<boolean>;
+  isAppLockOn: boolean;
+  turnOnAppLock: () => Promise<boolean>;
+  /** False when the owner could not be verified. The lock then stays on. */
+  turnOffAppLock: () => Promise<boolean>;
   saveAccountSession: (profile: StudentProfile) => Promise<void>;
   loginStudentByPhone: (
     phone: string
@@ -274,7 +275,7 @@ interface AppContextType {
   markAllStudentNotificationsRead: () => Promise<void>;
   markAllCoachNotificationsRead: () => Promise<void>;
   notificationPermission: 'default' | 'granted' | 'denied' | 'unsupported';
-  requestNotificationPermission: () => Promise<void>;
+  requestNotificationPermission: () => Promise<'granted' | 'denied' | 'default'>;
 
   platformSettings: PlatformSettings;
   pricingDisplayMode: PricingDisplayMode;
@@ -375,6 +376,9 @@ const EMPTY_COACH: Instructor = {
 const NO_TOTALS: FinanceTotals = { collectedEgp: 0, keptForLessonsEgp: 0, settledEgp: 0, refundedEgp: 0 };
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+/** Holds "1" while the app lock is on. */
+const APP_LOCK_KEY = 'drivemate_face_id_phone';
+
 export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [role, setRoleState] = useState<AppRole>('student');
   const setRole = (nextRole: AppRole) => {
@@ -391,7 +395,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const [authScreen, setAuthScreen] = useState<AuthScreenType>('splash');
-  const [faceIdEnabledPhone, setFaceIdEnabledPhone] = useState<string | null>(null);
+  const [isAppLockOn, setIsAppLockOn] = useState(false);
   const authResolvedRef = useRef(false);
 
   const [studentProfile, setStudentProfile] = useState<StudentProfile>({
@@ -570,6 +574,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const result = await requestNativeNotificationPermission();
     setNotificationPermission(result);
     if (result === 'granted' && getSessionToken()) await registerForPush(languageRef.current);
+    return result;
   };
 
   const markNotificationRead = async (id: string) => {
@@ -863,6 +868,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setInstructorProfile(EMPTY_COACH);
     setInstructors([]); setTrainingCenters([]); // staff lists hold more than visitors may see
     setHasGraduated(false); setSelectedPackage(null); setActiveRescue(null); setGarageVehicle(MOCK_GARAGE_VEHICLE);
+    resetBookingPreferences(); void storageSet('drivemate_student_gender', '');
     setShowPaymentModal(false); setPendingPaymentPackage(null); setShowMultiSessionModal(false); setShowEscrowLedgerDrawer(false);
   };
 
@@ -988,6 +994,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const updatePlatformSettings = async (partial: Partial<PlatformSettings>): Promise<boolean> => {
     const res = await ApiService.updatePlatformSettings(partial);
+    if (!res.success) return false;
     setPlatformSettings((prev) => ({
       pricingDisplayMode: res.pricingDisplayMode || partial.pricingDisplayMode || prev.pricingDisplayMode,
       centerSlaSeconds: res.centerSlaSeconds || partial.centerSlaSeconds || prev.centerSlaSeconds,
@@ -1006,19 +1013,19 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   /** Turns on the app lock for this phone. The owner must pass the check first. */
-  const enableFaceIdForPhone = async (phone: string): Promise<boolean> => {
+  const turnOnAppLock = async (): Promise<boolean> => {
     const r = await authenticateWithBiometrics(language === 'ar' ? 'تأكيد تفعيل قفل التطبيق' : 'Confirm to turn on the app lock');
-    if (!r.success || !phone) return false;
-    await storageSet('drivemate_face_id_phone', phone);
-    setFaceIdEnabledPhone(phone);
+    if (!r.success || !studentProfile.phone) return false;
+    await storageSet(APP_LOCK_KEY, '1');
+    setIsAppLockOn(true);
     return true;
   };
-  /** Without asking. Only for an account that no longer exists. */
+  /** Without asking. Only when the account leaves this phone: signing out or deleting it. */
   const clearAppLock = async () => {
-    await storageSet('drivemate_face_id_phone', '');
-    setFaceIdEnabledPhone(null);
+    await storageSet(APP_LOCK_KEY, '');
+    setIsAppLockOn(false);
   };
-  const disableFaceId = async (): Promise<boolean> => {
+  const turnOffAppLock = async (): Promise<boolean> => {
     const r = await authenticateWithBiometrics(translate('profile.lockConfirmOff'));
     if (!r.success) return false;
     await clearAppLock();
@@ -1044,10 +1051,12 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const signOutUser = async () => {
     await ApiService.signOut(await getDeviceToken());
     showWelcome();
+    // After the account is gone from the screen. With the lock left on, someone whose phone no longer has a face or fingerprint stays locked out.
+    await clearAppLock();
   };
   const deleteAccount = async (): Promise<{ success: boolean; error?: string; errorAr?: string }> => {
     const r = await ApiService.deleteAccount();
-    if (r.success) { await clearAppLock(); showWelcome(); }
+    if (r.success) { showWelcome(); await clearAppLock(); }
     return r;
   };
   useEffect(() => onSessionEnded(() => {
@@ -1062,11 +1071,12 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setLanguageState(savedLang);
       }
     });
-    storageGet('drivemate_face_id_phone').then((savedFaceId) => {
-      if (savedFaceId && savedFaceId.trim()) {
-        setFaceIdEnabledPhone(savedFaceId.trim());
-      }
+    storageGet(APP_LOCK_KEY).then((saved) => {
+      if (!saved?.trim()) return;
+      setIsAppLockOn(true);
+      if (saved !== '1') void storageSet(APP_LOCK_KEY, '1'); // older versions kept the phone number here
     });
+    void getNativeNotificationPermission().then(setNotificationPermission);
     const splashTimer = setTimeout(() => {
       if (!authResolvedRef.current) {
         setAuthScreen((prev) => (prev === 'splash' ? 'welcome' : prev));
@@ -1151,7 +1161,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       serviceType,
       status: 'en_route',
       requesterName: studentProfile.name || (language === 'ar' ? 'متدرب' : 'Student Learner'),
-      requesterPhone: studentProfile.phone || '+20 100 000 0000',
+      requesterPhone: studentProfile.phone,
       locationAddress: customLocation || 'Ring Road Near Cairo Festival City (New Cairo Exit)',
       locationAddressAr: customLocation || 'الطريق الدائري بالقرب من كايرو فستيفال سيتي (مخرج التجمع)',
       driverName: language === 'ar' ? 'محمد «أبو علي» الجزار' : 'Mohamed "Abu Ali" El-Gazzar',
@@ -1368,9 +1378,9 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isRtl,
         authScreen,
         setAuthScreen,
-        faceIdEnabledPhone,
-        enableFaceIdForPhone,
-        disableFaceId,
+        isAppLockOn,
+        turnOnAppLock,
+        turnOffAppLock,
         saveAccountSession,
         loginStudentByPhone,
         loginInstructorByPhone,

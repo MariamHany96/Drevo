@@ -120,16 +120,12 @@ interface AppContextType {
   // Drevo Auth & Face ID
   authScreen: AuthScreenType;
   setAuthScreen: (screen: AuthScreenType) => void;
-  faceIdEnabledPhone: string | null;
-  enableFaceIdForPhone: (phone: string) => Promise<void>;
-  disableFaceId: () => Promise<void>;
   loginStudentByPhone: (
     phone: string
   ) => Promise<{ success: boolean; student?: StudentProfile; errorEn?: string; errorAr?: string }>;
   loginInstructorByPhone: (
     phone: string
   ) => Promise<{ success: boolean; instructor?: Instructor; errorEn?: string; errorAr?: string }>;
-  authenticateWithFaceId: () => Promise<{ success: boolean; errorEn?: string; errorAr?: string }>;
   continueAsGuest: () => void;
   signOutUser: () => Promise<void>;
 
@@ -287,7 +283,7 @@ interface AppContextType {
   markNotificationRead: (id: string) => Promise<void>;
   markAllStudentNotificationsRead: () => Promise<void>;
   notificationPermission: 'default' | 'granted' | 'denied' | 'unsupported';
-  requestNotificationPermission: () => Promise<void>;
+  requestNotificationPermission: () => Promise<'granted' | 'denied' | 'unsupported'>;
 
   // Platform Pricing Display Mode & WhatsApp Escalation Logs
   platformSettings: PlatformSettings;
@@ -454,7 +450,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return 'splash';
   });
-  const [faceIdEnabledPhone, setFaceIdEnabledPhone] = useState<string | null>(null);
   const authResolvedRef = useRef(false);
 
   // Student Profile (Pure user-created dynamic state)
@@ -640,6 +635,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const requestNotificationPermission = async () => {
     const result = await requestNativeNotificationPermission();
     setNotificationPermission(result);
+    return result;
   };
 
   const markNotificationRead = async (id: string) => {
@@ -920,6 +916,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setInstructorProfile(EMPTY_COACH);
     setInstructors([]); setTrainingCenters([]); // staff lists hold more than visitors may see
     setHasGraduated(false); setSelectedPackage(null); setActiveRescue(null); setGarageVehicle(MOCK_GARAGE_VEHICLE);
+    resetBookingPreferences(); void storageSet('drivemate_student_gender', '');
     setShowPaymentModal(false); setPendingPaymentPackage(null); setShowMultiSessionModal(false); setShowEscrowLedgerDrawer(false);
   };
 
@@ -1078,31 +1075,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (Array.isArray(logs)) setWhatsappLogs(logs);
   };
 
-  const enableFaceIdForPhone = async (phone: string) => {
-    await storageSet('drivemate_face_id_phone', phone);
-    setFaceIdEnabledPhone(phone);
-  };
-
-  const disableFaceId = async () => {
-    await storageSet('drivemate_face_id_phone', '');
-    setFaceIdEnabledPhone(null);
-  };
-
-  const authenticateWithFaceId = async (): Promise<{
-    success: boolean;
-    errorEn?: string;
-    errorAr?: string;
-  }> => {
-    if (!faceIdEnabledPhone) {
-      return {
-        success: false,
-        errorEn: 'Face ID has not been enabled on this device yet.',
-        errorAr: 'لم يتم تفعيل تسجيل الدخول ببصمة الوجه على هذا الجهاز بعد.',
-      };
-    }
-    return loginStudentByPhone(faceIdEnabledPhone);
-  };
-
   const continueAsGuest = () => {
     authResolvedRef.current = true;
     void storageSet('drivemate_guest_browsing', '1');
@@ -1125,7 +1097,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const deleteAccount = async (): Promise<{ success: boolean; error?: string; errorAr?: string }> => {
     const r = await ApiService.deleteAccount();
-    if (r.success) { await disableFaceId(); showWelcome(); }
+    if (r.success) showWelcome();
     return r;
   };
   useEffect(() => onSessionEnded(() => {
@@ -1141,11 +1113,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setLanguage(savedLang);
       }
     });
-    storageGet('drivemate_face_id_phone').then((savedFaceId) => {
-      if (savedFaceId && savedFaceId.trim()) {
-        setFaceIdEnabledPhone(savedFaceId.trim());
-      }
-    });
+    void storageSet('drivemate_face_id_phone', ''); // older versions kept a phone number here
     const splashTimer = window.setTimeout(() => {
       if (!authResolvedRef.current) {
         setAuthScreen((prev) => (prev === 'splash' ? 'welcome' : prev));
@@ -1274,7 +1242,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       serviceType,
       status: 'en_route',
       requesterName: studentProfile.name || (language === 'ar' ? 'متدرب' : 'Student Learner'),
-      requesterPhone: studentProfile.phone || '+20 100 000 0000',
+      requesterPhone: studentProfile.phone,
       locationAddress: customLocation || 'Ring Road Near Cairo Festival City (New Cairo Exit)',
       locationAddressAr: customLocation || 'الطريق الدائري بالقرب من كايرو فستيفال سيتي (مخرج التجمع)',
       driverName: language === 'ar' ? 'محمد «أبو علي» الجزار' : 'Mohamed "Abu Ali" El-Gazzar',
@@ -1439,12 +1407,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isRtl,
         authScreen,
         setAuthScreen,
-        faceIdEnabledPhone,
-        enableFaceIdForPhone,
-        disableFaceId,
         loginStudentByPhone,
         loginInstructorByPhone,
-        authenticateWithFaceId,
         continueAsGuest,
         signOutUser,
         studentProfile,

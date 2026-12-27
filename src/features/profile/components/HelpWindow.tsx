@@ -9,8 +9,7 @@ function Question({ question, answer, isOpen, onPress }: { question: string; ans
     <div className="border border-border rounded-medium overflow-hidden bg-white">
       <button type="button" aria-expanded={isOpen} onClick={onPress} className="w-full px-3.5 py-3 text-start flex items-center justify-between gap-2 cursor-pointer hover:bg-canvas">
         <AppText text={question} weight="bold" color="ink" />
-        {/* The original arrow does not turn around in Arabic, so the turn of the icon is undone here. */}
-        <span className={`transition-transform shrink-0 ${isOpen ? 'rotate-90' : ''}`}><span className="block rtl:-scale-x-100"><Icon name="chevronForward" color="inkMuted" /></span></span>
+        <span className={`transition-transform shrink-0 ${isOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}><Icon name="chevronForward" color="inkMuted" /></span>
       </button>
       {isOpen && <div className="px-3.5 pb-3 border-t border-border pt-2 bg-canvas"><AppText text={answer} size="caption" weight="regular" color="inkMuted" lineHeight={17.875} /></div>}
     </div>

@@ -8,6 +8,7 @@ export const textNotificationsEn = {
   pushForStudent: 'Lesson reminders and coach replies',
   pushForCoach: 'New lesson requests and schedule updates',
   pushOn: 'Push notifications enabled',
+  pushRefused: 'Notifications are blocked. You can allow them in the browser settings.',
   pushInSettings: 'Push notifications are managed in browser/device settings',
   emptyTitle: 'You’re all caught up',
   emptyText: 'Lesson confirmations, coach messages, and important trip alerts will appear here.',

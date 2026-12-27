@@ -48,7 +48,7 @@ export function StudentProfileScreen() {
 
       <EditProfileWindow editor={editor} />
       {openWindow === 'payments' ? <EscrowLedgerDrawer onClose={closeWindow} /> : null}
-      <NotificationsSheet isOpen={openWindow === 'notifications'} onClose={closeWindow} />
+      <NotificationsSheet isOpen={openWindow === 'notifications'} onClose={closeWindow} onOpenItem={profile.openCoachFromNotification} />
       <HelpWindow isOpen={openWindow === 'help'} onClose={closeWindow} />
       <GuideWindow isOpen={openWindow === 'guide'} onClose={closeWindow} onReplay={profile.replayTour} />
     </ScreenContainer>

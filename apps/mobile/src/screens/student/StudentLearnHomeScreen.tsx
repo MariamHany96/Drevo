@@ -4412,6 +4412,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       <NotificationsSheet
         isOpen={showNotificationsDrawer}
         onClose={() => setShowNotificationsDrawer(false)}
+        onOpenItem={() => { setShowNotificationsDrawer(false); setActiveTab(hasSelectedInstructor ? 'lessons' : 'coaches'); }}
       />
 
       {/* Coaches Filters Bottom Sheet */}

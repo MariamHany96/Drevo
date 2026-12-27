@@ -12,8 +12,8 @@ export function PushCard({ push }: { push: AccountSheet['push'] }) {
       </div>
       <AppText text={translate('account.pushText')} size="caption" weight="regular" color="inkSecondary" lineHeight={17.875} />
       <div className="flex items-center gap-2 flex-wrap">
-        <Button look="raised" size="xsmall" text={translate('account.pushEnable')} loading={push.isBusy} onPress={push.enable} />
-        <Button look="raised" size="xsmall" variant="outline" text={translate('account.pushTest')} startIcon="send" iconSize="tiny" loading={push.isBusy} onPress={push.sendTest} />
+        <Button look="raised" size="xsmall" text={translate('account.pushEnable')} loading={push.busy === 'enable'} disabled={push.busy === 'test'} onPress={push.enable} />
+        <Button look="raised" size="xsmall" variant="outline" text={translate('account.pushTest')} startIcon="send" iconSize="tiny" loading={push.busy === 'test'} disabled={push.busy === 'enable'} onPress={push.sendTest} />
       </div>
       {push.message && <div role="status"><AppText text={push.message} size="caption" weight="semibold" color="cobalt" lineHeight={22} /></div>}
     </div>

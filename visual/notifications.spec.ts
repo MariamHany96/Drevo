@@ -33,7 +33,7 @@ for (const language of ['en', 'ar'] as const) {
     await visit(page, 'phone', language, { push: 'default', next: 'granted' }); await expect(push(page)).toHaveAttribute('aria-checked', 'false'); await push(page).click(); await expect(push(page)).toHaveAttribute('aria-checked', 'true'); await expect(page.getByTestId('message')).toHaveText(/Push notifications enabled|تم تفعيل إشعارات/);
     await blurred(page); await shot(page, `notifications-push-on-${language}`); await push(page).click(); await expect(page.getByTestId('message')).toHaveText(/managed in browser|مفعلة من إعدادات/);
   });
-  test(`notifications, push refused ${language}`, async ({ page }) => { await visit(page, 'phone', language, { push: 'default', next: 'denied' }); await push(page).click(); await expect(page.getByTestId('message')).toHaveText(/Push notifications enabled|تم تفعيل إشعارات/); await expect(push(page)).toHaveAttribute('aria-checked', 'false'); });
+  test(`notifications, push refused ${language}`, async ({ page }) => { await visit(page, 'phone', language, { push: 'default', next: 'denied' }); await push(page).click(); await expect(page.getByTestId('message')).toHaveText(/Notifications are blocked|الإشعارات محظورة/); await expect(push(page)).toHaveAttribute('aria-checked', 'false'); });
   test(`notifications, reading ${language}`, async ({ page }) => {
     const sent = await visit(page, 'phone', language);
     await row(page, /Lesson finished|انتهت الحصة/).click(); await expect(page).toHaveTitle('opened'); expect(sent).toEqual([]);
@@ -43,6 +43,7 @@ for (const language of ['en', 'ar'] as const) {
   test(`notifications, clearing and closing ${language}`, async ({ page }) => {
     const sent = await visit(page, 'desktop', language); await clear(page).click(); await expect(empty(page)).toBeVisible(); await expect.poll(() => sent.length).toBe(1); expect(sent.join('\n')).toMatchSnapshot(`notifications-clear-requests-${language}.txt`);
     await page.getByTestId('notifications-back-btn').click(); await expect(page).toHaveTitle('closed'); await page.getByTestId('reopen').click(); await expect(empty(page)).toBeVisible(); await page.getByRole('button', { name: /^(Close|إغلاق)$/ }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.reload(); await expect(empty(page)).toBeVisible(); // still cleared, although the server sends them again
   });
   test(`notifications, hover ${language}`, async ({ page }) => {
     await visit(page, 'desktop', language);

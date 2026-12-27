@@ -10,8 +10,8 @@ const RELOCK_AFTER_MS = 5 * 60_000;
 
 /** Covers a signed-in account until the phone's owner unlocks it. It never signs anyone in. */
 export const AppLock: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { accountKind, faceIdEnabledPhone, isRtl, signOutUser } = useApp();
-  const needsLock = accountKind !== 'guest' && Boolean(faceIdEnabledPhone);
+  const { accountKind, isAppLockOn, isRtl, signOutUser } = useApp();
+  const needsLock = accountKind !== 'guest' && isAppLockOn;
   const [unlocked, setUnlocked] = useState(false);
   const [failed, setFailed] = useState(false);
   const leftAt = useRef(0);

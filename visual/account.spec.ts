@@ -74,6 +74,14 @@ for (const language of ['en', 'ar'] as const) {
     await page.getByTestId('profile-switch-mode-btn').click(); await expect(page.getByRole('dialog', { name: /^(Account|الحساب)$/ })).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
     await button(page, /^(My coach|مدربي)/).click(); await expect(page.getByTestId('student-profile-view')).toHaveCount(0);
   });
+  test(`profile, signing out leaves nothing personal ${at}`, async ({ page }) => {
+    await page.addInitScript(`if (!localStorage.getItem('drivemate_lang')) { localStorage.setItem('drivemate_face_id_phone', '+201012345678'); localStorage.setItem('drivemate_student_gender', 'female'); localStorage.setItem('drivemate_booking_preferences', JSON.stringify({ selectedDateIso: 'all', selectedShift: 'morning', genderFilter: 'female', genderPolicyVersion: 2 })); }`);
+    await profile(page, 'tall', language); const kept = (key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+    expect(await kept('drivemate_face_id_phone')).toBe(''); expect(await kept('drivemate_student_gender')).toBe('female');
+    await page.getByTestId('profile-sign-out-btn').click(); await expect(page.getByTestId('student-profile-view')).toHaveCount(0);
+    await expect.poll(() => kept('drivemate_student_gender')).toBe(''); await expect.poll(async () => JSON.parse((await kept('drivemate_booking_preferences')) ?? '{}')).toMatchObject({ selectedShift: 'all', genderFilter: 'all' });
+    expect(await page.evaluate('JSON.stringify(localStorage)')).not.toContain('1012345678');
+  });
   test(`profile, language ${at}`, async ({ page }) => {
     await profile(page, 'tall', language); const other = language === 'en' ? 'ar' : 'en', title = (l: string) => page.getByRole('heading', { level: 1, name: l === 'en' ? 'Profile' : 'حسابي', exact: true });
     await page.getByTestId('profile-language-toggle').click(); await expect(title(other)).toBeVisible(); await button(page, language === 'en' ? /^English$/ : /^عربي$/).click(); await expect(title(language)).toBeVisible();

@@ -30,14 +30,14 @@ export function useProfile() {
     },
   });
   const closeWindow = () => setOpenWindow(null);
-  const isLocked = Boolean(app.faceIdEnabledPhone);
+  const isLocked = app.isAppLockOn;
   const toggleLock = async () => {
     triggerHaptic('light');
     if (isLocked) {
-      const ok = await app.disableFaceId();
+      const ok = await app.turnOffAppLock();
       app.setShowBookingSuccessToast(translate(ok ? 'profile.lockTurnedOff' : 'profile.lockStillOn'));
     } else {
-      const ok = await app.enableFaceIdForPhone(app.studentProfile.phone);
+      const ok = await app.turnOnAppLock();
       app.setShowBookingSuccessToast(translate(ok ? 'profile.lockTurnedOn' : 'profile.lockFailed'));
     }
   };
@@ -46,6 +46,7 @@ export function useProfile() {
     summary, editor, openWindow, closeWindow, isLocked,
     show: (next: ProfileWindow) => () => setOpenWindow(next),
     openCoach: () => setActiveTab(summary.coachTab),
+    openCoachFromNotification: () => { closeWindow(); setActiveTab(summary.coachTab); },
     openSettings: () => setShowAccountSheet(true),
     switchLanguage: useLanguageSwitch(true),
     toggleLock: () => void toggleLock(),

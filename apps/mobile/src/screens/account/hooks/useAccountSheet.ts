@@ -10,8 +10,7 @@ export function useAccountSheet(onClose: () => void) {
   const app = useApp();
   const push = usePushSettings({
     enable: async () => {
-      await app.requestNotificationPermission();
-      return translate('account.pushSaved');
+      return translate((await app.requestNotificationPermission()) === 'granted' ? 'account.pushIsOn' : 'account.pushRefused');
     },
     testFailed: () => translate('account.testFailedMobile'),
   });
@@ -23,7 +22,7 @@ export function useAccountSheet(onClose: () => void) {
     name: isCoach ? app.instructorProfile.name || translate('account.someCoach') : app.studentProfile.name || translate('account.someLearner'),
     phone: (isCoach ? app.instructorProfile.phone : app.studentProfile.phone) || translate('account.notSignedIn'),
     isVerified: app.studentProfile.idVerified || app.instructorProfile.verified,
-    push: { ...push, isAllowed, status: translate(isAllowed ? 'account.pushActive' : 'account.pushReady') },
+    push: { ...push, isAllowed, status: translate(isAllowed ? 'account.pushActive' : app.notificationPermission === 'denied' ? 'account.pushDenied' : 'account.pushReady') },
     startStudent: () => { triggerHaptic('light'); onClose(); app.startStudentOnboarding(); },
     startCoach: () => { triggerHaptic('light'); onClose(); app.startInstructorOnboarding(); },
     openSignIn: () => { onClose(); app.setAuthScreen('login'); },

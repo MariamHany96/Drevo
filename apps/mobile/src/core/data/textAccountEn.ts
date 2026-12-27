@@ -34,7 +34,6 @@ export const textAccountEn = {
   pushIsOn: 'Notifications are on.',
   pushWhileOpen: 'You will get notifications only while the app is open.',
   pushRefused: 'Notification permission was denied',
-  pushSaved: 'Your notification choice was saved.',
   testSent: 'Test notification sent.',
   testFailed: 'Failed to send test push',
   testFailedMobile: 'Could not send the notification. Try again.',
