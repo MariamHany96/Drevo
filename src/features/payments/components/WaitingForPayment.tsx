@@ -1,5 +1,4 @@
 import type { PaymentCheckout } from '@core/client/usePaymentCheckout';
-import { isPaymobUrl, isSecureUrl } from '@core/utils/safeUrl';
 import { AppText, Badge, Button, ErrorState, Icon } from '@components/index';
 import { translate } from '@helpers/translate';
 
@@ -20,10 +19,10 @@ export function WaitingForPayment({ waiting, error }: { waiting: NonNullable<Pay
           <AppText text={waiting.code} size="code" weight="black" color="ink" tracking="widest" mono />
         </div>
       )}
-      {isPaymobUrl(waiting.cardUrl) && (
+      {waiting.cardUrl && (
         <div className="rounded-card overflow-hidden border border-border-strong bg-white h-96"><iframe src={waiting.cardUrl} title={translate('payments.cardFrame')} className="w-full h-full border-0" allow="payment" /></div>
       )}
-      {isSecureUrl(waiting.walletUrl) && <div className="flex"><Button look="payment" variant="danger" fullWidth startIcon="externalLink" text={translate('payments.openWallet')} url={waiting.walletUrl} /></div>}
+      {waiting.walletUrl && <div className="flex"><Button look="payment" variant="danger" fullWidth startIcon="externalLink" text={translate('payments.openWallet')} url={waiting.walletUrl} /></div>}
       {error && <ErrorState look="payment" message={error} lineHeight={52 / 3} />}
       <div className="flex"><Button look="payment" variant="dark" fullWidth startIcon="refreshCw" iconSpins={waiting.isChecking} disabled={waiting.isChecking} text={translate('payments.check')} onPress={waiting.checkNow} /></div>
     </div>

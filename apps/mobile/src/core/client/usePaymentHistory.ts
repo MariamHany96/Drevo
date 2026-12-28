@@ -3,7 +3,7 @@ import type { EscrowLedgerEntry, EscrowTransactionType, StudentPackagePass } fro
 import type { BadgeProps, IconName } from '../types/components';
 import { translate, type TextKey } from '../utils/translate';
 
-interface Device { isRtl: boolean; entries: EscrowLedgerEntry[]; pass: StudentPackagePass | null; copy: (code: string) => unknown }
+interface Device { isRtl: boolean; entries: EscrowLedgerEntry[]; pass: StudentPackagePass | null; /** Answers whether the code was really copied, for the tick. */ copy: (code: string) => Promise<boolean> }
 type Filter = 'all' | 'payments' | 'settled' | 'refunds';
 
 const FILTERS: Record<Filter, { text: TextKey; types?: EscrowTransactionType[] }> = {
@@ -44,7 +44,7 @@ export function usePaymentHistory({ isRtl, entries, pass, copy }: Device) {
       return {
         id: e.id, badge: { ...badge, text: translate(text) }, lesson: e.sessionNumber ? `#${e.sessionNumber}` : undefined, isPaidOut, amount: `${isPaidOut ? '-' : ''}${e.amountEgp.toLocaleString()}`,
         text: isRtl ? e.descriptionAr : e.descriptionEn, time: e.timestamp, code: `${e.hash.substring(0, 14)}...`, isCopied: copiedId === e.id,
-        copy: () => { setCopiedId(e.id); setTimeout(() => setCopiedId(null), COPIED_MS); void copy(e.hash); },
+        copy: async () => { if (await copy(e.hash)) { setCopiedId(e.id); setTimeout(() => setCopiedId(null), COPIED_MS); } },
       };
     }),
   };

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiService } from '../api/apiService';
 import { calculatePackageSessionsCount, resolveSessionDurationMinutes } from '../booking/sessionDuration';
-import type { CoursePackage, Instructor, PackageBookingStrategy, PaymentMethod, PaymentProcessRequest, PaymentTransaction } from '../types';
+import type { CoursePackage, Instructor, PackageBookingStrategy, PaymentMethod, PaymentProcessRequest, PaymentProcessResponse, PaymentTransaction } from '../types';
 import type { IconName } from '../types/components';
 import type { CenterPoint, Coordinates } from '../utils/geoDistance';
+import { isPaymobUrl, isSecureUrl } from '../utils/safeUrl';
 import { translate, type TextKey } from '../utils/translate';
 import { newAttemptKey, type createStoreActions } from './storeActions';
 
@@ -26,7 +27,8 @@ interface Device {
   booking: { centerRequestMatch?: PaymentProcessRequest['centerRequestMatch'] & { pickupCoordinates?: Coordinates }; selectedPoint?: CenterPoint; pickupCoordinates?: Coordinates } | null;
   checkout: StoreActions['executePaymentCheckout'];
   refresh: StoreActions['refreshPayment'];
-  copy: (text: string) => unknown;
+  /** Answers whether the text was really copied, for the tick. */
+  copy: (text: string) => Promise<boolean>;
   /** The card form opens in the browser of the phone, and not inside the window. */
   opensCardOutside?: boolean;
 }
@@ -41,7 +43,11 @@ const METHODS: { id: PaymentMethod; icon: IconName; title: TextKey; text: TextKe
 const COPIED_MS = 2000;
 /** A card or wallet is checked often. Cash and transfers are confirmed later, so a slow check is enough. */
 const FAST_CHECK_MS = 4000, SLOW_CHECK_MS = 20000;
-const WAITS = ['pending_gateway', 'awaiting_fawry_cash', 'awaiting_review'];
+/** Only these mean that the money arrived. Anything else still waits, also when the server is not done yet. */
+const PAID = ['verified_in_escrow', 'paid', 'settled'];
+const isUnpaid = (res: PaymentProcessResponse) => Boolean(res.success && (res.requiresClientAction || !PAID.includes(res.gatewayStatus ?? res.payment?.gatewayStatus ?? '')));
+/** Has what the person needs to go on, so it can be shown again without asking the server. */
+const canContinue = (w: Omit<Waiting, 'payment'>) => Boolean(w.iframeUrl || w.redirectUrl || w.fawryReferenceCode || w.gatewayStatus === 'awaiting_review');
 
 /** How the payment was made, in words for the receipt. */
 function receiptMethod(payment: PaymentTransaction): string {
@@ -73,8 +79,8 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
   /** What the server can really charge. A method that is not set up is not shown. */
   const [server, setServer] = useState<{ testMode: boolean; methods: Record<PaymentMethod, boolean>; instapayIpa: string } | null>(null);
   const [serverFailed, setServerFailed] = useState(false);
-  /** One key per attempt: sending the same attempt again never charges twice. */
-  const attempt = useRef<{ key: string; of: string } | null>(null);
+  /** One key per attempt: sending the same attempt again never charges twice. `opened` is what it is waiting for. */
+  const attempt = useRef<{ key: string; of: string; opened?: Waiting } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -106,7 +112,7 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
   latestCheck.current = check;
   useEffect(() => {
     if (!waiting?.payment?.id) return;
-    const timer = setInterval(() => void latestCheck.current(), waiting.gatewayStatus === 'pending_gateway' ? FAST_CHECK_MS : SLOW_CHECK_MS);
+    const timer = setInterval(() => void latestCheck.current(), waiting.gatewayStatus?.startsWith('awaiting') ? SLOW_CHECK_MS : FAST_CHECK_MS);
     return () => clearInterval(timer);
   }, [waiting]);
   const checkNow = async () => {
@@ -124,6 +130,9 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
   const lessons = calculatePackageSessionsCount(coursePackage.hours, sessionDurationMinutes);
   const match = booking?.centerRequestMatch, point = booking?.selectedPoint || match?.selectedPoint;
 
+  /** The server said that it can charge this way. */
+  const isReady = Boolean(server?.methods[method]);
+
   const wrongDetails = () => {
     if (method === 'instapay' && reference.trim().length < 5) return translate('payments.referenceShort');
     if (method === 'vodafone_cash' && !isEgyptianMobile(walletPhone)) return translate('payments.walletWrong');
@@ -132,12 +141,14 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
   const pay = async () => {
     const wrong = wrongDetails();
     setError(wrong ?? '');
-    if (wrong || isPaying) return;
-    setIsPaying(true);
+    if (wrong || isPaying || !isReady) return;
     const of = [method, coursePackage.id, instructor.id, kickoffSlot?.date, kickoffSlot?.time, reference, walletPhone].join('|');
     if (attempt.current?.of !== of) attempt.current = { key: newAttemptKey(), of };
+    // The server answers a repeated key without the address of the card form, so the first answer is kept and shown again.
+    if (attempt.current.opened) { setWaiting(attempt.current.opened); return; }
+    setIsPaying(true);
     try {
-      const res = await device.checkout({
+      const order: PaymentProcessRequest = {
         packageId: coursePackage.id, packageTitle: coursePackage.title, packageTitleAr: coursePackage.titleAr, hours: coursePackage.hours, priceEgp: coursePackage.priceEgp,
         instructorId: instructor.id, instructorName: instructor.name, instructorAvatar: instructor.avatar, instructorPhone: instructor.phone,
         strategy: bookingStrategy, sessionDurationMinutes, paymentMethod: method,
@@ -146,14 +157,28 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
         pickupCoordinates: booking?.pickupCoordinates || booking?.selectedPoint?.coordinates || match?.pickupCoordinates || match?.selectedPoint?.coordinates,
         pickupLocation: booking?.selectedPoint?.nameEn || match?.selectedPoint?.nameEn,
         pickupLocationAr: booking?.selectedPoint?.nameAr || match?.selectedPoint?.nameAr,
-      }, attempt.current.key);
+      };
+      let res = await device.checkout(order, attempt.current.key);
+      // The answer with the card form was lost on the way. Nobody can pay without it, so a new payment is safe.
+      if (method === 'paymob_card' && isUnpaid(res) && !canContinue(res)) {
+        attempt.current = { key: newAttemptKey(), of };
+        res = await device.checkout(order, attempt.current.key);
+      }
       if (!res.success) {
         // After a clear refusal the next press is a new attempt. After a lost connection it repeats this one.
         if (res.gatewayStatus !== 'unknown') attempt.current = null;
         setError((isRtl ? res.messageAr : res.messageEn) || translate('payments.failed'));
-      } else if (res.requiresClientAction || WAITS.includes(res.gatewayStatus ?? '')) {
-        const { payment, iframeUrl, redirectUrl, fawryReferenceCode, gatewayProvider, gatewayStatus } = res;
-        setWaiting({ payment, iframeUrl, redirectUrl, fawryReferenceCode, gatewayProvider, gatewayStatus });
+      } else if (isUnpaid(res)) {
+        const { payment, fawryReferenceCode, gatewayProvider, gatewayStatus } = res;
+        const opened = { payment, iframeUrl: isPaymobUrl(res.iframeUrl) ? res.iframeUrl : undefined, redirectUrl: isSecureUrl(res.redirectUrl) ? res.redirectUrl : undefined, fawryReferenceCode, gatewayProvider, gatewayStatus };
+        if (method === 'paymob_card' && !canContinue(opened)) {
+          // Without a form of Paymob's own there is no way to pay by card.
+          attempt.current = null;
+          setError(translate('payments.failed'));
+          return;
+        }
+        if (canContinue(opened)) attempt.current.opened = opened;
+        setWaiting(opened);
       } else if (res.payment) {
         setPaid(res.payment);
         onSuccess?.();
@@ -189,16 +214,17 @@ export function usePaymentCheckout(props: CheckoutProps, device: Device) {
     instapay: {
       address: instapayAddress, isCopied, reference, setReference,
       perLesson: translate('payments.perLesson', { amount: Math.round(coursePackage.priceEgp / Math.max(1, lessons)) }),
-      copy: () => { setIsCopied(true); setTimeout(() => setIsCopied(false), COPIED_MS); void device.copy(instapayAddress); },
+      copy: async () => { if (await device.copy(instapayAddress)) { setIsCopied(true); setTimeout(() => setIsCopied(false), COPIED_MS); } },
     },
     wallet: { phone: walletPhone, setPhone: setWalletPhone },
-    isPaying, pay,
+    isPaying, isReady, pay,
     waiting: waiting && {
       title: waiting.gatewayProvider || translate('payments.gateway'),
       badge: translate(waiting.gatewayStatus === 'awaiting_fawry_cash' ? 'payments.waitingCash' : 'payments.waiting'),
       text: waiting.gatewayStatus === 'awaiting_review' ? translate('payments.waitingReview')
         : waiting.iframeUrl ? translate(device.opensCardOutside ? 'payments.waitingCardOutside' : 'payments.waitingCard')
-        : code ? translate('payments.waitingFawry', { code }) : translate('payments.waitingWallet'),
+        : code ? translate('payments.waitingFawry', { code }) : waiting.redirectUrl ? translate('payments.waitingWallet')
+        : translate(method === 'fawry' ? 'payments.waitingCode' : 'payments.waitingRequest'),
       cardUrl: waiting.iframeUrl, walletUrl: waiting.redirectUrl, code, isChecking, checkNow, change: () => setWaiting(null),
     },
     receipt: paid && {

@@ -21,7 +21,7 @@ export function HistoryEntry({ entry }: { entry: PaymentHistory['entries'][numbe
       <AppText text={entry.text} color="inkSecondary" lineHeight={18} />
       <View style={[row, styles.bottom]}>
         <AppText text={entry.time} size="micro" weight="regular" color="inkMuted" direction="ltr" mono />
-        <Button variant="code" text={entry.code} endIcon={entry.isCopied ? 'check' : 'copy'} iconColor={entry.isCopied ? 'emeraldBright' : undefined} onPress={entry.copy} />
+        <Button variant="code" text={entry.code} accessibilityLabel={translate('payments.shareCode', { code: entry.code })} endIcon="share2" onPress={entry.copy} />
       </View>
     </View>
   );

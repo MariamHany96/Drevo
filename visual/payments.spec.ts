@@ -94,8 +94,41 @@ for (const language of ['en', 'ar'] as const) {
     const { seen, sent } = await checkout(page, 'phone', language, { answer: FAWRY }); await pay(page).click(); await expect(verify(page)).toBeVisible();
     await page.clock.runFor(19900); expect(seen.checks).toBe(0); await page.clock.runFor(200); await expect.poll(() => seen.checks).toBe(1);
     await change(page).click(); await expect(pay(page)).toBeVisible(); await page.clock.runFor(20100); expect(seen.checks).toBe(1);
-    await pay(page).click(); await expect(verify(page)).toBeVisible(); expect(sent[1]).toBe(sent[0]); seen.status = { success: true, gatewayStatus: 'expired' }; await verify(page).click(); await expect(error(page)).toHaveText(/did not go through|لم تتم عملية/); await pay(page).click(); await expect.poll(() => sent.length).toBe(3); expect(sent[2]).not.toBe(sent[0]);
+    await pay(page).click(); await expect(verify(page)).toBeVisible(); expect(sent.length).toBe(1); seen.status = { success: true, gatewayStatus: 'expired' }; await verify(page).click(); await expect(error(page)).toHaveText(/did not go through|لم تتم عملية/); await pay(page).click(); await expect.poll(() => sent.length).toBe(2); expect(sent[1]).not.toBe(sent[0]);
     await page.getByTestId('payment-close-btn').click(); await expect(page).toHaveTitle('closed');
+  });
+  const answers = (page: Page, sent: string[], list: (object | null)[]) => page.route('**/api/payments/process', (r) => { sent.push(r.request().headers()['idempotency-key']); const next = list.shift(); return next ? r.fulfill({ json: next }) : r.abort(); });
+  const receipt = (page: Page) => page.getByTestId('payment-success-done-btn'), form = (page: Page) => page.locator('iframe');
+  test(`pay, back to the card form after changing ${language}`, async ({ page }) => {
+    const { sent, seen } = await checkout(page, 'phone', language, { answer: CARD });
+    await pay(page).click(); await expect(form(page)).toBeVisible(); await change(page).click(); await method(page, 'fawry').click(); await method(page, 'paymob_card').click(); await pay(page).click();
+    await expect(form(page)).toHaveAttribute('src', (CARD as any).iframeUrl); expect(sent.length).toBe(1); // the same payment, so never a second one
+    await page.clock.runFor(4100); await expect.poll(() => seen.checks).toBe(1);
+  });
+  test(`pay, card form after a lost connection ${language}`, async ({ page }) => {
+    await checkout(page, 'phone', language); const sent: string[] = [], { iframeUrl: _, ...withoutForm } = CARD as any;
+    await answers(page, sent, [null, { ...withoutForm, requiresClientAction: false }, CARD]); await pay(page).click(); await expect(error(page)).toBeVisible(); await pay(page).click(); await expect(form(page)).toBeVisible();
+    expect(sent[1]).toBe(sent[0]); expect(sent.length).toBe(3); expect(sent[2]).not.toBe(sent[0]);
+  });
+  test(`pay, never a form from another address ${language}`, async ({ page }) => {
+    await checkout(page, 'phone', language, { answer: waiting('pending_gateway', { iframeUrl: 'https://accept.paymob.com.evil.example/x', redirectUrl: 'http://evil.example/y' }) });
+    await pay(page).click(); await expect(error(page)).toHaveText(/^(Something went wrong|حدث خطأ)/); await expect(form(page)).toHaveCount(0); await expect(pay(page)).toBeEnabled();
+  });
+  test(`pay, an unfinished payment is not a receipt ${language}`, async ({ page }) => {
+    await checkout(page, 'phone', language); await answers(page, [], [null, waiting('pending', { requiresClientAction: false })]); await method(page, 'vodafone_cash').click();
+    await pay(page).click(); await expect(error(page)).toBeVisible(); await pay(page).click(); await expect(verify(page)).toBeVisible(); await expect(receipt(page)).toHaveCount(0);
+    await expect(page.getByText(/^(Approve the payment|وافق على طلب)/)).toBeVisible(); await expect(page.getByRole('link')).toHaveCount(0);
+  });
+  test(`pay, only when a method is ready ${language}`, async ({ page }) => {
+    const { sent } = await checkout(page, 'phone', language, { caps: { success: true, methods: { instapay: false, paymob_card: false, vodafone_cash: false, fawry: false } } }); await expect(pay(page)).toBeDisabled(); expect(sent).toEqual([]);
+  });
+  test(`pay, waits for the methods ${language}`, async ({ page }) => {
+    await checkout(page, 'phone', language); await page.getByTestId('payment-close-btn').click(); let go = () => {}; const held = new Promise<void>((r) => { go = r; });
+    await page.route('**/api/payments/capabilities', async (r) => { await held; return r.fallback(); }); await page.getByTestId('open').click(); await expect(pay(page)).toBeDisabled(); go(); await expect(pay(page)).toBeEnabled();
+  });
+  test(`pay, no tick when copying is refused ${language}`, async ({ page }) => {
+    await checkout(page, 'phone', language); await page.evaluate(`navigator.clipboard.writeText = async () => { window.asked = true; throw new Error('no'); }`); await method(page, 'instapay').click(); await copyIpa(page).click();
+    await expect.poll(() => page.evaluate('window.asked')).toBe(true); await expect(copyIpa(page).locator('.lucide-copy')).toBeVisible();
   });
   test(`pay, wallet link ${language}`, async ({ page }) => { await checkout(page, 'phone', language, { answer: WALLET }); await pay(page).click(); const link = page.getByRole('link'); await expect(link).toHaveAttribute('href', 'https://wallet.example/confirm'); await expect(link).toHaveAttribute('rel', 'noopener noreferrer'); await expect(link).toHaveAttribute('target', '_blank'); });
   for (const [name, provider] of Object.entries({ instapay: 'InstaPay', fawry: 'Fawry', wallet: 'Vodafone Cash', other: 'Cheque' })) test(`pay, receipt for ${name} ${at}`, async ({ page }) => { await checkout(page, 'tall', language, { query: name === 'other' ? 'noplace=1&noslot=1' : 'gate=1', answer: { ...DONE, payment: { ...PAID, gatewayProvider: provider } } }); await pay(page).click(); await expect(done(page)).toBeVisible(); await shot(page, `pay-receipt-${name}-${at}`); });

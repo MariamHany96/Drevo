@@ -28,6 +28,7 @@ export const textPaymentsAr: SameKeys<typeof textPaymentsEn> = {
   instapayTitle: 'التحويل الفوري عبر إنستاباي',
   instapayAddress: 'عنوان الدفع اللحظي:',
   copyAddress: 'نسخ العنوان',
+  shareAddress: 'مشاركة العنوان',
   instapayAmount: 'المبلغ المطلوب تحويله:',
   perLesson: '({amount} ج.م/حصة)',
   reference: 'الرقم المرجعي لتحويل إنستاباي (مطلوب):',
@@ -61,6 +62,8 @@ export const textPaymentsAr: SameKeys<typeof textPaymentsEn> = {
   waitingCardOutside: 'أكمل إدخال بيانات البطاقة وتأكيد الحماية ثلاثية الأبعاد داخل نافذة الدفع الآمنة:',
   waitingFawry: 'كود السداد الفوري لدى منافذ فوري أو تطبيق ماي فوري هو: {code}',
   waitingWallet: 'افتح رابط تأكيد المحفظة لإتمام خصم المبلغ:',
+  waitingRequest: 'وافق على طلب الدفع من هاتفك. ستتحدث هذه الصفحة بعد السداد.',
+  waitingCode: 'كود فوري غير جاهز بعد. اضغط «تغيير الوسيلة» ثم ادفع مرة أخرى لعرضه.',
   fawryCode: 'كود الدفع في فوري',
   cardFrame: 'بوابة الدفع الآمنة',
   openCard: 'فتح نافذة بايموب المشفرة للدفع',
@@ -108,5 +111,5 @@ export const textPaymentsAr: SameKeys<typeof textPaymentsEn> = {
   entryRefund: 'استرداد وتعويض',
   entryCredit: 'حركة رصيد',
   copyCode: 'نسخ رمز التحقق',
-  codeVerified: 'تم التحقق من رمز المعاملة: {code}...',
+  shareCode: 'مشاركة رمز التحقق {code}',
 };

@@ -4,7 +4,7 @@ import { translate } from '@helpers/translate';
 
 /** The next step: pay, change the way to pay, or see the lessons. */
 export function CheckoutFooter({ checkout }: { checkout: PaymentCheckout }) {
-  const { step, waiting, total, isPaying, pay, finish } = checkout;
+  const { step, waiting, total, isPaying, isReady, pay, finish } = checkout;
   return (
     <footer className="bg-white px-5 py-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border shrink-0 flex items-center justify-between gap-3">
       {step === 'choose' ? (
@@ -14,7 +14,7 @@ export function CheckoutFooter({ checkout }: { checkout: PaymentCheckout }) {
             <AppText text={total} size="titleSmall" weight="extrabold" color="ink" lineHeight={22} mono />
           </div>
           <div className="flex flex-1 justify-end">
-            <div className="flex flex-1 sm:flex-initial sm:min-w-[170px]"><Button look="payment" fullWidth loading={isPaying} startIcon="lock" endIcon="arrowForward" text={translate(isPaying ? 'payments.connecting' : 'payments.pay')} onPress={pay} testId="process-payment-btn" /></div>
+            <div className="flex flex-1 sm:flex-initial sm:min-w-[170px]"><Button look="payment" fullWidth loading={isPaying} disabled={!isReady} startIcon="lock" endIcon="arrowForward" text={translate(isPaying ? 'payments.connecting' : 'payments.pay')} onPress={pay} testId="process-payment-btn" /></div>
           </div>
         </>
       ) : waiting ? (

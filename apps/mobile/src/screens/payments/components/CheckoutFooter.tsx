@@ -7,7 +7,7 @@ import { useDirection } from '../../../hooks/useDirection';
 
 /** The next step: pay, change the way to pay, or see the lessons. */
 export function CheckoutFooter({ checkout }: { checkout: PaymentCheckout }) {
-  const { step, waiting, summary, isPaying, pay, finish } = checkout, { row } = useDirection();
+  const { step, waiting, summary, isPaying, isReady, pay, finish } = checkout, { row } = useDirection();
   return (
     <View style={[row, styles.footer]}>
       {step === 'choose' ? (
@@ -16,7 +16,7 @@ export function CheckoutFooter({ checkout }: { checkout: PaymentCheckout }) {
             <AppText text={translate('payments.total')} size="caption" color="inkMuted" />
             <AppText text={<>{summary.price} {translate('payments.currency')}</>} size="titleSmall" weight="extrabold" color="ink" direction="content" mono />
           </View>
-          <View style={{ flex: 1 }}><Button look="payment" glow loading={isPaying} startIcon="lock" endIcon="arrowForward" text={translate(isPaying ? 'payments.connecting' : 'payments.pay')} onPress={pay} /></View>
+          <View style={{ flex: 1 }}><Button look="payment" glow loading={isPaying} disabled={!isReady} startIcon="lock" endIcon="arrowForward" text={translate(isPaying ? 'payments.connecting' : 'payments.pay')} onPress={pay} /></View>
         </>
       ) : waiting ? (
         <View style={[row, styles.waiting]}>

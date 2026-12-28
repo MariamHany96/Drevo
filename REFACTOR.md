@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 28 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, chat, and payments are done on `refactor/frontend`, on both apps. The bugs reported before payments that can be fixed inside the two apps are fixed. The ones found in payments (section 10, last part) are open, and one of them is important. What needs the server is open. Learn is next, after your review.
+**Status, 28 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, chat, and payments are done on `refactor/frontend`, on both apps. The bugs reported before payments that can be fixed inside the two apps are fixed. The ones found in payments are fixed too, except P2, which needs the server and is important (section 10, last part). What needs the server is open. Learn is next, after your review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -511,19 +511,29 @@ The unused face sign-in of the web context was removed: it only stored a phone n
 
 **Global loader:** not used. Paying and checking show their own spinner in the button.
 
-**Bugs found.** All are in the original too. None is changed:
+**Bugs found.** All are in the original too. All except P2 were fixed with approval on 28 December 2026:
 
-- **P1. Both, important: after "Change Method", paying again with the same method shows no card form or wallet link.** The app sends the same key, so the server returns the payment that exists, but without the address of the form. The person sees "Complete the mobile wallet authorization via the link below" and no link. Closing the window and starting again works. Found by reading both sides, not tried with a real provider.
-- **P2. Both, important: two payments for one package can be open at once.** "Change Method" does not cancel the first one, and a Fawry code stays valid for 72 hours. Someone could pay both. A full fix needs the server.
-- P3. Mobile: pressing a code in the history says "Verified hash", but nothing is copied or verified.
-- P4. Both: "Pay" can be pressed before the ways to pay have loaded, and when none is available. The server then refuses.
-- P5. Web: the green tick after copying shows even when the browser refused to copy.
-- P6. Mobile: the InstaPay address opens the share window, and the tick shows before anything is shared.
-- P7. Security, low. Mobile opens any web address the server gives as the card form. The web accepts only Paymob's own page.
+- **P1, fixed. Both, important: after "Change Method", paying again with the same method showed no card form or wallet link.** The server answers a repeated key without the address of the form. The app now keeps the first answer and shows it again, without a new request, so there is no second payment. When the answer with the card form was lost with the connection, the app starts a new payment once. The lost one cannot be paid, because nobody has its form.
+- **P2, open, needs the server. Both, important: two payments for one package can be open at once.** "Change Method" does not cancel the first one, and a Fawry code stays valid for 72 hours. Someone could pay both. Going back to the same method no longer adds a payment, but another method still does. The server should cancel the earlier payment, or refund it when both arrive.
+- P3, fixed. Mobile: pressing a code in the history said "Verified hash", but nothing was copied or verified. It now opens the share window, which can copy.
+- P4, fixed. Both: "Pay" could be pressed before the ways to pay had loaded, and when none is available. It is dimmed until the chosen one is ready.
+- P5, fixed. Web: the green tick after copying shows only when the browser really copied.
+- P6, fixed. Mobile: the InstaPay address showed a tick before anything was shared. Both places have a share icon now and no tick, because Android does not say whether something was shared. Real copying needs a new dependency (`expo-clipboard`).
+- P7, fixed. Security, low: mobile opened any web address the server gave as the card form. Both apps now accept only Paymob's own page, and only https for the wallet.
+- **P8, fixed. Both, important: a payment that was not made could show "Booking confirmed".** It happened when the connection was lost and "Pay" was pressed again while the server was still talking to the bank. Only "paid" shows the receipt now.
+
+**New words to check:** `payments.waitingRequest`, `payments.waitingCode`, `payments.shareAddress`, `payments.shareCode`, in both languages.
+
+| Check of the fixes | Result |
+| --- | --- |
+| 7 new tests in 2 languages. The 6 for P1, P4, P5 and P8 failed before the fixes | Pass |
+| Web pictures | Same, except "Pay" is dimmed when no way to pay is available |
+| Mobile in the browser stand-in: changing the method, unsafe address, no methods, sharing | Works as described |
+| On a real phone, and with a real payment | **Not done** |
 
 ## 11. Remaining work
 
-1. The bugs found in payments, then learn, coach, centre, admin, life, demo.
+1. P2 of payments on the server. Learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
 3. Open security items: S2, S12, B3, B4 and the CSP need the server. S15 has no fix yet.
 4. A run through both languages on real phones.

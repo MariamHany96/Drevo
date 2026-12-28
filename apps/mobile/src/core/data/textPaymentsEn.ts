@@ -26,6 +26,7 @@ export const textPaymentsEn = {
   instapayTitle: 'InstaPay Instant Transfer (IPN)',
   instapayAddress: 'Official Merchant IPA:',
   copyAddress: 'Copy IPA',
+  shareAddress: 'Share IPA',
   instapayAmount: 'Exact Transfer Amount:',
   perLesson: '({amount}/lesson)',
   reference: 'InstaPay Reference Number (Required):',
@@ -59,6 +60,8 @@ export const textPaymentsEn = {
   waitingCardOutside: 'Complete your card authorization via the encrypted Paymob Accept checkout:',
   waitingFawry: 'Present this Fawry Reference Code at any Fawry POS or myFawry app: {code}',
   waitingWallet: 'Complete the mobile wallet authorization via the link below:',
+  waitingRequest: 'Approve the payment request on your phone. This page updates when it is paid.',
+  waitingCode: 'Your Fawry code is not ready yet. Press Change Method, then pay again to see it.',
   fawryCode: 'Official Fawry Bill Reference',
   cardFrame: 'Paymob Secure Checkout',
   openCard: 'Open Secure Paymob Checkout',
@@ -106,5 +109,5 @@ export const textPaymentsEn = {
   entryRefund: 'Penalty Refund',
   entryCredit: 'Credit Mint',
   copyCode: 'Copy Cryptographic Verification Hash',
-  codeVerified: 'Verified hash: {code}...',
+  shareCode: 'Share verification code {code}',
 };

@@ -31,7 +31,7 @@ function InstapayDetails({ instapay, price }: { instapay: PaymentCheckout['insta
         <Label text={translate('payments.instapayAddress')} />
         <View style={[row, styles.box, styles.address]}>
           <View style={{ flex: 1 }}><AppText text={instapay.address} weight="bold" color="cobalt" direction="content" numberOfLines={1} mono /></View>
-          <View style={{ margin: -2 }}><IconButton size={28} variant="blue" iconSize="medium" icon={instapay.isCopied ? 'checkCircle2' : 'copy'} iconColor={instapay.isCopied ? 'emerald' : undefined} accessibilityLabel={translate('payments.copyAddress')} onPress={instapay.copy} /></View>
+          <View style={{ margin: -2 }}><IconButton size={28} variant="blue" iconSize="medium" icon="share2" accessibilityLabel={translate('payments.shareAddress')} onPress={instapay.copy} /></View>
         </View>
         <View style={{ marginTop: 8 }}><Label text={translate('payments.instapayAmount')} /></View>
         <View style={[row, styles.box, { paddingVertical: 10 }]}>
