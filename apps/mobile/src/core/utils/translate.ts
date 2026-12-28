@@ -6,6 +6,8 @@ import { textCommonAr } from '../data/textCommonAr';
 import { textCommonEn } from '../data/textCommonEn';
 import { textNotificationsAr } from '../data/textNotificationsAr';
 import { textNotificationsEn } from '../data/textNotificationsEn';
+import { textPaymentsAr } from '../data/textPaymentsAr';
+import { textPaymentsEn } from '../data/textPaymentsEn';
 import { textProfileAr } from '../data/textProfileAr';
 import { textProfileEn } from '../data/textProfileEn';
 import { textRegisterAr } from '../data/textRegisterAr';
@@ -15,8 +17,8 @@ import { textSignInEn } from '../data/textSignInEn';
 import type { Plural, SameKeys, TextPath } from './textTypes';
 
 export type TextLanguage = 'en' | 'ar';
-const en = { account: textAccountEn, chat: textChatEn, common: textCommonEn, notifications: textNotificationsEn, profile: textProfileEn, register: textRegisterEn, signIn: textSignInEn };
-const ar: SameKeys<typeof en> = { account: textAccountAr, chat: textChatAr, common: textCommonAr, notifications: textNotificationsAr, profile: textProfileAr, register: textRegisterAr, signIn: textSignInAr };
+const en = { account: textAccountEn, chat: textChatEn, common: textCommonEn, notifications: textNotificationsEn, payments: textPaymentsEn, profile: textProfileEn, register: textRegisterEn, signIn: textSignInEn };
+const ar: SameKeys<typeof en> = { account: textAccountAr, chat: textChatAr, common: textCommonAr, notifications: textNotificationsAr, payments: textPaymentsAr, profile: textProfileAr, register: textRegisterAr, signIn: textSignInAr };
 export type TextKey = TextPath<typeof en>;
 export type TextValues = Record<string, string | number>;
 

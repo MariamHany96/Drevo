@@ -14,7 +14,7 @@ export function AppText({ text, size = 'body', weight = 'medium', color, align, 
     className: mono ? 'font-mono tabular-nums' : undefined,
     style: {
       display: numberOfLines && numberOfLines > 1 ? '-webkit-box' : 'block',
-      fontSize: fontSize[size], fontWeight: Number(fontWeight[weight]), lineHeight: `${lineHeight ?? lineHeights[size]}px`, letterSpacing: tracking ? { normal: undefined, wide: '0.05em' }[tracking] : TRACKING[size],
+      fontSize: fontSize[size], fontWeight: Number(fontWeight[weight]), lineHeight: `${lineHeight ?? lineHeights[size]}px`, letterSpacing: tracking ? { normal: undefined, wide: '0.05em', widest: '0.1em' }[tracking] : TRACKING[size],
       color: color && (opacity === undefined ? colors[color] : `color-mix(in oklab, ${colors[color]} ${opacity}%, transparent)`), textAlign: align,
       ...(numberOfLines === 1 ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : numberOfLines ? { WebkitLineClamp: numberOfLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : {}),
     },

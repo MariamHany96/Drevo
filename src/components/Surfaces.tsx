@@ -6,8 +6,10 @@ import { Icon } from './Icon';
 const TONE: Record<Tone, string> = {
   neutral: 'bg-white border-border', primary: 'bg-cobalt-soft border-cobalt-border', success: 'bg-emerald-soft-alt border-emerald-border',
   warning: 'bg-amber-soft border-amber-border', danger: 'bg-crimson-soft border-crimson-border',
+  muted: 'bg-surface-muted border-border', settled: 'bg-emerald-soft-alt border-emerald-border-light',
 };
-const TEXT = { neutral: 'inkSecondary', primary: 'cobalt', success: 'emerald', warning: 'amberDark', danger: 'crimson' } as const;
+const TEXT = { neutral: 'inkSecondary', primary: 'cobalt', success: 'emerald', warning: 'amberDark', danger: 'crimson', muted: 'inkSecondary', settled: 'emeraldBright', mutedStrong: 'inkSecondary' } as const;
+const BADGE = { ...TONE, settled: 'bg-emerald-soft-alt border-emerald-border', mutedStrong: 'bg-surface-muted border-border-strong' };
 const PADDING = { none: '', small: 'p-3.5', medium: 'p-4 sm:p-5', large: 'p-5 sm:p-6' };
 
 export function Card({ children, padding = 'medium', tone = 'neutral', onPress, accessibilityLabel, testId }: CardProps) {
@@ -16,9 +18,10 @@ export function Card({ children, padding = 'medium', tone = 'neutral', onPress, 
     ? <button type="button" data-testid={testId} aria-label={accessibilityLabel} onClick={onPress} className={`${look} hover:border-cobalt/50 hover:shadow-md cursor-pointer dm-press`}>{children}</button>
     : <div data-testid={testId} className={look}>{children}</div>;
 }
-export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
+export function Badge({ text, tone = 'neutral', icon, size = 'medium' }: BadgeProps) {
   if (tone === 'glass') return <span className="inline-block px-2 py-0.5 rounded-badge bg-white/15 border border-white/25"><AppText text={text} size="micro" weight="bold" color="white" lineHeight={22} /></span>;
-  return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-badge border ${TONE[tone]}`}>{icon && <Icon name={icon} size="tiny" color={TEXT[tone]} />}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></span>;
+  if (tone === 'waiting') return <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-soft border border-amber-border"><AppText text={text} size="caption" weight="bold" color="amberDeep" lineHeight={14.66} mono /></span>;
+  return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-badge border ${BADGE[tone]}`}>{icon && <Icon name={icon} size="tiny" color={TEXT[tone]} />}<AppText text={text} size={size === 'small' ? 'micro' : 'caption'} weight="bold" color={TEXT[tone]} lineHeight={size === 'small' ? 22 : undefined} /></span>;
 }
 const CHIP = {
   small: { box: 'min-h-[36px] px-3 rounded-medium', reach: 4, text: 'body' }, medium: { box: 'h-10 px-3.5 rounded-[20px]', reach: 2, text: 'label' }, large: { box: 'h-11 px-4 rounded-capsule', reach: 0, text: 'bodyLarge' },
@@ -40,6 +43,11 @@ export function Chip({ text, selected = false, icon, iconColor, onPress, disable
       </button>
     );
   }
+  if (look === 'filter') return (
+    <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className="group shrink-0 py-[7px] cursor-pointer disabled:opacity-50">
+      <span className={`block px-3 py-1.5 rounded-medium border whitespace-nowrap transition-all ${selected ? 'bg-cobalt-soft border-cobalt text-cobalt' : 'bg-surface-muted border-transparent text-ink-muted group-hover:bg-border group-hover:text-ink'}`}><AppText text={text} weight="bold" /></span>
+    </button>
+  );
   if (look) return (
     <button type="button" data-testid={testId} aria-pressed={selected} disabled={disabled} onClick={onPress} className={`border transition-colors cursor-pointer disabled:opacity-50 ${CHIP_LOOK[look].box} ${selected ? 'bg-cobalt-soft border-cobalt' : `bg-white border-border ${CHIP_LOOK[look].hover}`}`}>
       <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'ink'} align="center" />

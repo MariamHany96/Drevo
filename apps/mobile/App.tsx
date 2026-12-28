@@ -60,7 +60,7 @@ import { AddServiceRecordModal } from './src/screens/life/AddServiceRecordModal'
 
 import { StudentOnboardingModal } from './src/screens/modals/StudentOnboardingModal';
 import { InstructorDiscoveryModal } from './src/screens/modals/InstructorDiscoveryModal';
-import { PaymentGatewayModal } from './src/screens/modals/PaymentGatewayModal';
+import { PaymentGatewayModal } from './src/screens/payments/PaymentGatewayModal';
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },

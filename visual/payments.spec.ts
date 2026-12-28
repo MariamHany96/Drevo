@@ -9,6 +9,8 @@ const CARD = waiting('pending_gateway', { gatewayProvider: 'Paymob Accept', ifra
 const FAWRY = waiting('awaiting_fawry_cash', { gatewayProvider: 'Fawry', fawryReferenceCode: '9384756102' }), REVIEW = waiting('awaiting_review', { gatewayProvider: 'InstaPay' });
 const DONE = { success: true, gatewayStatus: 'verified_in_escrow', messageEn: 'Paid.', messageAr: 'تم الدفع.', payment: PAID };
 
+/** They come first: a late one changes how high the window is. */
+const typefaces = (page: Page, language: Language) => page.evaluate(`Promise.all([400, 500, 600, 700, 800].flatMap((w) => ['Cairo', 'Inter', '"JetBrains Mono"'].slice(${language === 'ar' ? '0' : '1'}).map((f) => document.fonts.load(w + ' 12px ' + f, 'Aa1 →أب١'))))`);
 interface Setup { query?: string; caps?: object | null; answer?: object; status?: object | null }
 async function checkout(page: Page, size: Size, language: Language, { query = '', caps = { success: true, testMode: false, methods: METHODS, instapayIpa: 'drevo@instapay' }, answer = DONE, status = { success: true, gatewayStatus: 'pending_gateway' } }: Setup = {}) {
   const sent: string[] = [], seen = { status, checks: 0 };
@@ -19,7 +21,7 @@ async function checkout(page: Page, size: Size, language: Language, { query = ''
   await page.route(/\/api\/payments\/pay1/, (r) => { seen.checks++; return r.fulfill({ json: seen.status ?? {} }); });
   await page.route('https://accept.paymob.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<body style="background:#cde">card form' }));
   await expect(page.getByTestId('state')).toContainText('Laila Hassan');
-  await page.evaluate('document.fonts.ready.then(() => 1)');
+  await typefaces(page, language);
   await page.getByTestId('open').click(); await expect(page.getByTestId('payment-gateway-modal')).toBeVisible();
   if (caps && Object.values((caps as any).methods).some(Boolean)) await expect(page.locator('[data-testid^=payment-method-]').first()).toBeVisible();
   return { sent, seen };
@@ -37,7 +39,7 @@ async function history(page: Page, size: Size, language: Language, { entries = E
   await page.addInitScript(`Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied = t; } } });`);
   await open(page, { size, language, storage: { drevo_session: 't' }, answers: { '/api/auth/me': { body: { success: true, accountType: 'student', id: 'std-1', student: LAILA } }, '/api/package-pass': { body: pass }, '/api/ledger': { body: entries }, '/api/payments': { body: [] }, '/api/lessons': { body: [] }, '/api/notifications': { body: [] } }, path: '/visual/payments.html?window=history' });
   await expect(page.getByTestId('state')).toHaveText(`Laila Hassan|${entries.length}`);
-  await page.evaluate('document.fonts.ready.then(() => 1)'); await page.getByTestId('open').click(); await expect(page.getByTestId('escrow-ledger-drawer')).toBeVisible();
+  await typefaces(page, language); await page.getByTestId('open').click(); await expect(page.getByTestId('escrow-ledger-drawer')).toBeVisible();
 }
 const filter = (page: Page, name: RegExp) => page.getByRole('button', { name }), ALL = /^(All Entries|كل العمليات)/, PAYMENTS = /^(Payments|المدفوعات)$/, SETTLED = /^(Settled|المصروفات)$/, REFUNDS = /^(Refunds|التعويضات)$/;
 const hash = (page: Page) => page.getByTitle(/^(Copy Cryptographic|نسخ رمز التحقق)/);
@@ -110,5 +112,5 @@ for (const language of ['en', 'ar'] as const) {
     await page.getByRole('button', { name: /^(Close|إغلاق)$/ }).click(); await expect(page).toHaveTitle('closed');
   });
   for (const size of ['phone', 'desktop'] as const) test(`pay, empty history ${size}-${language}`, async ({ page }) => { await history(page, size, language, { entries: [], pass: null }); await shot(page, `pay-history-empty-${size}-${language}`); });
-  test(`pay, history hover ${language}`, async ({ page }) => { await history(page, 'desktop', language); for (const [name, target] of Object.entries({ filter: filter(page, SETTLED), hash: hash(page).first() })) { await target.hover(); await expect(target).toHaveScreenshot(`pay-history-hover-${name}-${language}.png`); } });
+  test(`pay, history hover ${language}`, async ({ page }) => { await history(page, 'desktop', language); for (const [name, target] of Object.entries({ filter: page.getByRole('button', { name: SETTLED }).getByText(SETTLED).or(page.locator('button', { hasText: SETTLED })).last().locator('xpath=ancestor-or-self::*[contains(@class,"border")][1]'), hash: hash(page).first().locator('xpath=descendant-or-self::*[contains(@class,"border")][1]') })) { await target.hover(); await expect(target).toHaveScreenshot(`pay-history-hover-${name}-${language}.png`); } });
 }

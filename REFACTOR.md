@@ -2,7 +2,7 @@
 
 Read this file at the start of every session. It holds the decisions, what is done and what is left.
 
-**Status, 28 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, and chat are done on `refactor/frontend`, on both apps. All bugs reported so far that can be fixed inside the two apps are fixed (section 10, last part). What needs the server is open. Payments is next.
+**Status, 28 December 2026:** the security fixes, Phase 1, the shared components (Phase 2), onboarding, account and profile, notifications, chat, and payments are done on `refactor/frontend`, on both apps. The bugs reported before payments that can be fixed inside the two apps are fixed. The ones found in payments (section 10, last part) are open, and one of them is important. What needs the server is open. Learn is next, after your review.
 
 Full counted tables: [REFACTOR-inventory.md](REFACTOR-inventory.md).
 
@@ -489,9 +489,41 @@ The unused face sign-in of the web context was removed: it only stored a phone n
 | Types, lint, smoke, web and Android builds | Pass |
 | Mobile on a real phone | **Not done.** Most important there: app lock, location and notification permissions |
 
+### Payments, 28 December 2026
+
+**What moved.** The payment window and the payment history, which opens from the profile and the lessons screen. The coach's earnings move with the coach screens. The rules of paying are now one hook, `src/core/client/usePaymentCheckout.ts`, and the history another, `usePaymentHistory.ts`. Each app adds only copying or sharing, vibration and the address of the card form. The screens are in `src/features/payments` and `apps/mobile/src/screens/payments`. `EscrowLedgerDrawer` is now `PaymentHistoryWindow`. The four old files are gone, 3,599 lines in all.
+
+| Check | Result |
+| --- | --- |
+| What is sent, for every way to pay: body, address and the key that stops double charging | Same as the original |
+| When a payment is checked (every 4 or 20 seconds), confirmed, failed, repeated after a lost connection | Same |
+| Web pictures, 5 sizes, 2 languages, all states, and under the mouse | 114 tests. 16 pictures were replaced after checking, see below |
+| Mobile in the browser stand-in, 39 states in 2 languages | Same actions and data in all. Same picture, except for the notes below |
+| Mobile on a real phone, and a real payment with Paymob, a wallet or Fawry | **Not done** |
+
+**The 16 replaced web pictures.** Thirteen show the same positions, measured to 1/64 of a pixel, with the words drawn half a pixel higher or lower (waiting for a payment on a desktop, and the buttons there under the mouse). The other four, on narrow screens, have the small shield at its full size. It used to be squeezed next to a long name.
+
+**Small differences on mobile:** in Arabic the line under the filters of the history goes all the way across, and the row begins at the right. The filters and the code can be pressed in an area 44 high.
+
+**Added to the shared components:** `look="payment"` for `Button`, `TextInput` and `ErrorState`; `code`, `url` and `tooltip` for `Button`; `canvas`, `blue` and size 28 for `IconButton`; `filter` for `Chip`; `waiting`, `muted`, `mutedStrong`, `settled` and `small` for `Badge`; `muted`, `settled` and `compact` for `Card`; `framed` for `EmptyState`; `iconSize` for `Modal`; `widest` and the size `code` for `AppText`. Colours kept apart from their near twins: `blue`, `amberDeep`, `emeraldBorderLight`, `crimsonHoverDark`, `inkHoverLight`, `canvasHover`.
+
+**Accessibility, without a visible change:** the window has a name and is announced as a window, the chosen way to pay is announced, labels belong to their fields, errors are read aloud, and the copy button on mobile has a name.
+
+**Global loader:** not used. Paying and checking show their own spinner in the button.
+
+**Bugs found.** All are in the original too. None is changed:
+
+- **P1. Both, important: after "Change Method", paying again with the same method shows no card form or wallet link.** The app sends the same key, so the server returns the payment that exists, but without the address of the form. The person sees "Complete the mobile wallet authorization via the link below" and no link. Closing the window and starting again works. Found by reading both sides, not tried with a real provider.
+- **P2. Both, important: two payments for one package can be open at once.** "Change Method" does not cancel the first one, and a Fawry code stays valid for 72 hours. Someone could pay both. A full fix needs the server.
+- P3. Mobile: pressing a code in the history says "Verified hash", but nothing is copied or verified.
+- P4. Both: "Pay" can be pressed before the ways to pay have loaded, and when none is available. The server then refuses.
+- P5. Web: the green tick after copying shows even when the browser refused to copy.
+- P6. Mobile: the InstaPay address opens the share window, and the tick shows before anything is shared.
+- P7. Security, low. Mobile opens any web address the server gives as the card form. The web accepts only Paymob's own page.
+
 ## 11. Remaining work
 
-1. Payments, learn, coach, centre, admin, life, demo.
+1. The bugs found in payments, then learn, coach, centre, admin, life, demo.
 2. Phase 4 cleanup: old `Button`, `DrevoButton`, `TextInputField` and unused files.
 3. Open security items: S2, S12, B3, B4 and the CSP need the server. S15 has no fix yet.
 4. A run through both languages on real phones.

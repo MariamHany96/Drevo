@@ -5,6 +5,8 @@ import { seeThrough } from '../helpers/seeThrough';
 import { Icon } from './Icon';
 
 const VARIANT: Record<NonNullable<IconButtonProps['variant']>, { icon: ColorName; box: ViewStyle }> = {
+  canvas: { icon: 'ink', box: { backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.border } },
+  blue: { icon: 'cobalt', box: {} },
   primary: { icon: 'white', box: { backgroundColor: colors.cobalt } },
   muted: { icon: 'inkMuted', box: { backgroundColor: colors.surfaceMuted } },
   outline: { icon: 'ink', box: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border } },

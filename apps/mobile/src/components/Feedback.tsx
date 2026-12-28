@@ -33,17 +33,18 @@ export function EmptyState({ icon, title, description, actionText, onAction, loo
       {description ? <AppText text={description} size="caption" weight="regular" color="inkMuted" align="center" lineHeight={17} /> : null}
     </View>
   );
+  const isFramed = look === 'framed';
   return (
-    <View style={styles.empty}>
-      <View style={styles.emptyIcon}><Icon name={icon} size="xlarge" color="inkMuted" /></View>
+    <View style={[styles.empty, isFramed && styles.framed]}>
+      <View style={[styles.emptyIcon, isFramed && styles.framedIcon]}><Icon name={icon} size="xlarge" color="inkMuted" /></View>
       <AppText text={title} size="bodyLarge" weight="extrabold" color="ink" align="center" />
-      {description ? <AppText text={description} color="inkMuted" align="center" lineHeight={18} /> : null}
+      {description ? <AppText text={description} weight={isFramed ? 'regular' : undefined} color="inkMuted" align={isFramed ? 'start' : 'center'} lineHeight={18} /> : null}
       {actionText && onAction ? <Button text={actionText} size="small" variant="outline" onPress={onAction} /> : null}
     </View>
   );
 }
 /** What went wrong, and what the person can do about it. */
-export function ErrorState({ message, onRetry, children, look, testId }: ErrorStateProps) {
+export function ErrorState({ message, onRetry, children, look, hideIcon, testId }: ErrorStateProps) {
   const { row } = useDirection();
   if (look === 'banner') return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 12, padding: 10, borderColor: colors.crimsonBorder, alignItems: 'center' }]}>
@@ -53,6 +54,12 @@ export function ErrorState({ message, onRetry, children, look, testId }: ErrorSt
   );
   if (look === 'compact') return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: colors.crimsonSoft, borderWidth: 1, borderColor: colors.crimsonBorder }}><AppText text={message} size="caption" color="crimson" /></View>
+  );
+  if (look === 'payment') return (
+    <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderColor: colors.crimsonBorder, alignItems: 'center' }]}>
+      {hideIcon ? null : <Icon name="alertCircle" color="crimson" />}
+      <View style={{ flex: 1 }}><AppText text={message} size="label" weight="semibold" color="crimson" /></View>
+    </View>
   );
   if (look) return (
     <View testID={testId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={[row, styles.error, { borderRadius: 14, alignItems: 'center' }, look === 'centred' && { padding: 12 }]}>
@@ -106,6 +113,8 @@ export function GlobalLoader() {
 const styles = StyleSheet.create({
   empty: { padding: 24, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: colors.surfaceMuted, alignItems: 'center', gap: 10 },
   emptyIcon: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  framed: { borderStyle: 'solid', borderColor: colors.border, backgroundColor: colors.canvas, gap: 8 },
+  framedIcon: { borderRadius: 14, borderWidth: 0, backgroundColor: colors.surfaceMuted },
   error: { padding: 14, borderRadius: 16, backgroundColor: colors.crimsonSoft, borderWidth: 1, borderColor: colors.crimsonBorderWarm, gap: 8 },
   strip: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.emeraldSoftAlt, borderBottomWidth: 1, borderBottomColor: colors.emeraldBorder, alignItems: 'center', justifyContent: 'center', gap: 6 },
   toastPlace: { position: 'absolute', left: 16, right: 16, zIndex: 999, alignItems: 'center' },

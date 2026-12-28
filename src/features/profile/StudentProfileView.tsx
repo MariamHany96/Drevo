@@ -1,5 +1,5 @@
 import { AppText, CountBadge, Icon, ListGroup, ListItem } from '@components/index';
-import { EscrowLedgerDrawer } from '@features/learn/EscrowLedgerDrawer';
+import { PaymentHistoryWindow } from '@features/payments/PaymentHistoryWindow';
 import { DrevoNotificationsOverlay } from '@features/notifications/NotificationsModalOrDrawer';
 import { translate } from '@helpers/translate';
 import { PWAInstallButton } from '@platform/pwa/PWAInstallButton';
@@ -42,7 +42,7 @@ export function StudentProfileView() {
       </div>
 
       <EditProfileWindow editor={editor} />
-      {openWindow === 'payments' && <EscrowLedgerDrawer onClose={closeWindow} />}
+      {openWindow === 'payments' && <PaymentHistoryWindow onClose={closeWindow} />}
       <DrevoNotificationsOverlay isOpen={openWindow === 'notifications'} onClose={closeWindow} roleFilter="student" onOpenCoachOrSession={profile.openCoachFromNotification} />
       <HelpWindow isOpen={openWindow === 'help'} onClose={closeWindow} />
       <GuideWindow isOpen={openWindow === 'guide'} onClose={closeWindow} onReplay={profile.replayTour} />

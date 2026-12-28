@@ -6,13 +6,13 @@ export {
   type JourneyStep,
 } from './CoachBookingJourneyModal';
 export { EmergencySosModal } from './EmergencySosModal';
-export { EscrowLedgerDrawer } from './EscrowLedgerDrawer';
+export { PaymentHistoryWindow } from '../payments/PaymentHistoryWindow';
 export { InstructorDiscoveryModal } from './InstructorDiscoveryModal';
 export { InstructorMediaProfileModal } from './InstructorMediaProfileModal';
 export { InstructorReviewsModal } from './InstructorReviewsModal';
 export { InteractiveBookingCalendarModal } from './InteractiveBookingCalendarModal';
 export { MultiSessionBookingModal } from './MultiSessionBookingModal';
-export { PaymentGatewayModal } from './PaymentGatewayModal';
+export { PaymentGatewayModal } from '../payments/PaymentGatewayModal';
 export {
   PrototypeBookNextSlotModal,
   type PrototypeBookNextSlotModalProps,

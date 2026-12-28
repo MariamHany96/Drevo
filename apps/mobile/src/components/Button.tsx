@@ -2,7 +2,8 @@ import { Text, TouchableOpacity, type ViewStyle } from 'react-native';
 import type { ButtonProps, ButtonSize, ButtonVariant } from '../core/types/components';
 import { colors, radius as radii, type ColorName, type FontSizeName } from '../core/utils/designTokens';
 import { useDirection } from '../hooks/useDirection';
-import { DREVO_SHADOWS } from '../theme/drevoTheme';
+import { openExternalUrl } from '../services/nativeBridge';
+import { DREVO_SHADOWS, DREVO_TYPE } from '../theme/drevoTheme';
 import { textLook } from './AppText';
 import { Icon } from './Icon';
 import { Loader } from './Loader';
@@ -25,6 +26,7 @@ const VARIANT: Record<ButtonVariant, ReturnType<typeof look>> = {
   dangerQuiet: look(colors.white, 'ink', colors.crimsonBorder),
   clear: look(colors.white, 'inkMuted', colors.border),
   soft: look(colors.cobaltSoft, 'cobalt'),
+  code: look(colors.canvas, 'inkMuted', colors.border),
 };
 const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: number; gap: number; text: FontSizeName; icon: number }> = {
   xsmall: { height: 34, paddingX: 10, paddingY: 6, gap: 6, text: 'caption', icon: 14 },
@@ -33,10 +35,34 @@ const SIZE: Record<ButtonSize, { height: number; paddingX: number; paddingY: num
   large: { height: 54, paddingX: 18, paddingY: 12, gap: 8, text: 'bodyXLarge', icon: 16 },
 };
 
-export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, textWeight, paddingX, glow = false, disabledOpacity = 55, look: buttonLook, testId }: ButtonProps) {
+/** The payment window. */
+const PAYMENT: Partial<Record<ButtonVariant, { height: number; text: FontSizeName; radius: number; paddingX: number; words?: ColorName }>> = {
+  primary: { height: 52, text: 'bodyXLarge', radius: 14, paddingX: 20 },
+  danger: { height: 52, text: 'bodyLarge', radius: 14, paddingX: 0 },
+  dark: { height: 50, text: 'bodyLarge', radius: 14, paddingX: 0 },
+  quiet: { height: 44, text: 'label', radius: 12, paddingX: 14, words: 'inkSecondary' },
+};
+
+export function Button({ text, onPress, size = 'medium', variant = 'primary', startIcon, endIcon, iconSize, iconColor, loading = false, disabled = false, fullWidth = false, accessibilityLabel, height, radius = 'button', textSize, textWeight, paddingX, glow = false, disabledOpacity = 55, look: buttonLook, url, testId }: ButtonProps) {
   const { row } = useDirection();
   const s = SIZE[size], v = VARIANT[variant], icon = iconSize ?? s.icon, visible = height ?? s.height, off = disabled || loading;
   const reach = Math.max(0, (44 - Math.max(visible, 28)) / 2);
+  const press = url ? () => void openExternalUrl(url) : onPress;
+  if (variant === 'code') return (
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel} activeOpacity={0.75} disabled={off} onPress={press} hitSlop={10} style={[row, v.box, { alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.badge }]}>
+      <Text style={[textLook('micro', 'regular', v.words), DREVO_TYPE.mono, { writingDirection: 'ltr' }]}>{text}</Text>
+      {endIcon ? <Icon name={endIcon} size="tiny" color={iconColor ?? v.words} /> : null}
+    </TouchableOpacity>
+  );
+  const p = buttonLook === 'payment' ? PAYMENT[variant] : undefined;
+  if (p) return (
+    <TouchableOpacity testID={testId} accessibilityRole={url ? 'link' : 'button'} accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.85} disabled={off} onPress={press}
+      style={[row, v.box, glow && DREVO_SHADOWS.button, { height: p.height, paddingHorizontal: p.paddingX, borderRadius: p.radius, alignItems: 'center', justifyContent: 'center', gap: 8 }, fullWidth && { width: '100%' }, off && { opacity: disabledOpacity / 100 }]}>
+      {loading ? <Loader color="white" /> : startIcon ? <Icon name={startIcon} size={icon} color="white" /> : null}
+      <Text style={textLook(textSize ?? p.text, 'bold', p.words ?? v.words)}>{text}</Text>
+      {endIcon && !loading ? <Icon name={endIcon} size={icon} color="white" /> : null}
+    </TouchableOpacity>
+  );
   if (buttonLook === 'raised') return (
     <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? text} accessibilityState={{ disabled: off, busy: loading }} activeOpacity={0.82} disabled={off} onPress={onPress} hitSlop={{ top: reach, bottom: reach }}
       style={[row, { borderWidth: 1, borderColor: v.box.borderColor ?? v.box.backgroundColor, backgroundColor: v.box.backgroundColor, minHeight: s.height, paddingHorizontal: s.paddingX, borderRadius: radii.button, gap: 8, alignItems: 'center', justifyContent: 'center' }, fullWidth && { width: '100%' }, variant === 'primary' && !off && DREVO_SHADOWS.button, off && { opacity: 0.52 }]}>

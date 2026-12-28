@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useApp } from '@core/store/AppContext';
 import { useMobileNavigation } from '@navigation/MobileNavigationContext';
 import { SUPPORT_PHONE } from '@core/config';
-import { EscrowLedgerDrawer } from './EscrowLedgerDrawer';
+import { PaymentHistoryWindow } from '@features/payments/PaymentHistoryWindow';
 import { MultiSessionBookingModal } from './MultiSessionBookingModal';
 import { InteractiveBookingCalendarModal } from './InteractiveBookingCalendarModal';
 import { StudentCancelLessonModal } from './StudentCancelLessonModal';
@@ -3427,7 +3427,7 @@ export const StudentLearnHome: React.FC<StudentLearnHomeProps> = ({ sectionTab =
         }}
       />
 
-      {showEscrowLedger && <EscrowLedgerDrawer onClose={() => setShowEscrowLedger(false)} />}
+      {showEscrowLedger && <PaymentHistoryWindow onClose={() => setShowEscrowLedger(false)} />}
 
       {showMultiBooking && <MultiSessionBookingModal onClose={() => setShowMultiBooking(false)} />}
 

@@ -3,6 +3,8 @@ import { radius as radii } from '@core/utils/designTokens';
 import { Icon } from './Icon';
 
 const VARIANT = {
+  canvas: 'bg-canvas hover:bg-canvas-hover text-ink border border-border transition-colors',
+  blue: 'bg-transparent text-cobalt hover:text-cobalt-deep transition-colors',
   primary: 'bg-cobalt hover:bg-cobalt-deep text-white shadow-sm transition-all disabled:opacity-100 disabled:bg-border disabled:text-ink-muted disabled:cursor-not-allowed',
   muted: 'bg-surface-muted hover:bg-border text-ink-muted hover:text-ink',
   outline: 'bg-white hover:bg-canvas text-ink border border-border',

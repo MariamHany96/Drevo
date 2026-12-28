@@ -14,20 +14,27 @@ const TONE = {
   neutral: { backgroundColor: colors.white, borderColor: colors.border }, primary: { backgroundColor: colors.cobaltSoft, borderColor: colors.cobaltBorder },
   success: { backgroundColor: colors.emeraldSoft, borderColor: colors.emeraldBorder }, warning: { backgroundColor: colors.amberSoft, borderColor: colors.amberBorder },
   danger: { backgroundColor: colors.crimsonSoft, borderColor: colors.crimsonBorder },
+  muted: { backgroundColor: colors.surfaceMuted, borderColor: colors.border }, settled: { backgroundColor: colors.emeraldSoftAlt, borderColor: colors.emeraldBorder },
 } satisfies Record<Tone, object>;
-const TEXT = { neutral: 'inkSecondary', primary: 'cobalt', success: 'emerald', warning: 'amberDark', danger: 'crimson' } as const;
+const TEXT = { neutral: 'inkSecondary', primary: 'cobalt', success: 'emerald', warning: 'amberDark', danger: 'crimson', muted: 'inkSecondary', settled: 'emeraldBright', mutedStrong: 'inkSecondary' } as const;
+const BADGE = { ...TONE, mutedStrong: { backgroundColor: colors.surfaceMuted, borderColor: colors.borderStrong } };
 const PADDING = { none: 0, small: 14, medium: 16, large: 20 };
 
-export function Card({ children, padding = 'medium', tone = 'neutral', onPress, accessibilityLabel, testId }: CardProps) {
-  const style = [TONE[tone], DREVO_SHADOWS.cardSubtle, { borderWidth: 1, borderRadius: radii.card, padding: PADDING[padding] }];
+/** No shadow either. */
+const COMPACT = { flexGrow: 1, borderRadius: 14, padding: 10, elevation: 0, shadowOpacity: 0 };
+
+export function Card({ children, padding = 'medium', tone = 'neutral', onPress, accessibilityLabel, look, testId }: CardProps) {
+  const style = [TONE[tone], DREVO_SHADOWS.cardSubtle, { borderWidth: 1, borderRadius: radii.card, padding: PADDING[padding] }, look === 'compact' && COMPACT];
   return onPress
     ? <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityLabel={accessibilityLabel} activeOpacity={0.85} onPress={onPress} style={style}>{children}</TouchableOpacity>
     : <View testID={testId} style={style}>{children}</View>;
 }
-export function Badge({ text, tone = 'neutral', icon }: BadgeProps) {
+export function Badge({ text, tone = 'neutral', icon, size = 'medium' }: BadgeProps) {
   const { row } = useDirection();
   if (tone === 'glass') return <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderRadius: radii.badge, backgroundColor: seeThrough('white', 16), borderColor: seeThrough('white', 25) }}><AppText text={text} size="micro" weight="bold" color="white" direction="content" /></View>;
-  return <View style={[TONE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size="caption" weight="bold" color={TEXT[tone]} /></View>;
+  if (tone === 'waiting') return <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderRadius: radii.full, backgroundColor: colors.amberSoft, borderColor: colors.amberBorder }}><AppText text={text} size="caption" weight="bold" color="amberIcon" direction="content" /></View>;
+  const isSmall = size === 'small';
+  return <View style={[BADGE[tone], row, { alignSelf: 'flex-start', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderRadius: radii.badge }]}>{icon ? <Icon name={icon} size="tiny" color={TEXT[tone]} /> : null}<AppText text={text} size={isSmall ? 'micro' : 'caption'} weight={isSmall ? 'extrabold' : 'bold'} color={TEXT[tone]} direction={isSmall ? 'content' : undefined} /></View>;
 }
 const CHIP = { small: { height: 36, paddingX: 12, radius: 12, text: 'body' }, medium: { height: 40, paddingX: 14, radius: 20, text: 'label' }, large: { height: 44, paddingX: 18, radius: 22, text: 'bodyLarge' } } as const;
 /** The button is 44 high, with the smaller visible chip inside it. */
@@ -41,6 +48,12 @@ export function Chip({ text, selected = false, icon, iconColor, onPress, disable
         {icon ? <Icon name={icon} size="tiny" color={iconColor ?? 'inkMuted'} /> : null}
         <AppText text={text} size={size === 'small' ? 'micro' : 'caption'} weight="semibold" color="inkSecondary" direction="content" />
       </View>
+    </TouchableOpacity>
+  );
+  if (look === 'filter') return (
+    <TouchableOpacity testID={testId} accessibilityRole="button" accessibilityState={{ selected, disabled }} activeOpacity={0.8} disabled={disabled} onPress={onPress} hitSlop={{ top: 7, bottom: 7 }}
+      style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: radii.medium, borderWidth: 1, backgroundColor: selected ? colors.cobaltSoft : colors.surfaceMuted, borderColor: selected ? colors.cobalt : 'transparent' }}>
+      <AppText text={text} weight="bold" color={selected ? 'cobalt' : 'inkMuted'} direction="content" />
     </TouchableOpacity>
   );
   if (look) return (

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { ColorName, FontSizeName, FontWeightName, RadiusName } from '../utils/designTokens';
 
 export type IconName =
-  | 'activity' | 'alertCircle' | 'alertOctagon' | 'alertTriangle' | 'arrowBack' | 'arrowForward' | 'arrowUpRight' | 'award' | 'barChart3' | 'battery'
+  | 'activity' | 'alertCircle' | 'alertOctagon' | 'alertTriangle' | 'arrowBack' | 'arrowDownLeft' | 'arrowForward' | 'arrowUpRight' | 'award' | 'barChart3' | 'battery'
   | 'bell' | 'bellRing' | 'bookOpen' | 'briefcase' | 'building' | 'building2' | 'calendar' | 'calendarCheck' | 'calendarDays' | 'car' | 'carFront'
   | 'check' | 'checkCheck' | 'checkCircle' | 'checkCircle2' | 'chevronBack' | 'chevronDown' | 'chevronForward' | 'chevronUp' | 'clipboardCheck'
   | 'clipboardPaste' | 'clock' | 'close' | 'compass' | 'copy' | 'cpu' | 'creditCard' | 'crosshair' | 'disc' | 'dollarSign' | 'download' | 'edit2'
@@ -47,8 +47,8 @@ export interface AppTextProps extends Testable {
   lineHeight?: number;
   /** Lets the background show through, from 0 to 100. Only for words on dark or coloured surfaces. */
   opacity?: number;
-  /** `wide` for small tags in capitals. `normal` for a big title that is not drawn tighter, as big titles usually are. */
-  tracking?: 'normal' | 'wide';
+  /** `wide` for small tags in capitals. `widest` for a code to read out. `normal` for a big title that is not drawn tighter, as big titles usually are. */
+  tracking?: 'normal' | 'wide' | 'widest';
   /** `content` lets the words decide, for names, numbers and phone numbers that may not be in the language of the screen. `ltr` is for a phone number on a line of its own. */
   direction?: 'language' | 'content' | 'ltr';
   /** Letters of equal width, for numbers. */
@@ -74,7 +74,9 @@ export type ButtonVariant = 'primary'
   /** White with grey words that turn red under the mouse, for clearing a list. */
   | 'clear'
   /** Light blue with blue words, for a small extra action. */
-  | 'soft';
+  | 'soft'
+  /** A long code that is copied with a press, always small. Use it with `endIcon`. */
+  | 'code';
 export type ButtonSize = 'xsmall' | 'small' | 'medium' | 'large';
 export interface ButtonProps extends Testable {
   text: string;
@@ -101,8 +103,12 @@ export interface ButtonProps extends Testable {
   glow?: boolean;
   /** How visible the button stays while it is off, from 0 to 100. */
   disabledOpacity?: number;
-  /** The usual button of the signed-in screens: a soft shadow, and grey while a filled one is off. Kept until the design is unified. */
-  look?: 'raised';
+  /** `raised` is the usual button of the signed-in screens: a soft shadow, and grey while a filled one is off. `payment` is for the payment window. Kept until the design is unified. */
+  look?: 'raised' | 'payment';
+  /** Opens a page outside the app instead. */
+  url?: string;
+  /** Words under the mouse. Web only. */
+  tooltip?: string;
   /** Sends the form around it, also with the Enter key. Web only. */
   submits?: boolean;
 }
@@ -110,10 +116,10 @@ export interface IconButtonProps extends Testable {
   icon: IconName;
   accessibilityLabel: string;
   onPress?: () => void;
-  size?: 32 | 36 | 40 | 44;
+  size?: 28 | 32 | 36 | 40 | 44;
   iconSize?: IconSize | number;
-  /** `bordered` is `outline` with a stronger grey under the mouse. `onColor` is for the coloured headers, without an edge. */
-  variant?: 'primary' | 'muted' | 'outline' | 'bordered' | 'glass' | 'onColor' | 'plain';
+  /** `bordered` is `outline` with a stronger grey under the mouse. `onColor` is for the coloured headers, without an edge. `canvas` is light grey with an edge, `blue` only a blue drawing. */
+  variant?: 'canvas' | 'blue' | 'primary' | 'muted' | 'outline' | 'bordered' | 'glass' | 'onColor' | 'plain';
   iconColor?: ColorName;
   /** Turns the icon while something runs. Web only. */
   iconSpins?: boolean;
@@ -143,7 +149,7 @@ export interface LinkProps extends Testable {
   lineHeight?: number;
 }
 
-export interface FormFieldProps { label?: string; error?: string | null; hint?: string; children: ReactNode; /** The id of the input, on the web. */ inputId?: string; labelSize?: FontSizeName; labelWeight?: FontWeightName; labelLineHeight?: number; /** The space under the label. */ labelGap?: number; /** On the other side of the label, such as a counter. */ labelEnd?: ReactNode; /** Good news about what was typed. */ success?: string | null }
+export interface FormFieldProps { label?: string; error?: string | null; hint?: string; children: ReactNode; /** The id of the input, on the web. */ inputId?: string; labelSize?: FontSizeName; labelWeight?: FontWeightName; labelLineHeight?: number; hintSize?: FontSizeName; hintWeight?: FontWeightName; hintLineHeight?: number; /** The space under the label. */ labelGap?: number; /** On the other side of the label, such as a counter. */ labelEnd?: ReactNode; /** Good news about what was typed. */ success?: string | null }
 export interface TextInputProps extends Testable {
   value: string;
   onChange: (value: string) => void;
@@ -170,7 +176,7 @@ export interface TextInputProps extends Testable {
   /** The browser asks for it before the form is sent. Web only. */
   required?: boolean;
   /** These forms draw their fields a little differently from the rest. Kept until the design is unified. */
-  look?: 'student' | 'coach' | 'profile' | 'report' | 'chat';
+  look?: 'student' | 'coach' | 'profile' | 'report' | 'chat' | 'payment';
   /** The send key of the phone's keyboard. Mobile only: on the web the form does this. */
   onSubmit?: () => void;
 }
@@ -185,20 +191,22 @@ export interface SelectProps extends Testable { value: string; options: SelectOp
 
 export interface LoaderProps { size?: 'small' | 'medium' | 'large'; color?: ColorName; label?: string }
 export interface SkeletonProps { rows?: number; height?: number }
-export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void; /** `page` fills an empty page, without a frame. `plain` is smaller, in the middle of the space it gets. */ look?: 'page' | 'plain' }
-export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows, `compact` the smallest, in words only. */ look?: 'line' | 'centred' | 'banner' | 'compact'; textSize?: FontSizeName }
+export interface EmptyStateProps { icon: IconName; title: string; description?: string; actionText?: string; onAction?: () => void; /** `page` fills an empty page, without a frame. `plain` is smaller, in the middle of the space it gets. `framed` has a full line around it on mobile. */ look?: 'page' | 'plain' | 'framed' }
+export interface ErrorStateProps extends Testable { message: string; onRetry?: () => void; children?: ReactNode; /** `line` and `centred` are one line, centred on the icon. `banner` is the smaller one inside windows, `compact` the smallest, in words only. `payment` is for the payment window. */ look?: 'line' | 'centred' | 'banner' | 'compact' | 'payment'; hideIcon?: boolean; lineHeight?: number; textSize?: FontSizeName }
 /** An error in words only, under the thing it is about. */
 export interface ErrorTextProps { text: string; size?: FontSizeName; weight?: FontWeightName }
 export interface ToastProps { text: string | null }
 /** Good news in a strip across a window. */
 export interface SuccessStripProps extends Testable { text: string }
 export interface AlertProps { isOpen: boolean; title: string; message: string; confirmText: string; onConfirm: () => void; cancelText?: string; onCancel: () => void; danger?: boolean }
-export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; /** Before the close button. Mobile only. */ headerEnd?: ReactNode; footer?: ReactNode; children: ReactNode }
+export interface ModalProps extends Testable { isOpen: boolean; onClose: () => void; title: string; subtitle?: string; /** Beside the title. Web only. */ icon?: IconName; iconSize?: IconSize | number; /** On large screens. Web only. */ width?: 'small' | 'medium' | 'large'; /** Before the close button. Mobile only. */ headerEnd?: ReactNode; footer?: ReactNode; children: ReactNode }
 
-export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
-export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string }
-export interface BadgeProps { text: string; /** `glass` is a small one on the coloured headers. */ tone?: Tone | 'glass'; icon?: IconName }
-export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; iconColor?: ColorName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large'; /** `half` is one of two next to each other, `pill` is one of many. `suggestion` does something at once and is never selected, in `small` and `medium`. */ look?: 'half' | 'pill' | 'suggestion' }
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+  /** Grey, and the brighter green of money that was paid out. */
+  | 'muted' | 'settled';
+export interface CardProps extends Testable { children: ReactNode; padding?: 'none' | 'small' | 'medium' | 'large'; tone?: Tone; onPress?: () => void; accessibilityLabel?: string; /** Smaller corners and less room on mobile, for three next to each other. */ look?: 'compact' }
+export interface BadgeProps { text: string; /** `glass` is a small one on the coloured headers, `waiting` a round one for something not finished. `mutedStrong` has a darker edge. */ tone?: Tone | 'glass' | 'waiting' | 'mutedStrong'; icon?: IconName; size?: 'small' | 'medium' }
+export interface ChipProps extends Testable { text: string; selected?: boolean; icon?: IconName; iconColor?: ColorName; onPress: () => void; disabled?: boolean; size?: 'small' | 'medium' | 'large'; /** `half` is one of two next to each other, `pill` is one of many. `suggestion` does something at once and is never selected, in `small` and `medium`. `filter` is one of a few that choose what a list shows. */ look?: 'half' | 'pill' | 'suggestion' | 'filter' }
 export interface ListItemProps extends Testable {
   title: string;
   subtitle?: ReactNode;

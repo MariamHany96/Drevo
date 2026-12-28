@@ -66,6 +66,12 @@ export const colors = {
   crimsonHover: '#FFF5F5',
   surfaceHover: '#FAFBFD',
   inkHover: '#141E46',
+  blue: '#1D4ED8',
+  amberDeep: '#B26A00',
+  emeraldBorderLight: '#B6E4CC',
+  crimsonHoverDark: '#911C13',
+  inkHoverLight: '#19234D',
+  canvasHover: '#EBEEF5',
   mint: '#6EE7B7',
   mintSoft: '#ECFDF5',
   mintBorder: '#A4F4CF',
@@ -100,7 +106,7 @@ export const radius = {
 } as const;
 
 /** Font sizes in use. Rarer sizes are added when the screens that use them move over. */
-export const fontSize = { micro: 10, caption: 11, body: 12, label: 13, bodyLarge: 14, bodyXLarge: 15, subtitle: 16, titleSmall: 17, titleMedium: 18, title: 20, titleLarge: 22, heading: 28, display: 32 } as const;
+export const fontSize = { micro: 10, caption: 11, body: 12, label: 13, bodyLarge: 14, bodyXLarge: 15, subtitle: 16, titleSmall: 17, titleMedium: 18, title: 20, titleLarge: 22, code: 24, heading: 28, display: 32 } as const;
 export const fontWeight = { regular: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800', black: '900' } as const;
 export const spacing = { xxs: 4, xs: 6, sm: 8, md: 10, lg: 12, xl: 14, xxl: 16, xxxl: 20, huge: 24 } as const;
 

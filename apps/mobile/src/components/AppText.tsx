@@ -20,7 +20,7 @@ export function AppText({ text, size = 'body', weight = 'medium', color, align =
   const { text: language } = useDirection();
   return (
     <Text testID={testId} numberOfLines={numberOfLines} accessibilityRole={headingLevel ? 'header' : undefined}
-      style={[textLook(size, weight, color), mono && DREVO_TYPE.mono, direction === 'ltr' ? { writingDirection: 'ltr', textAlign: language.textAlign } : direction !== 'content' && language, align === 'center' && { textAlign: 'center' }, align === 'end' && { textAlign: language.textAlign === 'right' ? 'left' : 'right' }, lineHeight ? { lineHeight } : null, tracking && { letterSpacing: tracking === 'wide' ? 0.5 : undefined }, color && opacity !== undefined ? { color: seeThrough(color, opacity) } : null]}>
+      style={[textLook(size, weight, color), mono && DREVO_TYPE.mono, direction === 'ltr' ? { writingDirection: 'ltr', textAlign: language.textAlign } : direction !== 'content' && language, align === 'center' && { textAlign: 'center' }, align === 'end' && { textAlign: language.textAlign === 'right' ? 'left' : 'right' }, lineHeight ? { lineHeight } : null, tracking && { letterSpacing: { normal: undefined, wide: 0.5, widest: 3 }[tracking] }, color && opacity !== undefined ? { color: seeThrough(color, opacity) } : null]}>
       {text}
     </Text>
   );

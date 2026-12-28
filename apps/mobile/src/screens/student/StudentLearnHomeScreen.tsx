@@ -100,7 +100,7 @@ import {
   BookingMeetingPointChatModal,
   CoachBookingJourneyModal,
   EmergencySosModal,
-  EscrowLedgerDrawer,
+  PaymentHistoryWindow,
   InstructorMediaProfileModal,
   InstructorReviewsModal,
   InteractiveBookingCalendarModal,
@@ -3906,7 +3906,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         }}
       />
 
-      {showEscrowLedger && <EscrowLedgerDrawer onClose={() => setShowEscrowLedger(false)} />}
+      {showEscrowLedger && <PaymentHistoryWindow onClose={() => setShowEscrowLedger(false)} />}
 
       {showMultiBooking && <MultiSessionBookingModal onClose={() => setShowMultiBooking(false)} />}
 

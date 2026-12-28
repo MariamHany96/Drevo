@@ -4,7 +4,7 @@ import { useDirection } from '../hooks/useDirection';
 import { AppText } from './AppText';
 
 /** The label above an input, and the error or hint below it. */
-export function FormField({ label, error, hint, children, labelSize = 'body', labelWeight = 'bold', labelLineHeight, labelGap, labelEnd, success }: FormFieldProps) {
+export function FormField({ label, error, hint, children, labelSize = 'body', labelWeight = 'bold', labelLineHeight, labelGap, labelEnd, success, hintSize = 'caption' }: FormFieldProps) {
   const { row } = useDirection();
   return (
     <View>
@@ -17,7 +17,7 @@ export function FormField({ label, error, hint, children, labelSize = 'body', la
       {children}
       {error ? <View accessibilityLiveRegion="polite" style={{ marginTop: 6 }}><AppText text={error} size="caption" weight="semibold" color="crimson" /></View>
         : success ? <View style={{ marginTop: 6 }}><AppText text={success} weight="semibold" color="emerald" /></View>
-        : hint ? <View style={{ marginTop: 6 }}><AppText text={hint} size="caption" color="inkMuted" weight="regular" /></View> : null}
+        : hint ? <View style={{ marginTop: 6 }}><AppText text={hint} size={hintSize} color="inkMuted" weight="regular" /></View> : null}
     </View>
   );
 }

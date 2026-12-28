@@ -1,6 +1,6 @@
 import type { IconName } from '@core/types/components';
 import {
-  Activity, AlertCircle, AlertOctagon, AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Award, BarChart3, Battery, Bell, BellRing, BookOpen,
+  Activity, AlertCircle, AlertOctagon, AlertTriangle, ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Award, BarChart3, Battery, Bell, BellRing, BookOpen,
   Briefcase, Building, Building2, Calendar, CalendarCheck, CalendarDays, Car, CarFront, Check, CheckCheck, CheckCircle, CheckCircle2, ChevronLeft,
   ChevronDown, ChevronRight, ChevronUp, ClipboardCheck, ClipboardPaste, Clock, X, Compass, Copy, Cpu, CreditCard, Crosshair, Disc, DollarSign,
   Download, Edit2, Edit3, ExternalLink, Eye, EyeOff, FileCheck, FileDown, FileSpreadsheet, FileText, Film, Flag, Fuel, Gauge, Globe, GraduationCap,
@@ -15,7 +15,7 @@ import {
 /** The only place that names icons of the library. Everything else uses <Icon name="..." />. */
 export const icons: Record<IconName, LucideIcon> = {
   activity: Activity, alertCircle: AlertCircle, alertOctagon: AlertOctagon, alertTriangle: AlertTriangle, arrowBack: ArrowLeft,
-  arrowForward: ArrowRight, arrowUpRight: ArrowUpRight, award: Award, barChart3: BarChart3, battery: Battery, bell: Bell, bellRing: BellRing,
+  arrowDownLeft: ArrowDownLeft, arrowForward: ArrowRight, arrowUpRight: ArrowUpRight, award: Award, barChart3: BarChart3, battery: Battery, bell: Bell, bellRing: BellRing,
   bookOpen: BookOpen, briefcase: Briefcase, building: Building, building2: Building2, calendar: Calendar, calendarCheck: CalendarCheck,
   calendarDays: CalendarDays, car: Car, carFront: CarFront, check: Check, checkCheck: CheckCheck, checkCircle: CheckCircle,
   checkCircle2: CheckCircle2, chevronBack: ChevronLeft, chevronDown: ChevronDown, chevronForward: ChevronRight, chevronUp: ChevronUp,

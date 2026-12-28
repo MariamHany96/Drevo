@@ -4,6 +4,7 @@ import { colors } from '../core/utils/designTokens';
 import { toAsciiDigits } from '../core/validation/egyptianValidation';
 import { translate } from '../helpers/translate';
 import { useDirection } from '../hooks/useDirection';
+import { DREVO_TYPE } from '../theme/drevoTheme';
 import { FormField } from './FormField';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
@@ -16,15 +17,19 @@ const registration = { height: 52, borderRadius: 14, borderWidth: 1, borderColor
 
 const chat = { minHeight: 44, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.canvas, paddingHorizontal: 14, fontSize: 12, color: colors.ink } as const;
 
+const payment = { height: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.canvas, paddingHorizontal: 14, fontSize: 15, fontWeight: '600', color: colors.ink, ...DREVO_TYPE.mono } as const;
+/** These two forms show examples in full grey. */
+const isPlain = (look: TextInputProps['look']) => !look || look === 'chat' || look === 'payment';
+
 export function TextInput({ value, onChange, label, placeholder, error, hint, startIcon, multiline, disabled, direction = 'auto', keyboard = 'text', maxLength, digitsOnly, range, labelSize, labelEnd, success, look, onSubmit, testId }: TextInputProps) {
   const { isRtl, text } = useDirection();
   const longest = range ? String(range.max).length : maxLength;
   const change = (typed: string) => onChange(digitsOnly || range ? toAsciiDigits(typed).replace(/\D/g, '').slice(0, longest) : typed);
   return (
-    <FormField label={label} error={error} hint={hint} labelSize={labelSize} labelGap={look && 6} labelEnd={labelEnd} success={success}>
+    <FormField label={label} error={error} hint={hint} labelSize={look === 'payment' ? 'label' : labelSize} hintSize={look === 'payment' ? 'body' : undefined} labelGap={look && 6} labelEnd={labelEnd} success={success}>
       <View>
-        <NativeInput testID={testId} accessibilityLabel={label ?? placeholder} value={value} onChangeText={change} placeholder={placeholder} placeholderTextColor={look && look !== 'chat' ? `${colors.inkMuted}99` : '#6B7189'} keyboardType={KEYBOARD[keyboard]} multiline={multiline} editable={!disabled} maxLength={longest} returnKeyType={onSubmit && 'send'} onSubmitEditing={onSubmit}
-          style={[look === 'chat' ? chat : look ? registration : [box, { borderColor: error ? colors.crimson : colors.border }], multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }, direction === 'ltr' || range ? { textAlign: 'left', writingDirection: 'ltr' } : text, startIcon && (isRtl ? { paddingRight: 44 } : { paddingLeft: 44 }), disabled && { opacity: 0.6 }]} />
+        <NativeInput testID={testId} accessibilityLabel={label ?? placeholder} value={value} onChangeText={change} placeholder={placeholder} placeholderTextColor={isPlain(look) ? '#6B7189' : `${colors.inkMuted}99`} keyboardType={KEYBOARD[keyboard]} multiline={multiline} editable={!disabled} maxLength={longest} returnKeyType={onSubmit && 'send'} onSubmitEditing={onSubmit}
+          style={[look === 'chat' ? chat : look === 'payment' ? payment : look ? registration : [box, { borderColor: error ? colors.crimson : colors.border }], multiline && { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }, direction === 'ltr' || range ? { textAlign: 'left', writingDirection: 'ltr' } : text, startIcon && (isRtl ? { paddingRight: 44 } : { paddingLeft: 44 }), disabled && { opacity: 0.6 }]} />
         {startIcon ? <View pointerEvents="none" style={[{ position: 'absolute', top: 16 }, isRtl ? { right: 14 } : { left: 14 }]}><Icon name={startIcon} color="inkMuted" /></View> : null}
       </View>
     </FormField>
