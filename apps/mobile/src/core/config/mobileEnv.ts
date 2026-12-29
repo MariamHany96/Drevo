@@ -15,13 +15,23 @@ function getExpoExtra(): Record<string, any> {
   return {};
 }
 
+function getDevelopmentApiBaseUrl(): string {
+  if (!__DEV__) return '';
+
+  const hostUri = readCleanString(Constants.expoConfig?.hostUri).replace(/^https?:\/\//i, '');
+  const host = /^(\[[\da-f:.]+\]|[^:/]+)(?::\d+)?$/i.exec(hostUri)?.[1];
+  if (!host || /\.exp\.direct$/i.test(host)) return '';
+
+  return `http://${host}:3000`;
+}
+
 export function getMobileApiBaseUrl(): string {
   const fromEnv =
     typeof process !== 'undefined'
       ? readCleanString(process.env?.EXPO_PUBLIC_API_BASE_URL)
       : '';
   const fromExtra = readCleanString(getExpoExtra().apiBaseUrl);
-  return (fromEnv || fromExtra)
+  return (fromEnv || fromExtra || getDevelopmentApiBaseUrl())
     .replace(/\/+$/, '')
     .replace(/\/api$/i, '')
     .replace(/\/+$/, '');
