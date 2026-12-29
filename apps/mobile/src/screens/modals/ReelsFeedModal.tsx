@@ -39,6 +39,7 @@ import {
 } from '../../assets/drevoAssets';
 import { openExternalUrl, triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, DREVO_RADII, rtlFlip, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface ReelFeedItem {
   id: string;
@@ -312,7 +313,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={onClose}
-            accessibilityLabel={isRtl ? 'إغلاق الريلز' : 'Close Reels'}
+            accessibilityLabel={translate('common.ui_close_reels')}
             style={styles.topIconBtn}
           >
             <ArrowLeft size={20} color="#FFFFFF" style={rtlFlip(isRtl)} />
@@ -320,7 +321,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
 
           <View style={[styles.titlePill, rtlRow(isRtl)]}>
             <Film size={16} color="#6B95FF" />
-            <Text style={styles.titlePillText}>{isRtl ? 'دريفو ريلز' : 'Drevo Reels'}</Text>
+            <Text style={styles.titlePillText}>{translate('common.ui_drevo_reels')}</Text>
             <Text style={[styles.titleCountText, { fontVariant: ['tabular-nums'] as const }]}>
               {activeIndex + 1}/{feedItems.length}
             </Text>
@@ -329,7 +330,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={onClose}
-            accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+            accessibilityLabel={translate('common.close')}
             style={styles.topIconBtn}
           >
             <X size={20} color="#FFFFFF" />
@@ -398,7 +399,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
                     <View style={[styles.ytBadge, rtlRow(isRtl)]}>
                       <Play size={14} color="#FF3B30" />
                       <Text style={styles.ytBadgeText}>
-                        {isRtl ? 'يوتيوب · تشغيل خارجي' : 'YouTube · External'}
+                        {translate('common.ui_youtube_external')}
                       </Text>
                       <ExternalLink size={12} color="rgba(255,255,255,0.8)" />
                     </View>
@@ -495,12 +496,8 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
                     </View>
                     <Text style={styles.actionLabel}>
                       {sharedFeedbackId === reel.id
-                        ? isRtl
-                          ? 'تم'
-                          : 'Copied'
-                        : isRtl
-                        ? 'مشاركة'
-                        : 'Share'}
+                        ? translate('common.ui_copied')
+                        : translate('common.ui_share')}
                     </Text>
                   </TouchableOpacity>
 
@@ -572,7 +569,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
                       >
                         <Play size={14} color="#FFFFFF" />
                         <Text style={styles.ctaBtnText}>
-                          {isRtl ? 'شاهد على يوتيوب' : 'Watch on YouTube'}
+                          {translate('common.ui_watch_on_youtube_2')}
                         </Text>
                         <ExternalLink size={12} color="#FFFFFF" />
                       </TouchableOpacity>
@@ -592,7 +589,7 @@ export const ReelsFeedModal: React.FC<ReelsFeedModalProps> = ({
                       >
                         <Calendar size={14} color="#FFFFFF" />
                         <Text style={styles.ctaBtnText}>
-                          {reel.instructor ? (isRtl ? 'احجز مع الكابتن' : 'Book coach') : isRtl ? 'اختر كابتن' : 'Find a coach'}
+                          {reel.instructor ? (translate('common.ui_book_coach_2')) : translate('common.ui_find_a_coach')}
                         </Text>
                       </TouchableOpacity>
                     </View>

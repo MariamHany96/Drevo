@@ -19,6 +19,7 @@ import type { CenterPoint, Coordinates } from '../core/types';
 import { resolveHubCoordinatesForArea } from '../services/studentLocation';
 import { getNativeLocation, triggerHaptic } from '../services/nativeBridge';
 import { DREVO_COLORS, DREVO_RADII, rtlRow, rtlText } from '../theme/drevoTheme';
+import { translate } from '../helpers/translate';
 import { MapViewCard } from './MapViewCard';
 
 export interface LocationPointsEditorProps {
@@ -96,13 +97,11 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       };
       handleMapCoordinatePick(next);
       setGpsStatus(
-        isRtl ? 'تم تحديد موقعك الحالي بدقة' : 'Snapped to current GPS location'
+        translate('common.ui_snapped_to_current_gps_location')
       );
     } catch {
       setGpsStatus(
-        isRtl
-          ? 'تعذر الوصول للموقع التلقائي — اضغط مباشرة على الخريطة لتحديد الموقع'
-          : 'GPS unavailable — tap directly on the map to set pin'
+        translate('common.ui_gps_unavailable_tap_directly_on_the_map_to_set_p')
       );
     } finally {
       setIsLocating(false);
@@ -162,14 +161,10 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, rtlText(isRtl)]}>
             {title ||
-              (isRtl
-                ? 'الموقع على الخريطة ونقاط التجمع / التوصيل'
-                : 'Map Location & Pickup Points')}
+              (translate('common.ui_map_location_pickup_points'))}
           </Text>
           <Text style={[styles.subtitle, rtlText(isRtl)]}>
-            {isRtl
-              ? 'اضغط على الخريطة أو اسحب الدبوس لتحديد الموقع الدقيق وحساب المسافة للطلاب'
-              : 'Tap the map or drag the pin so students see exact distance & meeting spots'}
+            {translate('common.ui_tap_the_map_or_drag_the_pin_so_students_see_exac')}
           </Text>
         </View>
       </View>
@@ -187,7 +182,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
             <Crosshair size={14} color={DREVO_COLORS.cobalt} />
           )}
           <Text style={styles.gpsBtnText}>
-            {isRtl ? 'موقعي الحالي' : 'Use My GPS'}
+            {translate('common.ui_use_my_gps')}
           </Text>
         </TouchableOpacity>
 
@@ -198,7 +193,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
         >
           <Navigation size={13} color={DREVO_COLORS.inkMuted} />
           <Text style={styles.hubBtnText}>
-            {isRtl ? `مركز ${areaHub.nameAr}` : `${areaHub.nameEn} Hub`}
+            {translate('common.ui_value0_hub', { value0: (isRtl) ? String(areaHub.nameAr) : String(areaHub.nameEn) })}
           </Text>
         </TouchableOpacity>
       </View>
@@ -212,11 +207,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       {/* Street Address Fields */}
       <View style={styles.fieldGroup}>
         <Text style={[styles.label, rtlText(isRtl)]}>
-          {isRtl
-            ? showArabicAddress
-              ? 'العنوان التفصيلي (بالإنجليزية)'
-              : 'العنوان التفصيلي / العلامة المميزة'
-            : 'Detailed Street Address / Landmark'}
+          {translate(showArabicAddress ? 'common.ui_street_address_in_english' : 'common.ui_street_address_landmark')}
         </Text>
         <TextInput
           value={address}
@@ -224,9 +215,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
             onChangeAddress(txt, showArabicAddress ? addressAr : txt)
           }
           placeholder={
-            isRtl
-              ? 'مثال: شارع التسعين الشمالي، أمام بوابة كايرو فيستيفال'
-              : 'e.g. North 90 St, Cairo Festival Gate 2'
+            translate('common.ui_e_g_north_90_st_cairo_festival_gate_2')
           }
           placeholderTextColor="#6B7189"
           style={[styles.input, rtlText(isRtl)]}
@@ -236,7 +225,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       {showArabicAddress && (
         <View style={styles.fieldGroup}>
           <Text style={[styles.label, rtlText(isRtl)]}>
-            {isRtl ? 'العنوان التفصيلي (بالعربية)' : 'Street Address (Arabic)'}
+            {translate('common.ui_street_address_arabic')}
           </Text>
           <TextInput
             value={addressAr}
@@ -251,7 +240,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       {/* Placement Mode Selector */}
       <View style={[styles.targetBar, rtlRow(isRtl)]}>
         <Text style={[styles.targetHint, rtlText(isRtl)]}>
-          {isRtl ? 'النقر على الخريطة يحدد:' : 'Map tap updates:'}
+          {translate('common.ui_map_tap_updates')}
         </Text>
         <TouchableOpacity accessibilityRole="button"
           activeOpacity={0.8}
@@ -272,7 +261,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
               placementTarget === 'main' && { color: '#FFFFFF' },
             ]}
           >
-            {isRtl ? 'الموقع الرئيسي' : 'Main Location'}
+            {translate('common.ui_main_location')}
           </Text>
         </TouchableOpacity>
         {points.map((pt, idx) => {
@@ -301,7 +290,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
 
       {/* Interactive Map Picker */}
       <MapViewCard
-        centerName={entityName || (isRtl ? 'الموقع المحدد' : 'Selected Location')}
+        centerName={entityName || (translate('common.ui_selected_location'))}
         address={addressAr && isRtl ? addressAr : address || locationArea}
         coordinates={activePointCoords}
         points={points}
@@ -317,30 +306,24 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       {/* Coordinate Readout */}
       <View style={[styles.coordBar, rtlRow(isRtl)]}>
         <Text style={styles.coordLabel}>
-          {isRtl ? 'الإحداثيات المحفوظة:' : 'Saved Coords:'}{' '}
+          {translate('common.ui_saved_coords')}{' '}
           <Text style={styles.coordValue}>
             {effectiveCoords.lat.toFixed(5)}, {effectiveCoords.lng.toFixed(5)}
           </Text>
         </Text>
         <Text style={styles.pointsCount}>
           {points.length}{' '}
-          {isRtl
-            ? 'نقطة تجمع مضافة'
-            : `pickup point${points.length === 1 ? '' : 's'}`}
+          {translate('common.ui_pickup_point_value0', { value0: (isRtl) ? '' : String(points.length === 1 ? '' : 's') })}
         </Text>
       </View>
 
       {/* Configurable Student Pickup Points */}
       <View style={styles.pointsCard}>
         <Text style={[styles.pointsTitle, rtlText(isRtl)]}>
-          {isRtl
-            ? 'نقاط التجمع / التوصيل المتاحة للطلاب'
-            : 'Configurable Student Pickup / Meeting Points'}
+          {translate('common.ui_configurable_student_pickup_meeting_points')}
         </Text>
         <Text style={[styles.pointsSub, rtlText(isRtl)]}>
-          {isRtl
-            ? 'يمكن للطالب اختيار النقطة الأقرب إليه على الخريطة'
-            : 'Students pick their preferred point on the map'}
+          {translate('common.ui_students_pick_their_preferred_point_on_the_map')}
         </Text>
 
         {points.map((pt, idx) => {
@@ -384,7 +367,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
                 <View style={[styles.pinningTag, rtlRow(isRtl)]}>
                   <CheckCircle2 size={13} color={DREVO_COLORS.emerald} />
                   <Text style={styles.pinningText}>
-                    {isRtl ? 'حدد' : 'Pinning'}
+                    {translate('common.ui_pinning')}
                   </Text>
                 </View>
               )}
@@ -405,7 +388,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
             value={newPointName}
             onChangeText={setNewPointName}
             placeholder={
-              isRtl ? 'اسم النقطة (مثال: أمام مول بوينت 90)' : 'Point name (e.g. Point 90 Mall)'
+              translate('common.ui_point_name_e_g_point_90_mall')
             }
             placeholderTextColor="#6B7189"
             style={[styles.smallInput, rtlText(isRtl)]}
@@ -414,14 +397,14 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
             <TextInput
               value={newPointNameAr}
               onChangeText={setNewPointNameAr}
-              placeholder={isRtl ? 'الاسم بالعربي (اختياري)' : 'Arabic label (optional)'}
+              placeholder={translate('common.ui_arabic_label_optional')}
               placeholderTextColor="#6B7189"
               style={[styles.smallInput, { flex: 1 }, rtlText(isRtl)]}
             />
             <TextInput
               value={newPointAddress}
               onChangeText={setNewPointAddress}
-              placeholder={isRtl ? 'تفاصيل البوابة' : 'Gate details'}
+              placeholder={translate('common.gateDetails')}
               placeholderTextColor="#6B7189"
               style={[styles.smallInput, { flex: 1 }, rtlText(isRtl)]}
             />
@@ -438,7 +421,7 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
           >
             <Plus size={14} color="#FFFFFF" />
             <Text style={styles.addBtnText}>
-              {isRtl ? 'إضافة نقطة تجمع' : 'Add pickup point'}
+              {translate('common.ui_add_pickup_point')}
             </Text>
           </TouchableOpacity>
         </View>

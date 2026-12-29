@@ -68,6 +68,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export type JourneyStep = 'coach' | 'package' | 'slot' | 'review';
 
@@ -172,14 +173,14 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
         } else {
           setPackagesFetchError(
             (isRtl ? res.errorAr || res.error : res.error) ||
-              (isRtl ? 'تعذر تحميل باقات المدرب' : 'Failed to load instructor packages')
+              (translate('common.ui_failed_to_load_instructor_packages'))
           );
           setPackagesLoadedFromApi(true);
         }
       } catch {
         if (isCancelled?.()) return;
         setPackagesFetchError(
-          isRtl ? 'تعذر الاتصال بالخادم لتحميل الباقات' : 'Could not reach server to load packages'
+          translate('common.ui_could_not_reach_server_to_load_packages')
         );
         setPackagesLoadedFromApi(true);
       } finally {
@@ -279,7 +280,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
       : resolveSessionDurationMinutes(instructor);
 
   const openTimes = useOpenTimes(instructor?.id, activeDay?.isoDate, sessionDurationMinutes, isOpen);
-  const openTimesNote = openTimesMessage(openTimes, isRtl);
+  const openTimesNote = openTimesMessage(openTimes);
   const daySlotOptions = openTimes.times.map((t) => ({ ...t, taken: !t.open }));
 
   if (!isOpen || !instructor) return null;
@@ -316,16 +317,10 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
 
   const gearDisplay =
     instructor.transmission === 'both'
-      ? isRtl
-        ? 'أوتوماتيك ومانيوال'
-        : 'Automatic & Manual'
+      ? translate('common.ui_automatic_manual')
       : instructor.transmission === 'automatic'
-      ? isRtl
-        ? 'أوتوماتيك'
-        : 'Automatic'
-      : isRtl
-      ? 'مانيوال'
-      : 'Manual';
+      ? translate('common.ui_automatic_2')
+      : translate('common.ui_manual_2');
 
   const coachShifts = getDriverAvailableShiftsForDay(instructor, undefined);
   const worksDisplay =
@@ -333,15 +328,13 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
       ? coachShifts
           .map((sid) => (isRtl ? SHIFT_MAP[sid].shortLabelAr : SHIFT_MAP[sid].shortLabelEn))
           .join(' · ')
-      : isRtl
-      ? 'صباحي ومسائي (٨ ص – ١٢ ص)'
-      : 'Morning & Evening (8 AM – 12 AM)';
+      : translate('common.ui_morning_evening_8_am_12_am');
 
   const selectedDateDisplay = activeDay
     ? isRtl
       ? activeDay.displayLabelAr
       : activeDay.displayLabelEn
-    : initialDate || (isRtl ? 'غداً' : 'Tomorrow');
+    : initialDate || (translate('common.ui_tomorrow'));
 
   const instructorCoords =
     instructor.coordinates ||
@@ -372,7 +365,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
     const finalSlot = selectedSlotLabel || firstAvailable;
     if (!finalSlot) {
       setSlotError(
-        isRtl ? 'اختر موعداً متاحاً للمتابعة.' : 'Pick an available time slot to continue.'
+        translate('common.ui_pick_an_available_time_slot_to_continue')
       );
       return;
     }
@@ -393,7 +386,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               activeOpacity={0.75}
               onPress={handleBack}
               style={styles.backBtn}
-              accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+              accessibilityLabel={translate('common.back')}
             >
               <View style={rtlFlip(isRtl)}>
                 <ArrowLeft size={20} color={DREVO_COLORS.ink} />
@@ -404,20 +397,12 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <View style={[styles.headerTitleRow, rtlRow(isRtl)]}>
                 <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={1}>
                   {step === 'coach'
-                    ? isRtl
-                      ? 'ملف المدرب'
-                      : 'Coach profile'
+                    ? translate('common.ui_coach_profile')
                     : step === 'package'
-                    ? isRtl
-                      ? 'اختر الباقة'
-                      : 'Choose package'
+                    ? translate('common.ui_choose_package')
                     : step === 'slot'
-                    ? isRtl
-                      ? 'الموعد ونقطة الالتقاء'
-                      : 'Time & pickup map'
-                    : isRtl
-                    ? 'مراجعة وتأكيد الحجز'
-                    : 'Review booking'}
+                    ? translate('common.ui_time_pickup_map')
+                    : translate('common.ui_review_booking')}
                 </Text>
                 <Text style={[styles.stepBadge, styles.tabular]}>
                   {step === 'coach'
@@ -432,9 +417,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <Text style={[styles.headerSubtitle, rtlText(isRtl)]} numberOfLines={1}>
                 {step === 'coach'
                   ? areasDisplay
-                  : isRtl
-                  ? `مع ${coachName} · الخطوة التالية: الدفع`
-                  : `with ${coachName} · Next: Payment`}
+                  : translate('common.ui_with_value0_next_payment', { value0: String(coachName) })}
               </Text>
             </View>
           </View>
@@ -482,13 +465,11 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                   <View style={[styles.verifiedRow, rtlRow(isRtl)]}>
                     <ShieldCheck size={15} color={DREVO_COLORS.emerald} />
                     <Text style={styles.verifiedLabel}>
-                      {isRtl
-                        ? 'تمت مراجعة الهوية والرخصة'
-                        : 'ID and licence reviewed'}
+                      {translate('common.ui_id_and_licence_reviewed')}
                     </Text>
                     {isMyCoach ? (
                       <Text style={styles.myCoachTag}>
-                        · {isRtl ? 'مدربك الحالي' : 'Your coach'}
+                        · {translate('common.ui_your_coach')}
                       </Text>
                     ) : null}
                   </View>
@@ -499,9 +480,9 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <View style={[styles.metricsCard, rtlRow(isRtl)]}>
                 <View style={styles.metricCol}>
                   <Text style={[styles.metricNum, styles.tabular]}>
-                    {instructor.rating ? instructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                    {instructor.rating ? instructor.rating.toFixed(1) : translate('common.ui_new')}
                   </Text>
-                  <Text style={styles.metricLabel}>{isRtl ? 'التقييم' : 'Rating'}</Text>
+                  <Text style={styles.metricLabel}>{translate('common.ui_rating')}</Text>
                 </View>
                 <View style={styles.metricDivider} />
                 <View style={styles.metricCol}>
@@ -509,42 +490,42 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                     {instructor.completedLessons ?? 0}
                   </Text>
                   <Text style={styles.metricLabel}>
-                    {isRtl ? 'حصص مكتملة' : 'Lessons'}
+                    {translate('common.ui_lessons_2')}
                   </Text>
                 </View>
                 <View style={styles.metricDivider} />
                 <View style={styles.metricCol}>
                   <Text style={[styles.metricNum, styles.tabular]}>
-                    {isRtl ? `${experienceYears} سنوات` : `${experienceYears} yrs`}
+                    {translate('common.ui_value0_yrs', { value0: String(experienceYears) })}
                   </Text>
-                  <Text style={styles.metricLabel}>{isRtl ? 'الخبرة' : 'Experience'}</Text>
+                  <Text style={styles.metricLabel}>{translate('common.ui_experience')}</Text>
                 </View>
               </View>
 
               {/* Specs Card */}
               <View style={styles.specsCard}>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'السيارة' : 'Car'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_car')}</Text>
                   <Text style={[styles.specValue, rtlText(isRtl)]}>
                     {instructor.vehicleModel}
                     {instructor.vehicleYear ? ` (${instructor.vehicleYear})` : ''}
                   </Text>
                 </View>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'ناقل الحركة' : 'Gear'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_gear')}</Text>
                   <Text style={[styles.specValue, rtlText(isRtl)]}>{gearDisplay}</Text>
                 </View>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'المناطق' : 'Areas'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_areas')}</Text>
                   <Text style={[styles.specValue, rtlText(isRtl)]}>{areasDisplay}</Text>
                 </View>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'المواعيد' : 'Works'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_works')}</Text>
                   <Text style={[styles.specValue, rtlText(isRtl)]}>{worksDisplay}</Text>
                 </View>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
                   <Text style={styles.specLabel}>
-                    {isRtl ? 'مدة الحصة' : 'Lesson duration'}
+                    {translate('common.ui_lesson_duration')}
                   </Text>
                   <Text style={[styles.specValueBlue, styles.tabular]}>
                     {formatSessionDurationLabel(sessionDurationMinutes, isRtl)}
@@ -553,19 +534,19 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                 {distanceKm !== null ? (
                   <View style={[styles.specRow, rtlRow(isRtl)]}>
                     <Text style={styles.specLabel}>
-                      {isRtl ? 'المسافة من موقعك' : 'Distance from you'}
+                      {translate('common.ui_distance_from_you')}
                     </Text>
                     <View style={[styles.distRow, rtlRow(isRtl)]}>
                       <Navigation size={13} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.specValueBlue, styles.tabular]}>
-                        {distanceKm} {isRtl ? 'كم' : 'km'}
+                        {distanceKm} {translate('common.ui_km')}
                       </Text>
                     </View>
                   </View>
                 ) : null}
                 {instructor.address || instructor.addressAr ? (
                   <View style={[styles.specRow, rtlRow(isRtl)]}>
-                    <Text style={styles.specLabel}>{isRtl ? 'العنوان' : 'Address'}</Text>
+                    <Text style={styles.specLabel}>{translate('common.ui_address')}</Text>
                     <Text style={[styles.specValue, rtlText(isRtl), { flex: 1 }]}>
                       {isRtl
                         ? instructor.addressAr || instructor.address
@@ -582,17 +563,13 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                       <MapPin size={15} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.mapTitleText, rtlText(isRtl)]}>
                         {instructorPoints.length > 0
-                          ? isRtl
-                            ? 'الموقع ونقاط التجمع (اختر نقطتك)'
-                            : 'Location & Pickup Points'
-                          : isRtl
-                          ? 'موقع الكابتن على الخريطة'
-                          : 'Coach Location on Map'}
+                          ? translate('common.ui_location_pickup_points_2')
+                          : translate('common.ui_coach_location_on_map_2')}
                       </Text>
                     </View>
                     {distanceKm !== null ? (
                       <Text style={[styles.mapDistText, styles.tabular]}>
-                        {distanceKm} {isRtl ? 'كم' : 'km'}
+                        {distanceKm} {translate('common.ui_km')}
                       </Text>
                     ) : null}
                   </View>
@@ -617,7 +594,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               {/* About */}
               <View style={styles.aboutWrap}>
                 <Text style={[styles.subHeading, rtlText(isRtl)]}>
-                  {isRtl ? 'نبذة عن المدرب' : 'About'}
+                  {translate('common.ui_about')}
                 </Text>
                 <Text style={[styles.aboutBody, rtlText(isRtl)]}>
                   {isRtl
@@ -640,12 +617,10 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text style={[styles.mediaTitle, rtlText(isRtl)]}>
-                    {isRtl ? 'مقاطع الشرح وصور السيارة' : 'Lesson clips and car photos'}
+                    {translate('common.ui_lesson_clips_and_car_photos')}
                   </Text>
                   <Text style={[styles.mediaSub, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'فيديوهات قصيرة من داخل حصص هذا المدرب'
-                      : 'Short vertical clips from this coach'}
+                    {translate('common.ui_short_vertical_clips_from_this_coach')}
                   </Text>
                 </View>
                 <View style={rtlFlip(isRtl)}>
@@ -657,13 +632,11 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <View style={{ gap: 10 }}>
                 <View style={[styles.reviewsHeader, rtlRow(isRtl)]}>
                   <Text style={[styles.subHeading, rtlText(isRtl)]}>
-                    {isRtl ? 'التقييمات' : 'Reviews'}
+                    {translate('common.ui_reviews_2')}
                   </Text>
                   <TouchableOpacity accessibilityRole="button" onPress={() => onOpenReviews(instructor)}>
                     <Text style={styles.seeAllText}>
-                      {isRtl
-                        ? `عرض الكل (${instructor.reviewsCount || 0})`
-                        : `See all ${instructor.reviewsCount || 0}`}
+                      {translate('common.ui_see_all_value0', { value0: String(instructor.reviewsCount || 0) })}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -680,7 +653,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                             fill={DREVO_COLORS.amber}
                           />
                           <Text style={[styles.reviewRatingText, styles.tabular]}>
-                            {rev.rating ? rev.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                            {rev.rating ? rev.rating.toFixed(1) : translate('common.ui_new')}
                           </Text>
                         </View>
                       </View>
@@ -702,10 +675,8 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                         fill={DREVO_COLORS.amber}
                       />
                       <Text style={[styles.reviewsFallbackText, styles.tabular]}>
-                        {instructor.rating ? instructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'} / 5.0 ·{' '}
-                        {isRtl
-                          ? `${instructor.reviewsCount || 0} تقييم متدربين`
-                          : `${instructor.reviewsCount || 0} verified student reviews`}
+                        {instructor.rating ? instructor.rating.toFixed(1) : translate('common.ui_new')} / 5.0 ·{' '}
+                        {translate('common.ui_value0_verified_student_reviews', { value0: String(instructor.reviewsCount || 0) })}
                       </Text>
                     </View>
                     <View style={rtlFlip(isRtl)}>
@@ -724,14 +695,14 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                 <View style={styles.pkgStateCard}>
                   <ActivityIndicator size="small" color={DREVO_COLORS.cobalt} />
                   <Text style={[styles.pkgStateTitle, rtlText(isRtl)]}>
-                    {isRtl ? 'جاري تحميل باقات المدرب...' : 'Loading instructor packages...'}
+                    {translate('common.ui_loading_instructor_packages')}
                   </Text>
                 </View>
               ) : packagesFetchError && effectivePackages.length === 0 && isCenterCoach ? (
                 <View style={styles.pkgErrorCard}>
                   <AlertCircle size={22} color="#DC2626" />
                   <Text style={[styles.pkgErrorTitle, rtlText(isRtl)]}>
-                    {isRtl ? 'تعذر تحميل الباقات' : 'Unable to load packages'}
+                    {translate('common.ui_unable_to_load_packages')}
                   </Text>
                   <Text style={[styles.pkgErrorDesc, rtlText(isRtl)]}>{packagesFetchError}</Text>
                   <TouchableOpacity accessibilityRole="button"
@@ -741,21 +712,17 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                   >
                     <RefreshCw size={14} color="#FFFFFF" />
                     <Text style={styles.pkgRetryBtnText}>
-                      {isRtl ? 'إعادة المحاولة' : 'Retry'}
+                      {translate('common.ui_retry')}
                     </Text>
                   </TouchableOpacity>
                 </View>
               ) : effectivePackages.length === 0 ? (
                 <View style={styles.pkgStateCard}>
                   <Text style={[styles.pkgStateTitle, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'لا توجد باقات متاحة حالياً لهذا المدرب'
-                      : 'No packages are currently assigned to this instructor'}
+                    {translate('common.ui_no_packages_are_currently_assigned_to_this_instr')}
                   </Text>
                   <Text style={[styles.pkgStateDesc, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'سيتم عرض الباقات هنا بمجرد إسنادها لهذا المدرب من المركز.'
-                      : 'Packages will appear here once the center assigns them to this instructor.'}
+                    {translate('common.ui_packages_will_appear_here_once_the_center_assign')}
                   </Text>
                   <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.85}
@@ -763,7 +730,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                     style={[styles.pkgRefreshBtn, rtlRow(isRtl)]}
                   >
                     <RefreshCw size={14} color={DREVO_COLORS.cobalt} />
-                    <Text style={styles.pkgRefreshBtnText}>{isRtl ? 'تحديث' : 'Refresh'}</Text>
+                    <Text style={styles.pkgRefreshBtnText}>{translate('common.ui_refresh')}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -772,7 +739,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                     <View style={[styles.pkgInlineLoading, rtlRow(isRtl)]}>
                       <ActivityIndicator size="small" color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.pkgInlineLoadingText, rtlText(isRtl)]}>
-                        {isRtl ? 'جاري تحديث باقات المدرب...' : 'Refreshing packages...'}
+                        {translate('common.ui_refreshing_packages')}
                       </Text>
                     </View>
                   ) : null}
@@ -786,7 +753,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                         activeOpacity={0.8}
                         onPress={() => loadInstructorPackages(instructor.id)}
                       >
-                        <Text style={styles.pkgInlineRetryLink}>{isRtl ? 'تحديث' : 'Retry'}</Text>
+                        <Text style={styles.pkgInlineRetryLink}>{translate('common.ui_retry_2')}</Text>
                       </TouchableOpacity>
                     </View>
                   ) : null}
@@ -838,18 +805,14 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                                   { color: on ? DREVO_COLORS.cobalt : DREVO_COLORS.ink },
                                 ]}
                               >
-                                {isRtl
-                                  ? `${pkg.titleAr || pkg.title} · ${pkg.hours} ساعة`
-                                  : `${pkg.title} · ${pkg.hours} hours`}
+                                {translate('common.ui_value0_value1_hours', { value0: (isRtl) ? String(pkg.titleAr || pkg.title) : String(pkg.title), value1: String(pkg.hours) })}
                               </Text>
                               <Text style={[styles.optionSub, styles.tabular, rtlText(isRtl)]}>
-                                {isRtl
-                                  ? `${lessonCount} حصص · ${formatSessionDurationLabel(pkgDurationMins, true, true)}/حصة (${perLesson.toLocaleString()} ج.م/حصة)`
-                                  : `${lessonCount} lessons · ${formatSessionDurationLabel(pkgDurationMins, false, true)} (${perLesson.toLocaleString()} EGP/lesson)`}
+                                {translate('common.ui_value0_lessons_value1_value2_egp_lesson', { value0: String(lessonCount), value1: (isRtl) ? String(formatSessionDurationLabel(pkgDurationMins, true, true)) : String(formatSessionDurationLabel(pkgDurationMins, false, true)), value2: String(perLesson.toLocaleString()) })}
                               </Text>
                             </View>
                             <Text style={[styles.optionPrice, styles.tabular]}>
-                              {priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                              {priceEgp.toLocaleString()} {translate('common.ui_egp')}
                             </Text>
                             {on ? (
                               <View style={styles.checkCircle}>
@@ -861,7 +824,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                           {learnList.length > 0 && (
                             <View style={styles.learnChecklistBox}>
                               <Text style={[styles.learnChecklistHeading, rtlText(isRtl)]}>
-                                {isRtl ? 'ماذا ستتعلم:' : 'What you will learn:'}
+                                {translate('common.ui_what_you_will_learn')}
                               </Text>
                               {(on ? learnList : learnList.slice(0, 3)).map((label, idx) => (
                                 <View
@@ -876,9 +839,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                               ))}
                               {!on && learnList.length > 3 && (
                                 <Text style={[styles.learnMoreHint, rtlText(isRtl)]}>
-                                  {isRtl
-                                    ? `+ ${learnList.length - 3} مهارات أخرى`
-                                    : `+ ${learnList.length - 3} more skills`}
+                                  {translate('common.ui_value0_more_skills', { value0: String(learnList.length - 3) })}
                                 </Text>
                               )}
                             </View>
@@ -889,7 +850,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                   </View>
 
                   <Text style={[styles.subHeading, rtlText(isRtl), { marginTop: 4 }]}>
-                    {isRtl ? 'كيف تفضل جدولة الحصص؟' : 'How do you want to schedule?'}
+                    {translate('common.ui_how_do_you_want_to_schedule')}
                   </Text>
 
                   <View style={{ gap: 10 }}>
@@ -953,9 +914,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <View style={[styles.escrowNoticeCard, rtlRow(isRtl)]}>
                 <ShieldCheck size={18} color={DREVO_COLORS.cobalt} style={{ marginTop: 2 }} />
                 <Text style={[styles.escrowNoticeText, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'يتم حفظ مبلغ الباقة في حماية الدفع ويُصرف للمدرب بعد إتمام كل حصة.'
-                    : 'Your payment is held safely and released to the coach after each completed lesson.'}
+                  {translate('common.ui_your_payment_is_held_safely_and_released_to_the')}
                 </Text>
               </View>
                 </>
@@ -967,7 +926,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
           {step === 'slot' ? (
             <View style={styles.stepWrap}>
               <Text style={[styles.subHeading, rtlText(isRtl)]}>
-                {isRtl ? 'اليوم' : 'Day'}
+                {translate('common.ui_day')}
               </Text>
 
               <ScrollView
@@ -1017,7 +976,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               </ScrollView>
 
               <Text style={[styles.subHeading, rtlText(isRtl)]}>
-                {isRtl ? 'الوقت' : 'Time'}
+                {translate('common.ui_time')}
               </Text>
 
               {openTimesNote ? (
@@ -1075,14 +1034,10 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                         ]}
                       >
                         {sl.taken
-                        ? closedTimeText(sl, isRtl)
+                        ? closedTimeText(sl)
                           : on
-                          ? isRtl
-                            ? 'مختار'
-                            : 'Selected'
-                          : isRtl
-                          ? 'متاح'
-                          : 'Available'}
+                          ? translate('common.ui_selected')
+                          : translate('common.ui_available_2')}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -1100,17 +1055,13 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                       <MapPin size={15} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.mapTitleText, rtlText(isRtl)]}>
                         {instructorPoints.length > 0
-                          ? isRtl
-                            ? 'نقطة التجمع على الخريطة'
-                            : 'Confirm Pickup Point'
-                          : isRtl
-                          ? 'خريطة موقع التدريب'
-                          : 'Training Area Map'}
+                          ? translate('common.ui_confirm_pickup_point')
+                          : translate('common.ui_training_area_map')}
                       </Text>
                     </View>
                     {distanceKm !== null ? (
                       <Text style={[styles.mapDistText, styles.tabular]}>
-                        {distanceKm} {isRtl ? 'كم' : 'km'}
+                        {distanceKm} {translate('common.ui_km')}
                       </Text>
                     ) : null}
                   </View>
@@ -1135,9 +1086,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               <View style={[styles.escrowNoticeCard, rtlRow(isRtl)]}>
                 <Clock size={18} color={DREVO_COLORS.cobalt} style={{ marginTop: 2 }} />
                 <Text style={[styles.escrowNoticeText, rtlText(isRtl)]}>
-                  {isRtl
-                    ? `مدة كل حصة ${formatSessionDurationLabel(sessionDurationMinutes, true)}. المواعيد المتاحة تتبع فترات عمل المدرب.`
-                    : `Each lesson is ${formatSessionDurationLabel(sessionDurationMinutes, false)}. Times follow the coach working shift.`}
+                  {translate('common.ui_each_lesson_is_value0_times_follow_the_coach_wor', { value0: (isRtl) ? String(formatSessionDurationLabel(sessionDurationMinutes, true)) : String(formatSessionDurationLabel(sessionDurationMinutes, false)) })}
                 </Text>
               </View>
             </View>
@@ -1160,7 +1109,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
 
               <View style={styles.reviewSummaryCard}>
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'الباقة' : 'Package'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_package')}</Text>
                   <Text style={[styles.specValue, rtlText(isRtl), { flex: 1 }]}>
                     {activePackage
                       ? (() => {
@@ -1171,39 +1120,31 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                                   activePackage.hours,
                                   sessionDurationMinutes
                                 );
-                          return isRtl
-                            ? `${activePackage.titleAr || activePackage.title} (${activePackage.hours} ساعة · ${count} حصص × ${formatSessionDurationLabel(sessionDurationMinutes, true, true)})`
-                            : `${activePackage.title} (${activePackage.hours} hrs · ${count} lessons × ${formatSessionDurationLabel(sessionDurationMinutes, false, true)})`;
+                          return translate('common.ui_value0_value1_hrs_value2_lessons_value3', { value0: (isRtl) ? String(activePackage.titleAr || activePackage.title) : String(activePackage.title), value1: String(activePackage.hours), value2: String(count), value3: (isRtl) ? String(formatSessionDurationLabel(sessionDurationMinutes, true, true)) : String(formatSessionDurationLabel(sessionDurationMinutes, false, true)) });
                         })()
-                      : isRtl
-                      ? '—'
-                      : '—'}
+                      : translate('common.ui_text')}
                   </Text>
                 </View>
 
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'أول حصة' : 'First lesson'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_first_lesson')}</Text>
                   <Text style={[styles.specValue, styles.tabular]}>
                     {selectedDateDisplay}, {selectedSlotLabel}
                   </Text>
                 </View>
 
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'الجدولة' : 'Scheduling'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_scheduling')}</Text>
                   <Text style={styles.specValue}>
                     {chosenStrategy === 'lock_all_sessions'
-                      ? isRtl
-                        ? 'موعد أسبوعي ثابت'
-                        : 'Fixed weekly slot'
-                      : isRtl
-                      ? 'جدولة مرنة'
-                      : 'Flexible'}
+                      ? translate('common.ui_fixed_weekly_slot')
+                      : translate('common.ui_flexible')}
                   </Text>
                 </View>
 
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
                   <Text style={styles.specLabel}>
-                    {isRtl ? 'المنطقة / النقطة' : 'Area / Point'}
+                    {translate('common.ui_area_point')}
                   </Text>
                   <Text style={[styles.specValue, rtlText(isRtl), { flex: 1 }]}>
                     {(chosenPoint
@@ -1211,7 +1152,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                         ? chosenPoint.nameAr || chosenPoint.nameEn
                         : chosenPoint.nameEn || chosenPoint.nameAr
                       : pickupArea || areasDisplay) +
-                      (distanceKm !== null ? ` (${distanceKm} ${isRtl ? 'كم' : 'km'})` : '')}
+                      (distanceKm !== null ? ` (${distanceKm} ${translate('common.ui_km')})` : '')}
                   </Text>
                 </View>
 
@@ -1241,34 +1182,28 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                 <View style={styles.reviewDivider} />
 
                 <View style={[styles.specRow, rtlRow(isRtl)]}>
-                  <Text style={styles.specLabel}>{isRtl ? 'الإجمالي' : 'Total'}</Text>
+                  <Text style={styles.specLabel}>{translate('common.ui_total')}</Text>
                   <Text style={[styles.reviewTotalPrice, styles.tabular]}>
-                    {activePackagePriceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                    {activePackagePriceEgp.toLocaleString()} {translate('common.ui_egp')}
                   </Text>
                 </View>
 
                 <Text style={[styles.serviceFeeNote, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'السعر يشمل رسوم خدمة دريفو.'
-                    : 'Price includes the Drevo service fee.'}
+                  {translate('common.ui_price_includes_the_drevo_service_fee')}
                 </Text>
               </View>
 
               <View style={[styles.escrowNoticeCard, rtlRow(isRtl)]}>
                 <Lock size={18} color={DREVO_COLORS.cobalt} style={{ marginTop: 2 }} />
                 <Text style={[styles.escrowNoticeText, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'محفوظ في حماية الدفع. يُصرف للمدرب حصة بحصة بعد الإتمام.'
-                    : 'Kept by Drevo. The coach is paid one lesson at a time.'}
+                  {translate('common.ui_kept_by_drevo_the_coach_is_paid_one_lesson_at_a')}
                 </Text>
               </View>
 
               <View style={[styles.cancelGuaranteeCard, rtlRow(isRtl)]}>
                 <Calendar size={18} color={DREVO_COLORS.cobalt} style={{ marginTop: 2 }} />
                 <Text style={[styles.escrowNoticeText, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'يمكنك إلغاء أي حصة والاحتفاظ بـ ١٠٠٪ من رصيدك.'
-                    : 'Cancel any lesson and keep 100% of your credit.'}
+                  {translate('common.ui_cancel_any_lesson_and_keep_100_of_your_credit')}
                 </Text>
               </View>
             </View>
@@ -1281,11 +1216,11 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
             <View style={[styles.coachBottomRow, rtlRow(isRtl)]}>
               <View style={{ flexShrink: 0 }}>
                 <Text style={[styles.fromPriceLabel, rtlText(isRtl)]}>
-                  {isRtl ? 'باقات تبدأ من' : 'Packages from'}
+                  {translate('common.ui_packages_from')}
                 </Text>
                 <Text style={[styles.fromPriceVal, styles.tabular]}>
                   {startingPriceEgp !== null
-                    ? `${startingPriceEgp.toLocaleString()} ${isRtl ? 'ج.م' : 'EGP'}`
+                    ? `${startingPriceEgp.toLocaleString()} ${translate('common.ui_egp')}`
                     : loadingPackages && isCenterCoach
                     ? '...'
                     : '—'}
@@ -1297,7 +1232,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                 style={styles.ctaPrimaryBtn}
               >
                 <Text style={styles.ctaPrimaryText}>
-                  {isRtl ? `اختر باقة مع ${coachFirst}` : 'Choose package'}
+                  {translate('common.ui_choose_package_2', { value0: (isRtl) ? String(coachFirst) : '' })}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1317,7 +1252,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
                   styles.ctaDisabled,
               ]}
             >
-              <Text style={styles.ctaPrimaryText}>{isRtl ? 'متابعة' : 'Continue'}</Text>
+              <Text style={styles.ctaPrimaryText}>{translate('common.ui_continue')}</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -1327,7 +1262,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               onPress={handleSlotContinue}
               style={styles.ctaPrimaryFull}
             >
-              <Text style={styles.ctaPrimaryText}>{isRtl ? 'متابعة' : 'Continue'}</Text>
+              <Text style={styles.ctaPrimaryText}>{translate('common.ui_continue')}</Text>
             </TouchableOpacity>
           ) : null}
 
@@ -1351,7 +1286,7 @@ export const CoachBookingJourneyModal: React.FC<CoachBookingJourneyModalProps> =
               style={[styles.ctaPrimaryFull, !activePackage && styles.ctaDisabled]}
             >
               <Text style={styles.ctaPrimaryText}>
-                {isRtl ? 'المتابعة للدفع' : 'Continue to payment'}
+                {translate('common.ui_continue_to_payment')}
               </Text>
             </TouchableOpacity>
           ) : null}

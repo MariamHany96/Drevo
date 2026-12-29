@@ -36,6 +36,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 const EXTENDED_RESCUE_OPTIONS: RescueServiceOption[] = [
   ...RESCUE_OPTIONS,
@@ -140,17 +141,13 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
       setIsLocating(false);
       triggerHaptic('success');
       setLocationSuccessMsg(
-        isRtl
-          ? `تم تحديد موقعك بدقة (دائرة أمان ±${coords.accuracyMeters} متراً)`
-          : `Live GPS locked (Accuracy ±${coords.accuracyMeters}m)`
+        translate('common.ui_live_gps_locked_accuracy_value0_m', { value0: String(coords.accuracyMeters) })
       );
     } catch {
       setIsLocating(false);
       setGpsCoords({ lat: 30.0195, lng: 31.4285, accuracy: 18 });
       setLocationSuccessMsg(
-        isRtl
-          ? 'تم استخدام إحداثيات موقع الطريق الدائري بالقاهرة كمرجع إنقاذ'
-          : 'Using Cairo Ring Road coordinates as rescue reference'
+        translate('common.ui_using_cairo_ring_road_coordinates_as_rescue_refe')
       );
     }
   };
@@ -159,9 +156,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
     const lat = gpsCoords?.lat || 30.0195;
     const lng = gpsCoords?.lng || 31.4285;
     const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
-    const text = isRtl
-      ? `🚨 نجدة طوارئ دريفو:\nأحتاج مساعدة على الطريق (${selectedService.titleAr}).\nموقعي الحالي:\n${mapsUrl}\nالاسم: ${requesterName || 'متدرب'}\nرقم الهاتف: ${requesterPhone || 'غير مسجل'}`
-      : `🚨 Drevo Roadside Emergency:\nRequesting (${selectedService.title}).\nMy live GPS location:\n${mapsUrl}\nName: ${requesterName || 'Driver'}\nPhone: ${requesterPhone || 'Unspecified'}`;
+    const text = translate('common.ui_drevo_roadside_emergency_requesting_value0_my_li', { value0: (isRtl) ? String(selectedService.titleAr) : String(selectedService.title), value1: String(mapsUrl), value2: (isRtl) ? String(requesterName || 'متدرب') : String(requesterName || 'Driver'), value3: (isRtl) ? String(requesterPhone || 'غير مسجل') : String(requesterPhone || 'Unspecified') });
 
     try {
       await Share.share({ message: text });
@@ -192,16 +187,14 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
       <CobaltWaveHeader variant="hero" isRtl={isRtl} style={styles.heroHeader}>
         <View style={[styles.headerTopRow, rtlRow(isRtl)]}>
           <DrevoLogo variant="light" size="xs" />
-          <Text style={styles.badgeText}>{isRtl ? 'الإنقاذ ٢٤/٧' : '24/7 SOS'}</Text>
+          <Text style={styles.badgeText}>{translate('common.ui_24_7_sos')}</Text>
         </View>
 
         <Text style={[styles.heroTitle, rtlText(isRtl)]}>
-          {isRtl ? 'إنقاذ الطريق الفوري' : 'Roadside Rescue & SOS'}
+          {translate('common.ui_roadside_rescue_sos')}
         </Text>
         <Text style={[styles.heroSubtitle, rtlText(isRtl)]}>
-          {isRtl
-            ? 'ونش إنقاذ، شحن بطارية، كاوتش وبنزين مع تتبع مباشر للموقع.'
-            : 'Flatbed towing, battery jump, tire & fuel delivery with live GPS.'}
+          {translate('common.ui_flatbed_towing_battery_jump_tire_fuel_delivery_w')}
         </Text>
       </CobaltWaveHeader>
 
@@ -219,18 +212,16 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
               </View>
               <View style={styles.bannerInfo}>
                 <Text style={[styles.bannerTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'ونش الإنقاذ في الطريق إليك!' : 'Rescue Vehicle En Route!'}
+                  {translate('common.ui_rescue_vehicle_en_route')}
                 </Text>
                 <Text style={[styles.bannerSub, rtlText(isRtl)]} numberOfLines={1}>
-                  {isRtl
-                    ? `${activeRescue.driverName} · المسافة ~${activeRescue.currentDistanceKm || 5.2} كم · يصل خلال ${activeRescue.etaMinutes} دقائق`
-                    : `${activeRescue.driverName} · Dist ~${activeRescue.currentDistanceKm || 5.2} km · ETA ${activeRescue.etaMinutes} mins`}
+                  {translate('common.ui_value0_dist_value1_km_eta_value2_mins', { value0: String(activeRescue.driverName), value1: String(activeRescue.currentDistanceKm || 5.2), value2: String(activeRescue.etaMinutes) })}
                 </Text>
               </View>
             </View>
             <View style={styles.trackPill}>
               <Text style={styles.trackPillText}>
-                {isRtl ? 'تتبع الونش' : 'Track Live'}
+                {translate('common.ui_track_live')}
               </Text>
             </View>
           </TouchableOpacity>
@@ -248,7 +239,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
               <View style={[styles.hubBadge, rtlRow(isRtl)]}>
                 <AlertOctagon size={14} color={DREVO_COLORS.amber} />
                 <Text style={styles.hubBadgeText}>
-                  {isRtl ? 'دريفو إنقاذ · طوارئ الطرق ٢٤/٧' : 'DREVO RESCUE 24/7 SOS'}
+                  {translate('common.ui_drevo_rescue_24_7_sos')}
                 </Text>
               </View>
             </View>
@@ -256,12 +247,10 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
 
           <View style={styles.hubContent}>
             <Text style={styles.hubTitle}>
-              {isRtl ? 'هل تعرضت سيارتك لعطل مفاجئ؟' : 'Roadside Breakdown or Emergency?'}
+              {translate('common.ui_roadside_breakdown_or_emergency')}
             </Text>
             <Text style={styles.hubDesc}>
-              {isRtl
-                ? 'طلب ونش إنقاذ هيدروليك معتمد، شحن بطارية، أو ميكانيكي طوارئ يصلك خلال أقل من ٢٠ دقيقة مع تتبع مباشر لموقع الونش.'
-                : 'Immediate hydraulic flatbed dispatch in Cairo, Giza & Alex with real-time GPS vehicle tracker.'}
+              {translate('common.ui_immediate_hydraulic_flatbed_dispatch_in_cairo_gi')}
             </Text>
 
             {/* High-Contrast Tactile SOS Button */}
@@ -272,9 +261,9 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
                 style={styles.sosOuterBtn}
               >
                 <View style={styles.sosInnerBtn}>
-                  <Text style={styles.sosText}>{isRtl ? 'نجدة' : 'SOS'}</Text>
+                  <Text style={styles.sosText}>{translate('common.ui_sos')}</Text>
                   <Text style={styles.sosSub}>
-                    {isRtl ? 'طلب إنقاذ فوري' : 'DISPATCH NOW'}
+                    {translate('common.ui_dispatch_now')}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -283,11 +272,11 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
             {/* Selected Service Summary */}
             <View style={[styles.selectedPill, rtlRow(isRtl)]}>
               <Text style={styles.selectedPillLabel}>
-                {isRtl ? 'الخدمة المختارة:' : 'Selected Service:'}
+                {translate('common.ui_selected_service')}
               </Text>
               <Text style={styles.selectedPillVal}>
                 {isRtl ? selectedService.titleAr : selectedService.title} (
-                {selectedService.basePriceEgp} {isRtl ? 'ج.م' : 'EGP'})
+                {selectedService.basePriceEgp} {translate('common.ui_egp')})
               </Text>
             </View>
           </View>
@@ -299,7 +288,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
             <View style={[styles.radioWrap, rtlRow(isRtl)]}>
               <Radio size={16} color={DREVO_COLORS.crimson} />
               <Text style={styles.sectionHeaderTitle}>
-                {isRtl ? 'موقع الاستغاثة الفعلي المباشر' : 'Live Device GPS Coordinates'}
+                {translate('common.ui_live_device_gps_coordinates')}
               </Text>
             </View>
             <DrevoButton
@@ -311,12 +300,8 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
               isRtl={isRtl}
             >
               {isLocating
-                ? isRtl
-                  ? 'جاري الرصد...'
-                  : 'Locating...'
-                : isRtl
-                ? 'تحديد موقعي الفعلي'
-                : 'Detect My GPS'}
+                ? translate('common.ui_locating')
+                : translate('common.ui_detect_my_gps')}
             </DrevoButton>
           </View>
 
@@ -324,16 +309,12 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
             <View style={[styles.gpsLockedCard, rtlRow(isRtl)]}>
               <View style={styles.gpsInfoWrap}>
                 <Text style={styles.gpsCoordsText}>
-                  {isRtl
-                    ? `خط العرض: ${gpsCoords.lat} · خط الطول: ${gpsCoords.lng}`
-                    : `LAT: ${gpsCoords.lat} · LNG: ${gpsCoords.lng}`}
+                  {translate('common.ui_lat_value0_lng_value1', { value0: String(gpsCoords.lat), value1: String(gpsCoords.lng) })}
                 </Text>
                 <View style={[styles.gpsAccRow, rtlRow(isRtl)]}>
                   <CheckCircle2 size={13} color={DREVO_COLORS.emeraldBright} />
                   <Text style={styles.gpsAccText}>
-                    {isRtl
-                      ? `دقة الأقمار: ±${gpsCoords.accuracy} متراً`
-                      : `Accuracy: ±${gpsCoords.accuracy}m`}
+                    {translate('common.ui_accuracy_value0_m', { value0: String(gpsCoords.accuracy) })}
                   </Text>
                 </View>
               </View>
@@ -345,7 +326,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
                 leftIcon={<Share2 size={13} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'مشاركة واتساب' : 'WhatsApp GPS'}
+                {translate('common.ui_whatsapp_gps')}
               </DrevoButton>
             </View>
           )}
@@ -357,9 +338,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
           {/* Highway Presets */}
           <View style={styles.presetsWrap}>
             <Text style={[styles.presetsLabel, rtlText(isRtl)]}>
-              {isRtl
-                ? 'أو اختر المحور / الطريق السريع الأقرب إليك:'
-                : 'Or Select Nearest Egyptian Highway:'}
+              {translate('common.ui_or_select_nearest_egyptian_highway')}
             </Text>
             <View style={styles.presetsGrid}>
               {PRESET_HIGHWAY_LOCATIONS.map((loc, idx) => {
@@ -397,16 +376,14 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
           </View>
 
           <TextInputField
-            label={isRtl ? 'تفاصيل العلامة المميزة للموقع:' : 'Detailed Location Landmark:'}
+            label={translate('common.ui_detailed_location_landmark')}
             value={isRtl ? customLocationAr : customLocation}
             onChangeText={(text) => {
               setCustomLocation(text);
               setCustomLocationAr(text);
             }}
             placeholder={
-              isRtl
-                ? 'مثال: أمام بنزينة شل أوت، مخرج التجمع'
-                : 'e.g. In front of ChillOut station, exit 24'
+              translate('common.ui_e_g_in_front_of_chillout_station_exit_24')
             }
             isRtl={isRtl}
           />
@@ -415,7 +392,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
         {/* Service Types Selector Cards */}
         <View style={styles.servicesWrap}>
           <Text style={[styles.servicesTitle, rtlText(isRtl)]}>
-            {isRtl ? 'اختر نوع المساعدة الطارئة المطلوبة:' : 'Select Breakdown Assistance Type:'}
+            {translate('common.ui_select_breakdown_assistance_type')}
           </Text>
 
           <View style={styles.servicesGrid}>
@@ -444,7 +421,7 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
                       )}
                     </View>
                     <Text style={styles.servicePrice}>
-                      {opt.basePriceEgp} {isRtl ? 'ج.م' : 'EGP'}
+                      {opt.basePriceEgp} {translate('common.ui_egp')}
                     </Text>
                   </View>
 
@@ -453,8 +430,8 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
                       {isRtl ? opt.titleAr : opt.title}
                     </Text>
                     <Text style={[styles.serviceEta, rtlText(isRtl)]}>
-                      {isRtl ? 'الوصول خلال ~' : 'ETA ~'}
-                      {opt.estimatedEtaMins} {isRtl ? 'دقيقة' : 'mins'}
+                      {translate('common.ui_eta')}
+                      {opt.estimatedEtaMins} {translate('common.ui_mins')}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -468,20 +445,20 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
           <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
             <PhoneCall size={16} color={DREVO_COLORS.emeraldBright} />
             <Text style={styles.sectionHeaderTitle}>
-              {isRtl ? 'بيانات الاتصال ومستلم النجدة:' : 'Contact & Dispatch Details:'}
+              {translate('common.ui_contact_dispatch_details')}
             </Text>
           </View>
 
           <View style={styles.contactInputs}>
             <TextInputField
-              label={isRtl ? 'اسم صاحب الطلب:' : 'Requester Full Name:'}
+              label={translate('common.ui_requester_full_name')}
               value={requesterName}
               onChangeText={setRequesterName}
-              placeholder={isRtl ? 'أدخل اسمك' : 'Your name'}
+              placeholder={translate('common.ui_your_name')}
               isRtl={isRtl}
             />
             <TextInputField
-              label={isRtl ? 'رقم الهاتف للتواصل السريع:' : 'Mobile Phone Number:'}
+              label={translate('common.ui_mobile_phone_number')}
               value={requesterPhone}
               onChangeText={setRequesterPhone}
               placeholder="+20 100 000 0000"
@@ -497,31 +474,29 @@ export const RescueSosScreen: React.FC<{ onOpenActiveModal: () => void }> = ({
           <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
             <PhoneCall size={16} color={DREVO_COLORS.emeraldBright} />
             <Text style={styles.sectionHeaderTitle}>
-              {isRtl
-                ? 'أرقام الطوارئ والنجدة الرسمية في مصر:'
-                : 'Official Verified Emergency Hotlines:'}
+              {translate('common.ui_official_verified_emergency_hotlines')}
             </Text>
           </View>
 
           <View style={styles.hotlinesGrid}>
             {[
               {
-                name: isRtl ? 'طوارئ دريفو' : 'Drevo Rescue 24/7',
+                name: translate('common.ui_drevo_rescue_24_7'),
                 number: '19884',
                 color: DREVO_COLORS.cobalt,
               },
               {
-                name: isRtl ? 'إدارة المرور والنجدة' : 'Traffic Police (Moroor)',
+                name: translate('common.ui_traffic_police_moroor'),
                 number: '128',
                 color: DREVO_COLORS.ink,
               },
               {
-                name: isRtl ? 'الإسعاف المصري' : 'Egyptian Ambulance',
+                name: translate('common.ui_egyptian_ambulance'),
                 number: '123',
                 color: DREVO_COLORS.crimson,
               },
               {
-                name: isRtl ? 'شرطة النجدة الموحدة' : 'Emergency Police Dispatch',
+                name: translate('common.ui_emergency_police_dispatch'),
                 number: '122',
                 color: DREVO_COLORS.emeraldBright,
               },

@@ -36,6 +36,7 @@ import {
 } from '../../assets/drevoAssets';
 import { openExternalUrl, triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   instructor: Instructor;
@@ -80,14 +81,14 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
           <View style={[styles.headerTitleRow, rtlRow(isRtl)]}>
             <View style={styles.greenDot} />
             <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={1}>
-              {isRtl ? 'ملف الكابتن والشروحات التوضيحية' : 'Coach Profile & Video Showcase'}
+              {translate('common.ui_coach_profile_video_showcase')}
             </Text>
           </View>
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={onClose}
             style={styles.closeIconBtn}
-            accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+            accessibilityLabel={translate('common.close')}
           >
             <X size={17} color={DREVO_COLORS.inkSecondary} />
           </TouchableOpacity>
@@ -114,20 +115,20 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                     {isRtl ? instructor.nameAr || instructor.name : instructor.name}
                   </Text>
                   <Text style={styles.verifiedGreenText}>
-                    {isRtl ? '· كابتن معتمد' : '· Verified Trainer'}
+                    {translate('common.ui_verified_trainer')}
                   </Text>
                 </View>
 
                 <View style={[styles.heroRatingRow, rtlRow(isRtl)]}>
                   <Star size={14} color={DREVO_COLORS.amber} fill={DREVO_COLORS.amber} />
                   <Text style={[styles.heroRatingText, styles.tabular]}>
-                    {instructor.rating ? instructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                    {instructor.rating ? instructor.rating.toFixed(1) : translate('common.ui_new')}
                   </Text>
                   <Text style={styles.heroReviewsMuted}>
-                    ({instructor.reviewsCount || 18} {isRtl ? 'تقييم' : 'reviews'})
+                    ({instructor.reviewsCount || 18} {translate('common.ui_reviews')})
                   </Text>
                   <Text style={styles.heroRateTag}>
-                    · {isRtl ? 'تسعير الباقات الرسمية' : 'Official Package Rate'}
+                    · {translate('common.ui_official_package_rate')}
                   </Text>
                 </View>
 
@@ -136,12 +137,8 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                   <Text style={styles.heroCarText} numberOfLines={1}>
                     {instructor.vehicleModel} ·{' '}
                     {instructor.transmission === 'automatic'
-                      ? isRtl
-                        ? 'أوتوماتيك'
-                        : 'Automatic'
-                      : isRtl
-                      ? 'مانيوال'
-                      : 'Manual'}
+                      ? translate('common.ui_automatic_2')
+                      : translate('common.ui_manual_2')}
                   </Text>
                 </View>
 
@@ -167,7 +164,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                 color={activeTab === 'reels' ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted}
               />
               <Text style={[styles.tabText, activeTab === 'reels' && styles.tabTextActive]}>
-                {isRtl ? `ريلز (${reels.length})` : `Reels (${reels.length})`}
+                {translate('common.ui_reels_value0', { value0: String(reels.length) })}
               </Text>
             </TouchableOpacity>
 
@@ -181,7 +178,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                 color={activeTab === 'gallery' ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted}
               />
               <Text style={[styles.tabText, activeTab === 'gallery' && styles.tabTextActive]}>
-                {isRtl ? `صور (${gallery.length})` : `Photos (${gallery.length})`}
+                {translate('common.ui_photos_value0', { value0: String(gallery.length) })}
               </Text>
             </TouchableOpacity>
 
@@ -195,7 +192,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                 color={activeTab === 'about' ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted}
               />
               <Text style={[styles.tabText, activeTab === 'about' && styles.tabTextActive]}>
-                {isRtl ? 'عن الكابتن' : 'About'}
+                {translate('common.ui_about_2')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -205,15 +202,13 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
             <View style={{ gap: 10 }}>
               <View style={[styles.subHeadRow, rtlRow(isRtl)]}>
                 <Text style={[styles.subHeadTitle, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'شروحات عملية قصيرة بصوت الكابتن:'
-                    : 'Short Explanatory Driving Tips by Coach:'}
+                  {translate('common.ui_short_explanatory_driving_tips_by_coach')}
                 </Text>
-                <Text style={styles.subHeadHint}>{isRtl ? 'اضغط للمشاهدة' : 'Tap to Play'}</Text>
+                <Text style={styles.subHeadHint}>{translate('common.ui_tap_to_play')}</Text>
               </View>
 
               {reels.length === 0 && (
-                <Text style={{ color: '#5F6582', fontSize: 13, textAlign: 'center', paddingVertical: 32 }}>{isRtl ? 'لم يضف الكابتن فيديوهات بعد.' : 'This coach has not added videos yet.'}</Text>
+                <Text style={{ color: '#5F6582', fontSize: 13, textAlign: 'center', paddingVertical: 32 }}>{translate('common.ui_this_coach_has_not_added_videos_yet')}</Text>
               )}
               <View style={{ gap: 12 }}>
                 {reels.map((reel) => {
@@ -249,7 +244,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
 
                         <View style={[styles.ytPill, isRtl ? { right: 8 } : { left: 8 }, rtlRow(isRtl)]}>
                           <Play size={12} color="#FF3B30" />
-                          <Text style={styles.ytPillText}>{isRtl ? 'يوتيوب' : 'YouTube'}</Text>
+                          <Text style={styles.ytPillText}>{translate('common.ui_youtube')}</Text>
                         </View>
 
                         <View style={[styles.viewsPill, isRtl ? { left: 8 } : { right: 8 }, rtlRow(isRtl)]}>
@@ -292,12 +287,10 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
           {activeTab === 'gallery' && (
             <View style={{ gap: 10 }}>
               <Text style={[styles.subHeadTitle, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'لقطات واقعية من حصص التدريب العملية مع المتدربين:'
-                  : 'Real photos from practical in-car training sessions:'}
+                {translate('common.ui_real_photos_from_practical_in_car_training_sessi')}
               </Text>
               {gallery.length === 0 && (
-                <Text style={{ color: '#5F6582', fontSize: 13, textAlign: 'center', paddingVertical: 32 }}>{isRtl ? 'لم يضف الكابتن صورًا بعد.' : 'This coach has not added photos yet.'}</Text>
+                <Text style={{ color: '#5F6582', fontSize: 13, textAlign: 'center', paddingVertical: 32 }}>{translate('common.ui_this_coach_has_not_added_photos_yet')}</Text>
               )}
               <View style={styles.galleryGrid}>
                 {gallery.map((photoUrl, idx) => {
@@ -308,7 +301,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                       <Image source={src} style={styles.galleryImg} resizeMode="cover" />
                       <View style={styles.galleryCaptionBar}>
                         <Text style={styles.galleryCaptionText}>
-                          {isRtl ? `جلسة تدريب عملي #${idx + 1}` : `Lesson Session #${idx + 1}`}
+                          {translate('common.ui_lesson_session_value0', { value0: String(idx + 1) })}
                         </Text>
                       </View>
                     </View>
@@ -323,7 +316,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
             <View style={{ gap: 12 }}>
               <View style={styles.aboutCard}>
                 <Text style={[styles.aboutHeading, rtlText(isRtl)]}>
-                  {isRtl ? 'أسلوب التدريب وفلسفة الكابتن:' : 'Teaching Methodology & Approach:'}
+                  {translate('common.ui_teaching_methodology_approach')}
                 </Text>
                 <Text style={[styles.aboutBody, rtlText(isRtl)]}>
                   {isRtl ? instructor.bioAr || instructor.bio : instructor.bio}
@@ -334,7 +327,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                 <View style={[styles.credsHead, rtlRow(isRtl)]}>
                   <ShieldCheck size={16} color={DREVO_COLORS.emeraldBright} />
                   <Text style={styles.credsTitle}>
-                    {isRtl ? 'الشهادات وتراخيص الأمان المعتمدة:' : 'Verified Safety & Credentials:'}
+                    {translate('common.ui_verified_safety_credentials')}
                   </Text>
                 </View>
 
@@ -368,13 +361,11 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
           >
             <CreditCard size={16} color="#FFFFFF" />
             <Text style={styles.bookMainText} numberOfLines={1}>
-              {isRtl
-                ? `حجز باقة تدريب مع كابتن ${instructor.nameAr || instructor.name}`
-                : `Book Package with ${instructor.name}`}
+              {translate('common.ui_book_package_with_value0', { value0: (isRtl) ? String(instructor.nameAr || instructor.name) : String(instructor.name) })}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onClose} style={styles.closeFooterBtn}>
-            <Text style={styles.closeFooterText}>{isRtl ? 'إغلاق' : 'Close'}</Text>
+            <Text style={styles.closeFooterText}>{translate('common.close')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -442,7 +433,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                       <View style={[styles.openYtBadge, rtlRow(isRtl)]}>
                         <Play size={14} color="#FF3B30" />
                         <Text style={styles.openYtBadgeText}>
-                          {isRtl ? 'تشغيل الفيديو على يوتيوب' : 'Watch on YouTube'}
+                          {translate('common.ui_watch_on_youtube')}
                         </Text>
                         <ExternalLink size={12} color="#FFFFFF" />
                       </View>
@@ -464,7 +455,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
 
                   <View style={[styles.playerFooter, rtlRow(isRtl)]}>
                     <Text style={styles.playerLikeHint}>
-                      {isRtl ? 'أعجبك أسلوب الشرح؟' : 'Like this teaching style?'}
+                      {translate('common.ui_like_this_teaching_style')}
                     </Text>
                     <TouchableOpacity accessibilityRole="button"
                       activeOpacity={0.85}
@@ -477,7 +468,7 @@ export const InstructorMediaProfileModal: React.FC<Props> = ({
                     >
                       <CreditCard size={14} color="#FFFFFF" />
                       <Text style={styles.playerBookText}>
-                        {isRtl ? 'احجز مع الكابتن' : 'Book with Coach'}
+                        {translate('common.ui_book_with_coach')}
                       </Text>
                     </TouchableOpacity>
                   </View>

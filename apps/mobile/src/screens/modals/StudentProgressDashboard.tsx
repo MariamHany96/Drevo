@@ -25,6 +25,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate, type TextKey } from '../../helpers/translate';
 
 type SkillCategory = SkillItem['category'];
 
@@ -38,10 +39,8 @@ interface StudentProgressDashboardProps {
 interface RoadmapStage {
   id: string;
   stepNumber: number;
-  titleEn: string;
-  titleAr: string;
-  subtitleEn: string;
-  subtitleAr: string;
+  titleKey: TextKey;
+  subtitleKey: TextKey;
   category?: SkillCategory;
   targetHoursCumulative: number;
 }
@@ -50,50 +49,40 @@ const ROADMAP_STAGES: RoadmapStage[] = [
   {
     id: 'stage-1',
     stepNumber: 1,
-    titleEn: 'Cockpit & Vehicle Fundamentals',
-    titleAr: 'أساسيات القيادة والتحكم بالسيارة',
-    subtitleEn: 'Mirrors, smooth braking, lane centering & pedal balance',
-    subtitleAr: 'ضبط المرايا، حساسية الدواسات، والتمركز داخل الحارة',
+    titleKey: 'learning.roadmapStage1Title',
+    subtitleKey: 'learning.roadmapStage1Subtitle',
     category: 'fundamental',
     targetHoursCumulative: 4,
   },
   {
     id: 'stage-2',
     stepNumber: 2,
-    titleEn: 'Parking Precision & Bridge Ramps',
-    titleAr: 'إتقان الركن ومطالع الكباري',
-    subtitleEn: 'Parallel parking, 90° bays & zero-rollback hill starts',
-    subtitleAr: 'الركن الموازي والعمودي والانطلاق على المطالع بأمان',
+    titleKey: 'learning.roadmapStage2Title',
+    subtitleKey: 'learning.roadmapStage2Subtitle',
     category: 'parking',
     targetHoursCumulative: 8,
   },
   {
     id: 'stage-3',
     stepNumber: 3,
-    titleEn: 'Cairo Urban Traffic & Roundabouts',
-    titleAr: 'الزحام والميادين والقيادة الدفاعية',
-    subtitleEn: 'Roundabout priority, U-turns & defensive spacing',
-    subtitleAr: 'الميادين الرئيسية، اليوتيرن، وتوقع حركة الطريق الدفاعية',
+    titleKey: 'learning.roadmapStage3Title',
+    subtitleKey: 'learning.roadmapStage3Subtitle',
     category: 'traffic',
     targetHoursCumulative: 14,
   },
   {
     id: 'stage-4',
     stepNumber: 4,
-    titleEn: 'Ring Road, Highway & Night Mastery',
-    titleAr: 'الطرق السريعة والدائري والقيادة الليلية',
-    subtitleEn: 'High-speed merging, blind-spot discipline & headlight glare control',
-    subtitleAr: 'الاندماج على المحاور السريعة، النقاط العمياء والقيادة الليلية',
+    titleKey: 'learning.roadmapStage4Title',
+    subtitleKey: 'learning.roadmapStage4Subtitle',
     category: 'advanced',
     targetHoursCumulative: 18,
   },
   {
     id: 'stage-5',
     stepNumber: 5,
-    titleEn: 'Driving test preparation',
-    titleAr: 'جاهزية اختبار المرور والتخرج',
-    subtitleEn: 'Mock exam simulation, S-curve test & alumni ecosystem unlock',
-    subtitleAr: 'محاكاة اختبار المرور الرسمي والانتقال لمنظومة الخريجين',
+    titleKey: 'learning.roadmapStage5Title',
+    subtitleKey: 'learning.roadmapStage5Subtitle',
     targetHoursCumulative: 20,
   },
 ];
@@ -197,12 +186,12 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
       ? skills
       : skills.filter((s) => s.category === selectedCategory);
 
-  const categoryLabels: Record<'all' | SkillCategory, { en: string; ar: string }> = {
-    all: { en: 'All Skills', ar: 'كل المهارات' },
-    fundamental: { en: 'Fundamentals', ar: 'الأساسيات' },
-    parking: { en: 'Parking', ar: 'الركن' },
-    traffic: { en: 'Traffic', ar: 'الزحام' },
-    advanced: { en: 'Highway', ar: 'الطرق السريعة' },
+  const categoryLabels: Record<'all' | SkillCategory, TextKey> = {
+    all: 'learning.categoryAllSkills',
+    fundamental: 'learning.categoryFundamentals',
+    parking: 'learning.categoryParking',
+    traffic: 'learning.categoryTraffic',
+    advanced: 'learning.categoryHighway',
   };
 
   if (!packagePass || !packagePass.instructorId) {
@@ -212,18 +201,14 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
           <Lock size={24} color={DREVO_COLORS.cobalt} />
         </View>
         <Text style={styles.lockedTitle}>
-          {isRtl
-            ? 'يبدأ تتبع التقدم بعد اختيار المدرب والدفع'
-            : 'Progress Tracking Unlocks After Driver Selection & Payment'}
+          {translate('common.ui_progress_tracking_unlocks_after_driver_selection')}
         </Text>
         <Text style={styles.lockedDesc}>
-          {isRtl
-            ? 'اختر الباقة والمدرب المناسب وأكمل عملية الدفع أولاً لتفعيل لوحة تقدمك وخريطة المهارات.'
-            : 'Select your coach and complete package payment first to unlock your training hours, skill mastery checklist, and Moroor readiness roadmap.'}
+          {translate('common.ui_select_your_coach_and_complete_package_payment_f')}
         </Text>
         {onOpenBookingTab ? (
           <DrevoButton isRtl={isRtl} onPress={onOpenBookingTab}>
-            {isRtl ? 'اختيار المدرب وإتمام الدفع' : 'Select Coach & Pay'}
+            {translate('common.ui_select_coach_pay')}
           </DrevoButton>
         ) : null}
       </View>
@@ -261,7 +246,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
             </Svg>
             <View style={styles.ringCenter}>
               <Text style={[styles.ringPercent, styles.tabular]}>{readinessPercent}%</Text>
-              <Text style={styles.ringLabel}>{isRtl ? 'الجاهزية' : 'READINESS'}</Text>
+              <Text style={styles.ringLabel}>{translate('common.ui_readiness')}</Text>
             </View>
           </View>
 
@@ -269,26 +254,18 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
             <View style={[styles.heroKickerRow, rtlRow(isRtl)]}>
               <TrendingUp size={15} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.heroKicker, rtlText(isRtl)]}>
-                {isRtl ? 'لوحة تقدم المتدرب وخريطة التعلم' : 'Student Progress & Learning Roadmap'}
+                {translate('common.ui_student_progress_learning_roadmap')}
               </Text>
             </View>
             <Text style={[styles.heroTitle, rtlText(isRtl)]}>
               {hasGraduated
-                ? isRtl
-                  ? 'مبارك! أتممت رحلة التأهيل لاختبار المرور'
-                  : 'Congratulations — License Readiness Achieved'
-                : isRtl
-                ? `أتممت ${completedHours} من أصل ${totalHours} ساعة تدريبية`
-                : `${completedHours} of ${totalHours} Practical Hours Completed`}
+                ? translate('common.ui_congratulations_license_readiness_achieved')
+                : translate('common.ui_value0_of_value1_practical_hours_completed', { value0: String(completedHours), value1: String(totalHours) })}
             </Text>
             <Text style={[styles.heroDesc, rtlText(isRtl)]}>
               {hasGraduated
-                ? isRtl
-                  ? 'يمكنك متابعة الصيانة وخدمة الإنقاذ وكراج سيارتك في منظومة دريفو لايف.'
-                  : 'All curriculum milestones completed. Well done.'
-                : isRtl
-                ? `متبقي ${remainingHours} ساعة و ${Math.max(0, skills.length - masteredCount)} مهارات لإتمام الجاهزية لاختبار المرور.`
-                : `${remainingHours} hrs and ${Math.max(0, skills.length - masteredCount)} skills remaining to official Moroor test readiness.`}
+                ? translate('common.ui_all_curriculum_milestones_completed_well_done')
+                : translate('common.ui_value0_hrs_and_value1_skills_remaining_to_offici', { value0: String(remainingHours), value1: String(Math.max(0, skills.length - masteredCount)) })}
             </Text>
           </View>
         </View>
@@ -302,7 +279,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
               onPress={() => onOpenCalendar()}
               leftIcon={<Calendar size={14} color="#FFFFFF" />}
             >
-              {isRtl ? 'حجز الحصة التالية' : 'Schedule Next Slot'}
+              {translate('common.ui_schedule_next_slot')}
             </DrevoButton>
           ) : !packagePass && onOpenBookingTab ? (
             <DrevoButton
@@ -312,7 +289,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
               onPress={onOpenBookingTab}
               leftIcon={<BookOpen size={14} color="#FFFFFF" />}
             >
-              {isRtl ? 'استعراض الباقات والمدربين' : 'Explore Packages & Coaches'}
+              {translate('common.ui_explore_packages_coaches')}
             </DrevoButton>
           ) : null}
 
@@ -324,7 +301,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
               onPress={onOpenSkillPassport}
               leftIcon={<Award size={14} color={DREVO_COLORS.amberIcon} />}
             >
-              {isRtl ? 'جواز المهارات الرقمي' : 'Skill Passport'}
+              {translate('common.ui_skill_passport')}
             </DrevoButton>
           ) : null}
         </View>
@@ -333,7 +310,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
         <View style={[styles.metricsRow, rtlRow(isRtl)]}>
           <View style={styles.metricTile}>
             <Text style={[styles.metricTileLabel, rtlText(isRtl)]}>
-              {isRtl ? 'الساعات المنجزة' : 'Lesson Hours'}
+              {translate('common.ui_lesson_hours')}
             </Text>
             <View style={[styles.metricValRow, rtlRow(isRtl)]}>
               <Text style={[styles.metricBigVal, styles.tabular]}>{completedHours}</Text>
@@ -346,7 +323,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
 
           <View style={styles.metricTile}>
             <Text style={[styles.metricTileLabel, rtlText(isRtl)]}>
-              {isRtl ? 'المهارات المتقنة' : 'Skills Mastered'}
+              {translate('common.ui_skills_mastered')}
             </Text>
             <View style={[styles.metricValRow, rtlRow(isRtl)]}>
               <Text
@@ -357,13 +334,13 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
               <Text style={[styles.metricSmallDenom, styles.tabular]}>/ {skills.length}</Text>
             </View>
             <Text style={[styles.metricSubNote, styles.tabular, rtlText(isRtl)]}>
-              {isRtl ? `متوسط التقييم ${avgSkillScore}/5` : `Avg score ${avgSkillScore}/5`}
+              {translate('common.ui_avg_score_value0_5', { value0: String(avgSkillScore) })}
             </Text>
           </View>
 
           <View style={styles.metricTile}>
             <Text style={[styles.metricTileLabel, rtlText(isRtl)]}>
-              {isRtl ? 'حصص الباقة' : 'Package Lessons'}
+              {translate('common.ui_package_lessons')}
             </Text>
             <View style={[styles.metricValRow, rtlRow(isRtl)]}>
               <Text style={[styles.metricBigVal, styles.tabular, { color: DREVO_COLORS.cobalt }]}>
@@ -374,9 +351,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
               </Text>
             </View>
             <Text style={[styles.metricSubNote, styles.tabular, rtlText(isRtl)]} numberOfLines={1}>
-              {isRtl
-                ? `${scheduledPkgSessions} مجدولة · ${openPkgSessions} متاحة`
-                : `${scheduledPkgSessions} booked · ${openPkgSessions} open`}
+              {translate('common.ui_value0_booked_value1_open', { value0: String(scheduledPkgSessions), value1: String(openPkgSessions) })}
             </Text>
           </View>
         </View>
@@ -389,18 +364,16 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
             <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
               <Compass size={16} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-                {isRtl ? 'خارطة طريق رحلة التعلم (٥ مراحل)' : '5-Stage Learning Journey Roadmap'}
+                {translate('common.ui_5_stage_learning_journey_roadmap')}
               </Text>
             </View>
             <Text style={[styles.sectionSub, rtlText(isRtl)]}>
-              {isRtl
-                ? 'مسارك المتدرج من التحكم بالسيارة حتى اجتياز اختبار المرور الرسمي'
-                : 'Your structured milestone path from fundamentals to official license readiness'}
+              {translate('common.ui_your_structured_milestone_path_from_fundamentals')}
             </Text>
           </View>
           <Text style={[styles.clearedCount, styles.tabular]}>
             {computedStages.filter((s) => s.state === 'completed').length} / {computedStages.length}{' '}
-            {isRtl ? 'مراحل' : 'cleared'}
+            {translate('common.ui_cleared')}
           </Text>
         </View>
 
@@ -471,7 +444,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <View style={[styles.stageTitleWrap, rtlRow(isRtl)]}>
                           <Text style={[styles.stageTitle, rtlText(isRtl)]}>
-                            {isRtl ? stage.titleAr : stage.titleEn}
+                            {translate(stage.titleKey)}
                           </Text>
                           <Text
                             style={[
@@ -488,20 +461,14 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                           >
                             ·{' '}
                             {stage.state === 'completed'
-                              ? isRtl
-                                ? 'مكتملة'
-                                : 'Completed'
+                              ? translate('common.ui_completed_2')
                               : stage.state === 'active'
-                              ? isRtl
-                                ? 'المرحلة الحالية'
-                                : 'Active Focus'
-                              : isRtl
-                              ? 'قادمة'
-                              : 'Upcoming'}
+                              ? translate('common.ui_active_focus')
+                              : translate('common.ui_upcoming')}
                           </Text>
                         </View>
                         <Text style={[styles.stageSub, rtlText(isRtl)]}>
-                          {isRtl ? stage.subtitleAr : stage.subtitleEn}
+                          {translate(stage.subtitleKey)}
                         </Text>
                       </View>
 
@@ -510,7 +477,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                           {stage.stagePercent}%
                         </Text>
                         <Text style={[styles.stageGoal, styles.tabular]}>
-                          {stage.targetHoursCumulative}h {isRtl ? 'هدف' : 'goal'}
+                          {stage.targetHoursCumulative}h {translate('common.ui_goal')}
                         </Text>
                       </View>
                     </View>
@@ -536,9 +503,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                   {isExpanded && stage.linkedSkills.length > 0 ? (
                     <View style={styles.linkedSkillsCard}>
                       <Text style={[styles.linkedSkillsTitle, rtlText(isRtl)]}>
-                        {isRtl
-                          ? `المهارات المرتبطة بهذه المرحلة (${stage.linkedMastered}/${stage.linkedSkills.length}):`
-                          : `Milestone Skills (${stage.linkedMastered}/${stage.linkedSkills.length} mastered):`}
+                        {translate('common.ui_milestone_skills_value0_value1_mastered', { value0: String(stage.linkedMastered), value1: String(stage.linkedSkills.length) })}
                       </Text>
                       {stage.linkedSkills.map((sk) => (
                         <View key={sk.id} style={[styles.linkedSkillRow, rtlRow(isRtl)]}>
@@ -592,13 +557,11 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
             <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
               <ShieldCheck size={16} color={DREVO_COLORS.emeraldBright} />
               <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-                {isRtl ? 'مصفوفة إتقان مهارات القيادة' : 'Skills Mastery & Proficiency Matrix'}
+                {translate('common.ui_skills_mastery_proficiency_matrix')}
               </Text>
             </View>
             <Text style={[styles.sectionSub, rtlText(isRtl)]}>
-              {isRtl
-                ? 'اضغط على أي مهارة لتحديث حالة الإتقان أو تقييم الكفاءة من ١ إلى ٥'
-                : 'Tap any skill to mark mastery or adjust your 1–5 proficiency score'}
+              {translate('common.ui_tap_any_skill_to_mark_mastery_or_adjust_your_1_5')}
             </Text>
           </View>
 
@@ -622,7 +585,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                       { color: on ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted },
                     ]}
                   >
-                    {isRtl ? categoryLabels[cat].ar : categoryLabels[cat].en}
+                    {translate(categoryLabels[cat])}
                   </Text>
                 </TouchableOpacity>
               );
@@ -658,7 +621,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                       {isRtl ? sk.nameAr : sk.name}
                     </Text>
                     <Text style={[styles.skillCat, rtlText(isRtl)]}>
-                      {isRtl ? categoryLabels[sk.category].ar : categoryLabels[sk.category].en}
+                      {translate(categoryLabels[sk.category])}
                       {sk.lastPracticed ? ` · ${sk.lastPracticed}` : ''}
                     </Text>
                   </View>
@@ -671,18 +634,14 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                   ]}
                 >
                   {sk.mastered
-                    ? isRtl
-                      ? 'متقنة ✓'
-                      : 'Mastered'
-                    : isRtl
-                    ? 'قيد التدريب'
-                    : 'In Training'}
+                    ? translate('common.ui_mastered_2')
+                    : translate('common.ui_in_training')}
                 </Text>
               </View>
 
               <View style={[styles.profRow, rtlRow(isRtl)]}>
                 <Text style={styles.profLabel}>
-                  {isRtl ? 'مستوى التقييم:' : 'Score:'}
+                  {translate('common.ui_score')}
                 </Text>
                 <View style={[styles.profBtns, rtlRow(isRtl)]}>
                   {[1, 2, 3, 4, 5].map((lvl) => {
@@ -735,11 +694,11 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
           <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
             <Layers size={16} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-              {isRtl ? 'الجدول الزمني للحصص العملية' : 'Practical Sessions Timeline'}
+              {translate('common.ui_practical_sessions_timeline')}
             </Text>
           </View>
           <Text style={[styles.timelineCount, styles.tabular]}>
-            {completedPkgSessions}/{packagePass.totalSessions} {isRtl ? 'مكتملة' : 'done'}
+            {completedPkgSessions}/{packagePass.totalSessions} {translate('common.ui_done_2')}
           </Text>
         </View>
 
@@ -800,9 +759,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                       <Text style={[styles.sessWhen, styles.tabular, rtlText(isRtl)]}>
                         {sess.scheduledDate
                           ? `${sess.scheduledDate} · ${sess.scheduledTime || ''}`
-                          : isRtl
-                          ? 'لم يُحدد الموعد بعد'
-                          : 'Slot not scheduled yet'}
+                          : translate('common.ui_slot_not_scheduled_yet')}
                       </Text>
                     </View>
                   </View>
@@ -817,22 +774,16 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                         style={styles.bookTinyBtn}
                       >
                         <Text style={styles.bookTinyBtnText}>
-                          {isRtl ? 'احجز' : 'Book'}
+                          {translate('common.ui_book')}
                         </Text>
                       </TouchableOpacity>
                     ) : (
                       <Text style={styles.sessStatusLabel}>
                         {isConfirmed
-                          ? isRtl
-                            ? 'مؤكدة'
-                            : 'Confirmed'
+                          ? translate('common.ui_confirmed')
                           : sess.status === 'requested'
-                          ? isRtl
-                            ? 'بانتظار التأكيد'
-                            : 'Requested'
-                          : isRtl
-                          ? 'مجدولة'
-                          : 'Scheduled'}
+                          ? translate('common.ui_requested')
+                          : translate('common.ui_scheduled')}
                       </Text>
                     )}
 
@@ -859,7 +810,7 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
                           fill={DREVO_COLORS.amber}
                         />
                         <Text style={styles.rateTinyText}>
-                          {isRtl ? 'تقييم الحصة' : 'Rate Lesson'}
+                          {translate('common.ui_rate_lesson')}
                         </Text>
                       </TouchableOpacity>
                     ) : null}
@@ -872,16 +823,14 @@ export const StudentProgressDashboard: React.FC<StudentProgressDashboardProps> =
           <View style={[styles.activeSessCard, rtlRow(isRtl)]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.activeSessTitle, rtlText(isRtl)]}>
-                {isRtl
-                  ? `حصة نشطة مع ${activeSession.instructorNameAr || activeSession.instructorName}`
-                  : `Active Session with ${activeSession.instructorName}`}
+                {translate('common.ui_active_session_with_value0', { value0: (isRtl) ? String(activeSession.instructorNameAr || activeSession.instructorName) : String(activeSession.instructorName) })}
               </Text>
               <Text style={[styles.activeSessWhen, styles.tabular]}>
                 {activeSession.date} · {activeSession.timeSlot || activeSession.time}
               </Text>
             </View>
             <Text style={styles.activeSessConfirmed}>
-              {isRtl ? 'مؤكدة ✓' : 'Confirmed ✓'}
+              {translate('common.ui_confirmed_2')}
             </Text>
           </View>
         ) : null}

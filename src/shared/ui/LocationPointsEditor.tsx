@@ -4,6 +4,7 @@ import { MapComponent } from './MapComponent';
 import { getNativeLocation } from '@platform/nativeBridge';
 import type { CenterPoint, Coordinates } from '@core/utils/geoDistance';
 import { resolveHubCoordinatesForArea } from '@core/hooks/useStudentLocation';
+import { translate } from '@helpers/translate';
 
 export interface LocationPointsEditorProps {
   title?: string;
@@ -84,15 +85,11 @@ export const LocationPointsEditor: React.FC<LocationPointsEditorProps> = ({
       };
       handleMapCoordinatePick(next);
       setGpsStatus(
-        isRtl
-          ? 'تم تحديد موقعك الحالي بدقة'
-          : 'Snapped to current GPS location'
+        translate('common.snappedToGps')
       );
     } catch {
       setGpsStatus(
-        isRtl
-          ? 'تعذر الوصول للموقع التلقائي — اضغط مباشرة على الخريطة لتحديد الموقع'
-          : 'GPS unavailable — click directly on the map to set pin'
+        translate('common.gpsUnavailableMapPin')
       );
     } finally {
       setIsLocating(false);

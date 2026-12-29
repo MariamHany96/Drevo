@@ -5,6 +5,7 @@ import { canUseAndroidNativeGoogleMaps } from '../core/config/mobileEnv';
 import { calculateHaversineDistance, type CenterPoint, type Coordinates } from '../core/utils/geoDistance';
 import { getNativeLocation, triggerHaptic } from '../services/nativeBridge';
 import { DREVO_COLORS, DREVO_TYPE, rtlRow, rtlText } from '../theme/drevoTheme';
+import { translate } from '../helpers/translate';
 
 // Lazily load react-native-maps only when native map rendering is supported so
 // missing native modules or unconfigured Android Google Maps keys never crash.
@@ -190,7 +191,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
     if (isValidCoord(studentCoordinates)) {
       list.push({
         id: '__student__',
-        label: isRtl ? 'موقعك' : 'You',
+        label: translate('common.ui_you'),
         coords: studentCoordinates,
         isSelected: false,
         kind: 'student',
@@ -413,7 +414,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
                       latitude: studentCoordinates.lat,
                       longitude: studentCoordinates.lng,
                     }}
-                    title={isRtl ? 'موقعك الحالي' : 'Your Location'}
+                    title={translate('common.ui_your_location')}
                     pinColor={DREVO_COLORS.cobalt}
                   />
                 )}
@@ -490,7 +491,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
                 style={[styles.mapChipBtn, rtlRow(isRtl)]}
               >
                 <Crosshair size={14} color={DREVO_COLORS.cobalt} />
-                <Text style={styles.mapChipGpsText}>{isRtl ? 'موقعي الحالي' : 'Use GPS'}</Text>
+                <Text style={styles.mapChipGpsText}>{translate('common.ui_use_gps')}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity accessibilityRole="button"
@@ -499,7 +500,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
               style={[styles.mapChipBtn, rtlRow(isRtl)]}
             >
               <ExternalLink size={14} color={DREVO_COLORS.cobalt} />
-              <Text style={styles.mapChipText}>{isRtl ? 'خرائط جوجل' : 'Google Maps'}</Text>
+              <Text style={styles.mapChipText}>{translate('common.ui_google_maps')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -525,7 +526,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
             <View style={[styles.distBadge, rtlRow(isRtl)]}>
               <Navigation size={13} color={DREVO_COLORS.cobalt} />
               <Text style={styles.distText}>
-                {primaryDistanceKm} {isRtl ? 'كم' : 'km'}
+                {primaryDistanceKm} {translate('common.ui_km')}
               </Text>
             </View>
           ) : editable ? (
@@ -542,11 +543,11 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
             <View style={[styles.pointsTitleRow, rtlRow(isRtl)]}>
               <Compass size={14} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.pointsTitle, rtlText(isRtl)]}>
-                {isRtl ? 'نقطة اللقاء والتدريب (اختر نقطة):' : 'Meeting & pickup point:'}
+                {translate('common.ui_meeting_pickup_point')}
               </Text>
             </View>
             <Text style={styles.pointsCount}>
-              {points.length} {isRtl ? 'نقاط' : 'spots'}
+              {points.length} {translate('common.ui_spots')}
             </Text>
           </View>
 
@@ -595,7 +596,7 @@ export const MapViewCard: React.FC<MapViewCardProps> = ({
                       </Text>
                       {distKm !== null && (
                         <Text style={styles.pointDist}>
-                          {distKm} {isRtl ? 'كم' : 'km'}
+                          {distKm} {translate('common.ui_km')}
                         </Text>
                       )}
                     </View>

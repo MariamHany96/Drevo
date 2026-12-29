@@ -20,6 +20,7 @@ import { Avatar } from '../../components/Avatar';
 import { DrevoModal } from '../../components/DrevoModal';
 import { triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate, type TextKey } from '../../helpers/translate';
 
 interface StudentRatingModalProps {
   isOpen: boolean;
@@ -36,15 +37,15 @@ interface StudentRatingModalProps {
   onRatingSubmitted?: (newRating: number, reviewsCount: number) => void;
 }
 
-const FEEDBACK_TAGS_PRESETS = [
-  { id: 'patient', labelAr: 'صبور وهادئ جداً', labelEn: 'Patient & calm with beginners' },
-  { id: 'moroor', labelAr: 'شرح متميز لاختبار المرور', labelEn: 'Moroor license exam prep' },
-  { id: 'clean_car', labelAr: 'سيارة حديثة ومكيفة ونظيفة', labelEn: 'Modern clean AC vehicle' },
-  { id: 'punctual', labelAr: 'دقة تامة في المواعيد', labelEn: 'Strictly punctual' },
-  { id: 'parallel_park', labelAr: 'إتقان الركن الموازي', labelEn: 'Parallel parking pro' },
-  { id: 'ring_road', labelAr: 'ثقة على الطريق الدائري والمحاور', labelEn: 'Ring road highway confidence' },
-  { id: 'smooth_pedals', labelAr: 'تحكم ناعم في الفرامل والدواسات', labelEn: 'Smooth pedal control' },
-  { id: 'roundabouts', labelAr: 'أولويات الميادين والزحام', labelEn: 'Roundabouts & rush hour maneuvers' },
+const FEEDBACK_TAGS_PRESETS: Array<{ id: string; labelKey: TextKey }> = [
+  { id: 'patient', labelKey: 'common.ui_rating_tag_patient' },
+  { id: 'moroor', labelKey: 'common.ui_rating_tag_moroor' },
+  { id: 'clean_car', labelKey: 'common.ui_rating_tag_clean_car' },
+  { id: 'punctual', labelKey: 'common.ui_rating_tag_punctual' },
+  { id: 'parallel_park', labelKey: 'common.ui_rating_tag_parallel_park' },
+  { id: 'ring_road', labelKey: 'common.ui_rating_tag_ring_road' },
+  { id: 'smooth_pedals', labelKey: 'common.ui_rating_tag_smooth_pedals' },
+  { id: 'roundabouts', labelKey: 'common.ui_rating_tag_roundabouts' },
 ];
 
 export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
@@ -82,35 +83,35 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
     switch (stars) {
       case 5:
         return {
-          text: isRtl ? 'ممتاز وتدريب استثنائي ⭐⭐⭐⭐⭐' : 'Exceptional & Highly Recommended ⭐⭐⭐⭐⭐',
+          text: translate('common.ui_exceptional_highly_recommended'),
           bg: DREVO_COLORS.emeraldSoft,
           fg: DREVO_COLORS.emerald,
           border: DREVO_COLORS.emeraldBorder,
         };
       case 4:
         return {
-          text: isRtl ? 'جيد جداً ومدرب متعاون ⭐⭐⭐⭐' : 'Very Good & Helpful Coach ⭐⭐⭐⭐',
+          text: translate('common.ui_very_good_helpful_coach'),
           bg: DREVO_COLORS.cobaltSoft,
           fg: DREVO_COLORS.cobalt,
           border: DREVO_COLORS.cobaltBorder,
         };
       case 3:
         return {
-          text: isRtl ? 'جيد ومقبول ⭐⭐⭐' : 'Good & Satisfactory ⭐⭐⭐',
+          text: translate('common.ui_good_satisfactory'),
           bg: DREVO_COLORS.amberSoft,
           fg: DREVO_COLORS.amberText,
           border: DREVO_COLORS.amberBorder,
         };
       case 2:
         return {
-          text: isRtl ? 'يحتاج لتحسين أسلوب التدريب ⭐⭐' : 'Needs Improvement ⭐⭐',
+          text: translate('common.ui_needs_improvement'),
           bg: DREVO_COLORS.amberSoft,
           fg: DREVO_COLORS.amberTextDeep,
           border: DREVO_COLORS.amberBorder,
         };
       default:
         return {
-          text: isRtl ? 'غير راضٍ عن تجربة الحصة ⭐' : 'Unsatisfactory Experience ⭐',
+          text: translate('common.ui_unsatisfactory_experience'),
           bg: DREVO_COLORS.crimsonSoft,
           fg: DREVO_COLORS.crimson,
           border: DREVO_COLORS.crimsonBorder,
@@ -127,10 +128,10 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
       const studentDisplayName =
         reviewerName.trim() ||
         defaultStudentName.trim() ||
-        (isRtl ? 'متدرب معتمد' : 'Verified Student');
+        (translate('common.ui_verified_student'));
       const resolvedTagTexts = selectedTagIds.map((id) => {
         const found = FEEDBACK_TAGS_PRESETS.find((t) => t.id === id);
-        return found ? (isRtl ? found.labelAr : found.labelEn) : id;
+        return found ? translate(found.labelKey) : id;
       });
       const res = await ApiService.submitInstructorRating(instructorId, {
         sessionId: sessionId || `sess-${Date.now()}`,
@@ -167,7 +168,7 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
       }
     } catch {
       setSubmitError(
-        isRtl ? 'تعذر حفظ التقييم حالياً، حاول مرة أخرى.' : 'Failed to save rating. Please try again.'
+        translate('common.ui_failed_to_save_rating_please_try_again')
       );
     } finally {
       setIsSubmitting(false);
@@ -181,15 +182,11 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
       isRtl={isRtl}
       title={
         sessionNumber
-          ? isRtl
-            ? `تقييم الحصة #${sessionNumber} مع المدرب`
-            : `Rate Lesson #${sessionNumber}`
-          : isRtl
-          ? 'تقييم تجربة الحصة مع المدرب'
-          : 'Rate Your Driving Lesson'
+          ? translate('common.ui_rate_lesson_value0', { value0: String(sessionNumber) })
+          : translate('common.ui_rate_your_driving_lesson')
       }
       subtitle={
-        isRtl ? 'تقييم موثق بناءً على الحصة المحجوزة' : 'Verified per-lesson student feedback'
+        translate('common.ui_verified_per_lesson_student_feedback')
       }
     >
       {submitted ? (
@@ -198,12 +195,10 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
             <Check size={34} color={DREVO_COLORS.emeraldBright} strokeWidth={3} />
           </View>
           <Text style={styles.submittedTitle}>
-            {isRtl ? 'شكراً لتقييمك الصادق!' : 'Thank you for your rating!'}
+            {translate('common.ui_thank_you_for_your_rating')}
           </Text>
           <Text style={styles.submittedDesc}>
-            {isRtl
-              ? 'تم تسجيل تقييمك في قاعدة البيانات وتحديث معدل الكابتن بنجاح. رأيك يساعد مجتمع المتدربين!'
-              : 'Your feedback was saved and coach rating updated in real-time.'}
+            {translate('common.ui_your_feedback_was_saved_and_coach_rating_updated')}
           </Text>
           <View style={[styles.starsTinyRow, rtlRow(isRtl)]}>
             {[1, 2, 3, 4, 5].map((s) => (
@@ -223,15 +218,13 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
             <Avatar src={instructorAvatar} name={instructorName} size="md" verified ring />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[styles.certifiedTag, rtlText(isRtl)]}>
-                {isRtl ? 'المدرب المعتمد' : 'Certified Coach'}
+                {translate('common.ui_certified_coach_2')}
               </Text>
               <Text style={[styles.coachName, rtlText(isRtl)]} numberOfLines={1}>
                 {instructorName}
               </Text>
               <Text style={[styles.coachHint, rtlText(isRtl)]} numberOfLines={1}>
-                {isRtl
-                  ? 'التقييم يساهم في مكافأة الكباتن المتميزين وضمان أعلى معايير الأمان'
-                  : 'Helps reward top coaches & maintain safety standards'}
+                {translate('common.ui_helps_reward_top_coaches_maintain_safety_standar')}
               </Text>
             </View>
           </View>
@@ -239,7 +232,7 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
           {/* Star Selector */}
           <View style={styles.starBox}>
             <Text style={styles.starBoxLabel}>
-              {isRtl ? 'كم نجمة تعطي أداء الحصة التدريبية؟' : 'How would you rate this driving lesson?'}
+              {translate('common.ui_how_would_you_rate_this_driving_lesson')}
             </Text>
 
             <View style={[styles.starsRow, rtlRow(isRtl)]}>
@@ -282,13 +275,13 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
             <View style={[styles.labelIconRow, rtlRow(isRtl)]}>
               <User size={14} color={DREVO_COLORS.cobalt} />
               <Text style={styles.fieldLabel}>
-                {isRtl ? 'اسم المتدرب (يظهر في التقييم العام):' : 'Your Student Display Name:'}
+                {translate('common.ui_your_student_display_name')}
               </Text>
             </View>
             <TextInput
               value={reviewerName}
               onChangeText={setReviewerName}
-              placeholder={defaultStudentName || (isRtl ? 'مثال: زياد مصطفى' : 'e.g. Ziad Mostafa')}
+              placeholder={defaultStudentName || (translate('common.ui_e_g_ziad_mostafa'))}
               placeholderTextColor="#6B7189"
               style={[styles.textInput, rtlText(isRtl)]}
             />
@@ -299,12 +292,12 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
             <View style={[styles.labelIconRow, rtlRow(isRtl)]}>
               <Sparkles size={14} color={DREVO_COLORS.cobalt} />
               <Text style={styles.fieldLabel}>
-                {isRtl ? 'ما الذي ميز أسلوب الكابتن في الحصة؟' : 'What stood out in this session?'}
+                {translate('common.ui_what_stood_out_in_this_session')}
               </Text>
             </View>
             <View style={[styles.tagsWrap, rtlRow(isRtl)]}>
               {FEEDBACK_TAGS_PRESETS.map((tag) => {
-                const tagText = isRtl ? tag.labelAr : tag.labelEn;
+                const tagText = translate(tag.labelKey);
                 const isSelected = selectedTagIds.includes(tag.id);
                 return (
                   <TouchableOpacity accessibilityRole="button"
@@ -329,7 +322,7 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
               <View style={[styles.labelIconRow, rtlRow(isRtl)]}>
                 <MessageSquare size={14} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.fieldLabel}>
-                  {isRtl ? 'رأيك وملاحظاتك للكابتن (اختياري):' : 'Detailed feedback / review comments:'}
+                  {translate('common.ui_detailed_feedback_review_comments')}
                 </Text>
               </View>
               <Text style={styles.counterText}>{comment.length}/300</Text>
@@ -340,9 +333,7 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
               value={comment}
               onChangeText={(txt: string) => setComment(txt.slice(0, 300))}
               placeholder={
-                isRtl
-                  ? 'مثال: الكابتن كان هادئاً جداً وساعدني في تخطي الخوف تماماً من الطريق الدائري والميادين المزدحمة...'
-                  : 'Example: Coach was very calm and helped me master highway merging and parallel parking...'
+                translate('common.ui_example_coach_was_very_calm_and_helped_me_master')
               }
               placeholderTextColor="#6B7189"
               style={[styles.commentArea, rtlText(isRtl)]}
@@ -373,12 +364,8 @@ export const StudentRatingModal: React.FC<StudentRatingModalProps> = ({
             )}
             <Text style={styles.submitBtnText}>
               {isSubmitting
-                ? isRtl
-                  ? 'جاري حفظ التقييم وحساب المعدل...'
-                  : 'Saving rating to database...'
-                : isRtl
-                ? 'اعتماد وإرسال التقييم'
-                : 'Submit Review & Rating'}
+                ? translate('common.ui_saving_rating_to_database')
+                : translate('common.ui_submit_review_rating')}
             </Text>
           </TouchableOpacity>
         </View>

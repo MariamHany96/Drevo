@@ -33,6 +33,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export const CareDiagnosticsScreen: React.FC<{
   onSelectWarningLight: (wl: WarningLight) => void;
@@ -70,17 +71,15 @@ export const CareDiagnosticsScreen: React.FC<{
           <DrevoLogo variant="light" size="xs" />
           <View style={[styles.badgeWrap, rtlRow(isRtl)]}>
             <Wrench size={14} color={DREVO_COLORS.amber} />
-            <Text style={styles.badgeText}>{isRtl ? 'دريفو كير' : 'Drevo Care'}</Text>
+            <Text style={styles.badgeText}>{translate('common.ui_drevo_care')}</Text>
           </View>
         </View>
 
         <Text style={[styles.heroTitle, rtlText(isRtl)]}>
-          {isRtl ? 'دليل إشارات التابلوه والصيانة الدورية' : 'Dashboard Warnings & Service Guide'}
+          {translate('common.ui_dashboard_warnings_service_guide')}
         </Text>
         <Text style={[styles.heroSubtitle, rtlText(isRtl)]}>
-          {isRtl
-            ? 'محرك بحث متطور للمبات الأعطال، جدول صيانات الكيلومترات، ومراكز الخدمة المعتمدة في مصر.'
-            : 'Look up warning lights instantly, review mileage service intervals, and book vetted repair shops.'}
+          {translate('common.ui_look_up_warning_lights_instantly_review_mileage')}
         </Text>
 
         <View style={styles.searchWrap}>
@@ -88,9 +87,7 @@ export const CareDiagnosticsScreen: React.FC<{
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={
-              isRtl
-                ? 'ابحث باسم اللمبة أو الكود (مثال: محرك، زيت، ABS)...'
-                : 'Search by light name, symptom or code (e.g. Engine, Oil, ABS)...'
+              translate('common.ui_search_by_light_name_symptom_or_code_e_g_engine')
             }
             isRtl={isRtl}
           />
@@ -111,9 +108,9 @@ export const CareDiagnosticsScreen: React.FC<{
         {/* Segmented Section Navigation */}
         <View style={styles.segmentWrap}>
           {[
-            { id: 'lights' as const, en: 'Warning Lights', ar: 'إشارات التابلوه' },
-            { id: 'schedule' as const, en: 'Maintenance', ar: 'جدول الصيانات' },
-            { id: 'centers' as const, en: 'Service Centers', ar: 'مراكز الصيانة' },
+            { id: 'lights' as const, labelKey: 'common.ui_care_warning_lights' as const },
+            { id: 'schedule' as const, labelKey: 'common.ui_care_maintenance' as const },
+            { id: 'centers' as const, labelKey: 'common.ui_care_service_centers' as const },
           ].map((tab) => {
             const isSelected = activeTab === tab.id;
             return (
@@ -133,7 +130,7 @@ export const CareDiagnosticsScreen: React.FC<{
                   ]}
                   numberOfLines={1}
                 >
-                  {isRtl ? tab.ar : tab.en}
+                  {translate(tab.labelKey)}
                 </Text>
               </TouchableOpacity>
             );
@@ -150,7 +147,7 @@ export const CareDiagnosticsScreen: React.FC<{
               contentContainerStyle={[styles.severityScroll, rtlRow(isRtl)]}
             >
               <Text style={[styles.filterLabel, rtlText(isRtl)]}>
-                {isRtl ? 'درجة الخطورة:' : 'Severity:'}
+                {translate('common.ui_severity')}
               </Text>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => setSelectedSeverity('all')}
@@ -165,7 +162,7 @@ export const CareDiagnosticsScreen: React.FC<{
                     selectedSeverity === 'all' && styles.filterPillTextActive,
                   ]}
                 >
-                  {isRtl ? 'الكل' : 'All'}
+                  {translate('common.ui_all')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
@@ -181,7 +178,7 @@ export const CareDiagnosticsScreen: React.FC<{
                     selectedSeverity === 'red' ? styles.filterPillTextRedActive : styles.filterPillTextRed,
                   ]}
                 >
-                  {isRtl ? 'أحمر (توقف فوري)' : 'Red (Critical Stop)'}
+                  {translate('common.ui_red_critical_stop')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
@@ -197,7 +194,7 @@ export const CareDiagnosticsScreen: React.FC<{
                     selectedSeverity === 'yellow' ? styles.filterPillTextAmberActive : styles.filterPillTextAmber,
                   ]}
                 >
-                  {isRtl ? 'أصفر (تحذير)' : 'Yellow (Caution)'}
+                  {translate('common.ui_yellow_caution')}
                 </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -206,12 +203,10 @@ export const CareDiagnosticsScreen: React.FC<{
               <View style={styles.emptyCard}>
                 <Search size={32} color={DREVO_COLORS.inkMuted} />
                 <Text style={styles.emptyTitle}>
-                  {isRtl ? 'لم يتم العثور على إشارة مطابقة' : 'No Matching Warning Lights'}
+                  {translate('common.ui_no_matching_warning_lights')}
                 </Text>
                 <Text style={styles.emptyDesc}>
-                  {isRtl
-                    ? 'جرب مسح كلمة البحث أو اختيار كل درجات الخطورة لعرض كافة إشارات التابلوه.'
-                    : 'Try clearing your search query or switching the severity filter.'}
+                  {translate('common.ui_try_clearing_your_search_query_or_switching_the')}
                 </Text>
                 <DrevoButton
                   size="sm"
@@ -221,7 +216,7 @@ export const CareDiagnosticsScreen: React.FC<{
                     setSelectedSeverity('all');
                   }}
                 >
-                  {isRtl ? 'إعادة ضبط البحث' : 'Reset Filters'}
+                  {translate('common.ui_reset_filters')}
                 </DrevoButton>
               </View>
             ) : (
@@ -262,12 +257,8 @@ export const CareDiagnosticsScreen: React.FC<{
                             ]}
                           >
                             {light.safeToDrive
-                              ? isRtl
-                                ? 'قيادة بحذر إلى المركز'
-                                : 'Drivable with caution'
-                              : isRtl
-                              ? 'توقف فوري واطلب ونش'
-                              : 'Immediate Stop & Tow'}
+                              ? translate('common.ui_drivable_with_caution')
+                              : translate('common.ui_immediate_stop_tow')}
                           </Text>
                           <Text style={styles.metaDot}>·</Text>
                           <Text style={styles.metaCategory}>
@@ -292,12 +283,10 @@ export const CareDiagnosticsScreen: React.FC<{
           <View style={styles.tabContent}>
             <View style={styles.guideBanner}>
               <Text style={[styles.guideTitle, rtlText(isRtl)]}>
-                {isRtl ? 'جدول الكيلومترات المعتمد في مصر:' : 'Egypt Periodic Maintenance Guidelines:'}
+                {translate('common.ui_egypt_periodic_maintenance_guidelines')}
               </Text>
               <Text style={[styles.guideSubtitle, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'مراعي للحرارة العالية صيفاً، وزحام إشارات القاهرة الكبرى، وأتربة الطرق السريعة.'
-                  : 'Optimized for high summer temperatures, Cairo stop-and-go traffic, and desert air filtration.'}
+                {translate('common.ui_optimized_for_high_summer_temperatures_cairo_sto')}
               </Text>
             </View>
 
@@ -308,7 +297,7 @@ export const CareDiagnosticsScreen: React.FC<{
                     <View style={styles.scheduleTitleWrap}>
                       <Text style={[styles.scheduleKm, rtlText(isRtl)]}>
                         {item.intervalKm.toLocaleString()}{' '}
-                        {isRtl ? 'كم · صيانة دورية' : 'KM MILESTONE'}
+                        {translate('common.ui_km_milestone')}
                       </Text>
                       <Text style={[styles.scheduleTitle, rtlText(isRtl)]}>
                         {isRtl ? item.titleAr : item.title}
@@ -319,7 +308,7 @@ export const CareDiagnosticsScreen: React.FC<{
                         ~{item.estimatedCostEgp.toLocaleString()}
                       </Text>
                       <Text style={styles.schedulePriceSub}>
-                        {isRtl ? 'ج.م تقديري' : 'EGP est.'}
+                        {translate('common.ui_egp_est')}
                       </Text>
                     </View>
                   </View>
@@ -361,7 +350,7 @@ export const CareDiagnosticsScreen: React.FC<{
                         </Text>
                         {sc.verifiedPartner && (
                           <Text style={styles.verifiedTag}>
-                            · ✓ {isRtl ? 'معتمد' : 'Verified'}
+                            · ✓ {translate('common.ui_verified_2')}
                           </Text>
                         )}
                       </View>
@@ -387,7 +376,7 @@ export const CareDiagnosticsScreen: React.FC<{
                         <Text style={styles.servicePillText}>
                           {isRtl ? srv.serviceNameAr : srv.serviceName} ·{' '}
                           <Text style={styles.servicePillPrice}>
-                            {srv.priceEgp} {isRtl ? 'ج.م' : 'EGP'}
+                            {srv.priceEgp} {translate('common.ui_egp')}
                           </Text>
                         </Text>
                       </View>
@@ -407,7 +396,7 @@ export const CareDiagnosticsScreen: React.FC<{
                       onPress={() => onSelectServiceCenter(sc)}
                       leftIcon={<Calendar size={14} color="#FFFFFF" />}
                     >
-                      {isRtl ? 'حجز موعد' : 'Book Appointment'}
+                      {translate('common.ui_book_appointment')}
                     </DrevoButton>
                   </View>
                 </View>

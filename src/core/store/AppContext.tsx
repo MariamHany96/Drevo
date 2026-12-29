@@ -68,7 +68,8 @@ import {
 } from '@platform/nativeBridge';
 import { getDeviceToken, initFcmPush } from '@platform/fcmClient';
 import { openNotificationStream } from '@platform/liveNotifications';
-import { setTextLanguage } from '@helpers/translate';
+import { setTextLanguage, translate } from '@helpers/translate';
+import { applyDocumentLanguage, normalizeLanguage, LANGUAGE_STORAGE_KEY } from '@i18n';
 
 export interface BookingPreferences {
   selectedDateIso: string | 'all';
@@ -433,7 +434,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (typeof window !== 'undefined') {
       try {
         const saved = window.localStorage.getItem('drivemate_lang');
-        if (saved === 'ar' || saved === 'en') return saved;
+        return normalizeLanguage(saved);
       } catch {
         // Ignore storage access errors
       }
@@ -560,7 +561,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           prev.map((p) => (p.id === pkg.id ? ({ ...p, ...pkg } as CoursePackage) : p))
         );
         setShowBookingSuccessToast(
-          language === 'ar' ? 'تم تحديث الباقة وتعديل السعر بنجاح' : 'Package & pricing updated successfully'
+          translate('common.packageUpdated')
         );
         return true;
       }
@@ -586,7 +587,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
         setPackages((prev) => [...prev, newPkg]);
         setShowBookingSuccessToast(
-          language === 'ar' ? 'تم إنشاء الباقة الجديدة وإضافتها للمنظومة' : 'New package created successfully'
+          translate('common.packageCreated')
         );
         return true;
       }
@@ -599,7 +600,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (ok) {
       setPackages((prev) => prev.filter((p) => p.id !== id));
       setShowBookingSuccessToast(
-        language === 'ar' ? 'تم حذف الباقة بنجاح' : 'Package removed successfully'
+        translate('common.packageDeleted')
       );
       return true;
     }
@@ -1034,15 +1035,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Sync RTL attribute on body/html, page title & persist native language preference
   useEffect(() => {
-    const dir = isRtl ? 'rtl' : 'ltr';
-    document.documentElement.dir = dir;
-    document.documentElement.lang = language;
-    document.body.dir = dir;
-    document.body.lang = language;
-    document.title = isRtl
-      ? 'دريفو - منظومة تعليم القيادة وخدمات السيارات'
-      : 'Drevo - Driving School & Automotive Life Ecosystem';
-    storageSet('drivemate_lang', language);
+    applyDocumentLanguage(language);
+    document.title = translate('common.pageTitle');
+    storageSet(LANGUAGE_STORAGE_KEY, language);
   }, [isRtl, language]);
 
   // Notification toast timeout
@@ -1102,16 +1097,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   useEffect(() => onSessionEnded(() => {
     showWelcome();
-    setShowBookingSuccessToast(languageRef.current === 'ar' ? 'انتهت الجلسة. سجّل الدخول مرة أخرى.' : 'Your session ended. Please sign in again.');
+    setShowBookingSuccessToast(translate('common.sessionEnded'));
   }), []);
 
 
   useEffect(() => {
     initNativeShell();
-    storageGet('drivemate_lang').then((savedLang) => {
-      if (savedLang === 'ar' || savedLang === 'en') {
-        setLanguage(savedLang);
-      }
+    storageGet(LANGUAGE_STORAGE_KEY).then((savedLang) => {
+      setLanguage(normalizeLanguage(savedLang));
     });
     void storageSet('drivemate_face_id_phone', ''); // older versions kept a phone number here
     const splashTimer = window.setTimeout(() => {
@@ -1241,18 +1234,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: `resc-${Date.now().toString().slice(-4)}`,
       serviceType,
       status: 'en_route',
-      requesterName: studentProfile.name || (language === 'ar' ? 'متدرب' : 'Student Learner'),
+      requesterName: studentProfile.name || translate('common.learner'),
       requesterPhone: studentProfile.phone,
       locationAddress: customLocation || 'Ring Road Near Cairo Festival City (New Cairo Exit)',
       locationAddressAr: customLocation || 'الطريق الدائري بالقرب من كايرو فستيفال سيتي (مخرج التجمع)',
-      driverName: language === 'ar' ? 'محمد «أبو علي» الجزار' : 'Mohamed "Abu Ali" El-Gazzar',
+      driverName: translate('common.rescueDriverName'),
       driverPhone: '+20 102 994 4892',
       driverRating: 4.98,
       truckPlate: 'ط ر ق ٥٨٩٢',
-      truckModel: language === 'ar' ? 'إيسوزو ونش إنقاذ هيدروليك ٢٠٢٤' : 'Isuzu NPR Hydraulic Flatbed 2024',
+      truckModel: translate('common.rescueTruckModel'),
       etaMinutes: 14,
       costEgp: costMap[serviceType] || 350,
-      createdAt: language === 'ar' ? 'الآن' : 'Just now',
+      createdAt: translate('common.justNow'),
       lat: gpsInfo?.lat || 30.0195,
       lng: gpsInfo?.lng || 31.4285,
       accuracyMeters: gpsInfo?.accuracyMeters || 12,
@@ -1270,7 +1263,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const cancelRescue = () => {
     setActiveRescue(null);
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم إلغاء طلب الإنقاذ.' : 'Emergency rescue request cancelled.'
+      translate('common.rescueCancelled')
     );
   };
 
@@ -1338,10 +1331,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (ok) await refreshAccount();
     setShowBookingSuccessToast(
       !ok
-        ? (language === 'ar' ? 'تعذر حفظ القرار. حدّث الصفحة وحاول مرة أخرى.' : 'The decision was not saved. Refresh and try again.')
+        ? translate('common.rescueDecisionSaveFailed')
         : action === 'refund'
-        ? (language === 'ar' ? 'تم قبول الاسترداد. أكمل التحويل من قسم المرتجعات.' : 'Refund approved. Complete the transfer in the refunds list.')
-        : (language === 'ar' ? 'تم رفض الشكوى.' : 'Complaint dismissed.')
+        ? translate('common.refundApproved')
+        : translate('common.complaintDismissed')
     );
   };
 
@@ -1365,7 +1358,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const requestDocsInstructor = async (instructorId: string, note?: string) => {
     const instructor = pendingInstructors.find((i) => i.id === instructorId);
     if (!instructor) return;
-    const adminNote = note || (language === 'ar' ? 'مطلوب استكمال مستندات: يرجى رفع صورة واضحة لشهادة فحص الدواسات المزدوجة أو الفيش الجنائي.' : 'Documents requested: Please upload dual-control pedal inspection certificate or criminal check.');
+    const adminNote = note || translate('common.documentsRequested');
     await ApiService.updateInstructorStatus(instructorId, 'docs_requested', false, adminNote);
     const updated = { ...instructor, status: 'docs_requested' as const, adminNotes: adminNote };
     setPendingInstructors((prev) => prev.map((i) => (i.id === instructorId ? updated : i)));
@@ -1383,7 +1376,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPendingInstructors((prev) => prev.filter((i) => i.id !== instructorId));
     await ApiService.updateInstructorStatus(instructorId, 'suspended', false);
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم رفض طلب الانضمام وتحديث السجل بقاعدة البيانات.' : 'Instructor application rejected.'
+      translate('common.applicationRejected')
     );
   };
 

@@ -99,6 +99,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 type CoachTab = 'requests' | 'schedule' | 'grading' | 'wallet' | 'media' | 'credentials';
 
@@ -195,16 +196,13 @@ export const InstructorDashboardScreen: React.FC = () => {
         await Promise.all([loadTrainerDirectoryAndAssignments(), refreshAllDataFromDb()]);
         setShowBookingSuccessToast(
           action === 'accept'
-            ? isRtl
-              ? `تم قبول طلب (${req.studentName}) وإظهار ملفك ومواعيدك للطالب فوراً!`
-              : `Accepted request from ${req.studentName} — your profile & slots are now live!`
-            : isRtl
-            ? `تم الاعتذار عن طلب (${req.studentName}).`
-            : `Declined request from ${req.studentName}.`
+            ? translate('common.ui_accepted_request_from_value0_your_profile_slots', { value0: String(req.studentName) })
+            : translate('common.ui_declined_request_from_value0', { value0: String(req.studentName) })
         );
       } else {
         setShowBookingSuccessToast(
-          isRtl ? res.errorAr || res.error || 'تعذر تنفيذ الإجراء' : res.error || 'Action failed'
+          (isRtl ? res.errorAr || res.error : res.error) ||
+            translate('common.ui_action_failed')
         );
       }
     } finally {
@@ -226,12 +224,8 @@ export const InstructorDashboardScreen: React.FC = () => {
         await Promise.all([loadTrainerDirectoryAndAssignments(), refreshAllDataFromDb()]);
         setShowBookingSuccessToast(
           action === 'confirm'
-            ? isRtl
-              ? `تم تأكيد موعد الحصة #${item.sessionNumber} (${item.date} · ${item.timeSlot})!`
-              : `Confirmed Lesson #${item.sessionNumber} (${item.date} · ${item.timeSlot})!`
-            : isRtl
-            ? `تم الاعتذار عن الحصة #${item.sessionNumber} وإشعار الطالب باختيار موعد آخر.`
-            : `Declined Lesson #${item.sessionNumber}; student notified to pick another slot.`
+            ? translate('common.ui_confirmed_lesson_value0_value1_value2', { value0: String(item.sessionNumber), value1: String(item.date), value2: String(item.timeSlot) })
+            : translate('common.ui_declined_lesson_value0_student_notified_to_pick', { value0: String(item.sessionNumber) })
         );
       } else {
         setShowBookingSuccessToast(res.error || 'Failed to respond to slot request.');
@@ -434,13 +428,11 @@ export const InstructorDashboardScreen: React.FC = () => {
         }));
         await refreshAllDataFromDb();
         setShowBookingSuccessToast(
-          isRtl
-            ? 'تم حفظ فترات عملك وتحديث ظهورك في فلتر الطلاب بنجاح!'
-            : 'Weekly shift availability saved & synced for students!'
+          translate('common.ui_weekly_shift_availability_saved_synced_for_stude')
         );
       } else {
         setShowBookingSuccessToast(
-          isRtl ? 'تعذر حفظ الجدول، يرجى المحاولة مرة أخرى' : 'Could not save schedule, please try again'
+          translate('common.ui_could_not_save_schedule_please_try_again')
         );
       }
     } finally {
@@ -478,7 +470,8 @@ export const InstructorDashboardScreen: React.FC = () => {
       const modelCheck = validateVehicleModel(profileEditForm.vehicleModel);
       if (!modelCheck.valid) {
         setProfileEditError(
-          isRtl ? modelCheck.errorAr || 'موديل السيارة غير صالح' : modelCheck.errorEn || 'Invalid vehicle model'
+          (isRtl ? modelCheck.errorAr : modelCheck.errorEn) ||
+            translate('common.ui_invalid_vehicle_model')
         );
         return;
       }
@@ -492,7 +485,8 @@ export const InstructorDashboardScreen: React.FC = () => {
       });
       if (!bioCheck.valid) {
         setProfileEditError(
-          isRtl ? bioCheck.errorAr || 'النص غير صالح' : bioCheck.errorEn || 'Invalid bio text'
+          (isRtl ? bioCheck.errorAr : bioCheck.errorEn) ||
+            translate('common.ui_invalid_bio_text')
         );
         return;
       }
@@ -504,7 +498,8 @@ export const InstructorDashboardScreen: React.FC = () => {
       );
       if (!coordCheck.valid) {
         setProfileEditError(
-          isRtl ? coordCheck.errorAr || 'الإحداثيات خارج نطاق مصر' : coordCheck.errorEn || 'Coordinates must be inside Egypt'
+          (isRtl ? coordCheck.errorAr : coordCheck.errorEn) ||
+            translate('common.ui_coordinates_must_be_inside_egypt')
         );
         return;
       }
@@ -542,13 +537,12 @@ export const InstructorDashboardScreen: React.FC = () => {
         await refreshAllDataFromDb();
         setShowEditProfileModal(false);
         setShowBookingSuccessToast(
-          isRtl
-            ? 'تم حفظ شعار الكابتن وموقع الخدمة وتحديثها في تطبيق المتدرب!'
-            : 'Driver logo, location & vehicle info saved & synced to customers!'
+          translate('common.ui_driver_logo_location_vehicle_info_saved_synced_t')
         );
       } else {
         setProfileEditError(
-          isRtl ? res.errorAr || res.error || 'تعذر حفظ التعديلات' : res.error || 'Failed to save changes'
+          (isRtl ? res.errorAr || res.error : res.error) ||
+            translate('common.ui_failed_to_save_changes')
         );
       }
     } finally {
@@ -595,9 +589,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         });
         await refreshAllDataFromDb();
         setShowBookingSuccessToast(
-          isRtl
-            ? 'تمت إضافة فيديو الشرح وحفظه بملف الكابتن بنجاح!'
-            : 'Video reel added & published to customer profile!'
+          translate('common.ui_video_reel_added_published_to_customer_profile')
         );
       } else {
         const currentPhotos =
@@ -618,7 +610,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         });
         await refreshAllDataFromDb();
         setShowBookingSuccessToast(
-          isRtl ? 'تمت إضافة صورة السيارة لملف الكابتن بنجاح!' : 'Vehicle photo added!'
+          translate('common.ui_vehicle_photo_added')
         );
       }
 
@@ -644,7 +636,7 @@ export const InstructorDashboardScreen: React.FC = () => {
       imageUrls: updatedPhotos,
     });
     await refreshAllDataFromDb();
-    setShowBookingSuccessToast(isRtl ? 'تم حذف الصورة من المعرض' : 'Photo removed from gallery');
+    setShowBookingSuccessToast(translate('common.ui_photo_removed_from_gallery'));
   };
 
   const handleRemoveReel = async (reelId: string) => {
@@ -657,7 +649,7 @@ export const InstructorDashboardScreen: React.FC = () => {
       videoLinks,
     });
     await refreshAllDataFromDb();
-    setShowBookingSuccessToast(isRtl ? 'تم حذف الفيديو من المعرض' : 'Video reel removed');
+    setShowBookingSuccessToast(translate('common.ui_video_reel_removed'));
   };
 
   const handleConfirmResubmit = async () => {
@@ -676,9 +668,7 @@ export const InstructorDashboardScreen: React.FC = () => {
       if (ok) {
         setInstructorProfile((prev) => ({ ...prev, status: 'pending', adminNotes: noteToSend }));
         setShowBookingSuccessToast(
-          isRtl
-            ? 'تم رفع المستند بنجاح وتحديث حالة الطلب إلى قيد المراجعة الإدارية!'
-            : 'Document re-uploaded successfully and sent for audit!'
+          translate('common.ui_document_re_uploaded_successfully_and_sent_for_a')
         );
         setShowResubmitModal(false);
         setResubmitNote('');
@@ -800,7 +790,7 @@ export const InstructorDashboardScreen: React.FC = () => {
           <View style={[styles.topBar, rtlRow(isRtl)]}>
             <View style={[styles.brandCluster, rtlRow(isRtl)]}>
               <DrevoLogo variant="light" size="xs" isRtl={isRtl} />
-              <Text style={styles.roleTag}>· {isRtl ? 'الكابتن' : 'Coach'}</Text>
+              <Text style={styles.roleTag}>· {translate('common.ui_coach')}</Text>
             </View>
             <View style={[styles.utilityRow, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -818,7 +808,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                 style={[styles.switchPill, rtlRow(isRtl)]}
               >
                 <User size={14} color="#FFFFFF" />
-                <Text style={styles.switchPillText}>{isRtl ? 'حسابي' : 'Account'}</Text>
+                <Text style={styles.switchPillText}>{translate('common.ui_account')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -845,17 +835,17 @@ export const InstructorDashboardScreen: React.FC = () => {
                     : instructorProfile.name || 'Drevo Coach'}
                 </Text>
                 {instructorProfile.status === 'active' && Boolean(instructorProfile.verified) ? (
-                  <Text style={styles.statusVerified}>✓ {isRtl ? 'معتمد' : 'Verified'}</Text>
+                  <Text style={styles.statusVerified}>✓ {translate('common.ui_verified_2')}</Text>
                 ) : instructorProfile.status === 'docs_requested' ? (
-                  <Text style={styles.statusDocs}>· {isRtl ? 'استكمال أوراق' : 'Docs Req'}</Text>
+                  <Text style={styles.statusDocs}>· {translate('common.ui_docs_req')}</Text>
                 ) : (
-                  <Text style={styles.statusReview}>· {isRtl ? 'قيد المراجعة' : 'Review'}</Text>
+                  <Text style={styles.statusReview}>· {translate('common.ui_review')}</Text>
                 )}
               </View>
 
               <Text style={[styles.heroSub, rtlText(isRtl)]}>
                 {instructorProfile.vehicleModel ||
-                  (isRtl ? 'سيارة تدريب بدواسات مزدوجة' : 'Dual-Control Vehicle')}{' '}
+                  (translate('common.ui_dual_control_vehicle'))}{' '}
                 ·{' '}
                 {isRtl
                   ? resolveAreaBilingualLabels(
@@ -873,17 +863,17 @@ export const InstructorDashboardScreen: React.FC = () => {
                 >
                   <Star size={13} color={DREVO_COLORS.amber} fill={DREVO_COLORS.amber} />
                   <Text style={styles.ratingText}>
-                    {instructorProfile.rating || (isRtl ? 'جديد' : 'New')} ({instructorProfile.reviewsCount}{' '}
-                    {isRtl ? 'تقييم' : 'reviews'})
+                    {instructorProfile.rating || (translate('common.ui_new'))} ({instructorProfile.reviewsCount}{' '}
+                    {translate('common.ui_reviews')})
                   </Text>
                 </TouchableOpacity>
                 <Text style={styles.metricSep}>·</Text>
                 <Text style={styles.metricText}>
-                  {instructorEarnings.completedCount} {isRtl ? 'حصة' : 'lessons'}
+                  {instructorEarnings.completedCount} {translate('common.ui_lessons')}
                 </Text>
                 <Text style={styles.metricSep}>·</Text>
                 <Text style={styles.metricPass}>
-                  {instructorEarnings.completedCount} {isRtl ? 'حصة' : 'lessons'}
+                  {instructorEarnings.completedCount} {translate('common.ui_lessons')}
                 </Text>
                 <View style={[styles.durationChip, rtlRow(isRtl)]}>
                   <Clock size={11} color="#FFFFFF" />
@@ -916,10 +906,10 @@ export const InstructorDashboardScreen: React.FC = () => {
                 </View>
                 <View style={styles.flex1}>
                   <Text style={[styles.onlineTitle, rtlText(isRtl)]}>
-                    {isBookable ? (isRtl ? 'حسابك نشط' : 'Your account is active') : isRtl ? 'حسابك قيد المراجعة' : 'Your account is under review'}
+                    {isBookable ? (translate('common.ui_your_account_is_active')) : translate('common.ui_your_account_is_under_review')}
                   </Text>
                   <Text style={[styles.onlineSub, rtlText(isRtl)]}>
-                    {isBookable ? (isRtl ? 'يمكن للمتدربين حجزك في مواعيد عملك.' : 'Students can book you during your working hours.') : isRtl ? 'سنرسل لك إشعاراً بعد مراجعة أوراقك.' : 'We will notify you after we review your documents.'}
+                    {isBookable ? (translate('common.ui_students_can_book_you_during_your_working_hours')) : translate('common.ui_we_will_notify_you_after_we_review_your_document')}
                   </Text>
                 </View>
               </View>
@@ -928,11 +918,11 @@ export const InstructorDashboardScreen: React.FC = () => {
             <View style={[styles.balanceRow, rtlRow(isRtl)]}>
               <View style={styles.flex1}>
                 <Text style={[styles.balanceLabel, rtlText(isRtl)]}>
-                  {isRtl ? 'الرصيد المتاح للسحب' : 'Available Balance'}
+                  {translate('common.ui_available_balance')}
                 </Text>
                 <Text style={[styles.balanceVal, rtlText(isRtl)]}>
                   {instructorEarnings.pendingPayoutEgp.toLocaleString()}{' '}
-                  <Text style={styles.balanceCurrency}>{isRtl ? 'ج.م' : 'EGP'}</Text>
+                  <Text style={styles.balanceCurrency}>{translate('common.ui_egp')}</Text>
                 </Text>
               </View>
 
@@ -944,12 +934,8 @@ export const InstructorDashboardScreen: React.FC = () => {
                 <Edit3 size={14} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.editBtnText}>
                   {isCenterDriver
-                    ? isRtl
-                      ? 'الشعار والمنطقة'
-                      : 'Logo & Location'
-                    : isRtl
-                    ? 'الخريطة، النقاط والمدة'
-                    : 'Map & Points'}
+                    ? translate('common.ui_logo_location')
+                    : translate('common.ui_map_points')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -962,12 +948,10 @@ export const InstructorDashboardScreen: React.FC = () => {
                 <User size={24} color={DREVO_COLORS.cobalt} />
               </View>
               <Text style={styles.emptyPromptTitle}>
-                {isRtl ? 'لم تسجل حساب كابتن بعد' : 'No Instructor Registered Yet'}
+                {translate('common.ui_no_instructor_registered_yet')}
               </Text>
               <Text style={styles.emptyPromptDesc}>
-                {isRtl
-                  ? 'سجل حسابك كمدرب معتمد لتبدأ باستقبال حجوزات المتدربين في منطقتك فورياً.'
-                  : 'Register as a certified instructor with your vehicle to accept student sessions.'}
+                {translate('common.ui_register_as_a_certified_instructor_with_your_veh')}
               </Text>
               <DrevoButton
                 variant="primary"
@@ -975,7 +959,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                 isRtl={isRtl}
                 leftIcon={<PlusCircle size={15} color="#FFFFFF" />}
               >
-                {isRtl ? 'تسجيل كابتن جديد الآن' : 'Register Instructor Now'}
+                {translate('common.ui_register_instructor_now')}
               </DrevoButton>
             </View>
           )}
@@ -988,7 +972,7 @@ export const InstructorDashboardScreen: React.FC = () => {
               </View>
               <View style={styles.flex1}>
                 <Text style={[styles.centerBannerTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'حساب مدرب تابع لمركز تدريب' : 'Center-Affiliated Driver Account'} ·{' '}
+                  {translate('common.ui_center_affiliated_driver_account')} ·{' '}
                   <Text style={{ color: DREVO_COLORS.cobalt }}>
                     {isRtl
                       ? instructorProfile.centerNameAr || instructorProfile.centerName
@@ -996,9 +980,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                   </Text>
                 </Text>
                 <Text style={[styles.centerBannerDesc, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'تعرض هذه الواجهة الحجوزات المسندة إليك من المركز وجدولك المعتمد فقط.'
-                    : 'Showing only your center-assigned bookings and confirmed schedule.'}
+                  {translate('common.ui_showing_only_your_center_assigned_bookings_and_c')}
                 </Text>
               </View>
             </View>
@@ -1013,15 +995,11 @@ export const InstructorDashboardScreen: React.FC = () => {
                 </View>
                 <View style={styles.flex1}>
                   <Text style={[styles.docsReqTitle, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'إجراء مطلوب: طلب استكمال مستندات من إدارة المنصة'
-                      : 'Action Required: Missing Documents Requested'}
+                    {translate('common.ui_action_required_missing_documents_requested')}
                   </Text>
                   <Text style={[styles.docsReqSub, rtlText(isRtl)]}>
                     {instructorProfile.adminNotes ||
-                      (isRtl
-                        ? 'يرجى مراجعة وتحديث أوراقك الثبوتية وتراخيص السيارة.'
-                        : 'Please review and re-upload the requested verification credentials.')}
+                      (translate('common.ui_please_review_and_re_upload_the_requested_verifi'))}
                   </Text>
                 </View>
               </View>
@@ -1033,9 +1011,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                 onPress={() => setShowResubmitModal(true)}
                 leftIcon={<Upload size={15} color="#FFFFFF" />}
               >
-                {isRtl
-                  ? 'إعادة رفع المستند المطلوب وتحديث الطلب'
-                  : 'Re-upload Document & Resubmit'}
+                {translate('common.ui_re_upload_document_resubmit')}
               </DrevoButton>
             </View>
           )}
@@ -1046,20 +1022,18 @@ export const InstructorDashboardScreen: React.FC = () => {
               <View style={[styles.rescheduleTop, rtlRow(isRtl)]}>
                 <Bell size={18} color={DREVO_COLORS.amber} />
                 <Text style={[styles.rescheduleHeadText, rtlText(isRtl)]}>
-                  {isRtl ? 'طلب إعادة جدولة موعد حصة بانتظار ردك' : 'Pending Reschedule Request'}
+                  {translate('common.ui_pending_reschedule_request')}
                 </Text>
               </View>
               <Text style={[styles.rescheduleDesc, rtlText(isRtl)]}>
-                {isRtl
-                  ? `المتدرب ${pendingNotifs[0].studentName} يطلب نقل الحصة إلى: ${pendingNotifs[0].proposedDate} (${pendingNotifs[0].proposedTime}).`
-                  : `${pendingNotifs[0].studentName} requested to reschedule to: ${pendingNotifs[0].proposedDate} (${pendingNotifs[0].proposedTime}).`}
+                {translate('common.ui_value0_requested_to_reschedule_to_value1_value2', { value0: String(pendingNotifs[0].studentName), value1: String(pendingNotifs[0].proposedDate), value2: String(pendingNotifs[0].proposedTime) })}
               </Text>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => setSelectedPromptForModal(pendingNotifs[0])}
                 style={styles.rescheduleCta}
               >
                 <Text style={styles.rescheduleCtaText}>
-                  {isRtl ? 'اتخاذ القرار (قبول / اعتذار)' : 'Review & Decide'}
+                  {translate('common.ui_review_decide')}
                 </Text>
               </TouchableOpacity>
             </CobaltWaveHeader>
@@ -1086,7 +1060,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     activeTab === 'requests' && styles.subSwitchTextActive,
                   ]}
                 >
-                  {isRtl ? 'الحصص والطلبات' : 'Active Lessons'}
+                  {translate('common.ui_active_lessons')}
                 </Text>
               </TouchableOpacity>
 
@@ -1108,7 +1082,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     activeTab === 'grading' && styles.subSwitchTextActive,
                   ]}
                 >
-                  {isRtl ? 'نموذج تقييم الطالب' : 'Skill Rubric'}
+                  {translate('common.ui_skill_rubric')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1125,17 +1099,13 @@ export const InstructorDashboardScreen: React.FC = () => {
                       <Clock size={15} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.sessionHeadTitle, rtlText(isRtl)]}>
                         {activeSession.status === 'confirmed'
-                          ? isRtl
-                            ? 'حصة تدريبية مؤكدة'
-                            : 'Confirmed Scheduled Lesson'
-                          : isRtl
-                          ? 'طلب حصة بانتظار تأكيدك'
-                          : 'Lesson Awaiting Confirmation'}
+                          ? translate('common.ui_confirmed_scheduled_lesson')
+                          : translate('common.ui_lesson_awaiting_confirmation')}
                       </Text>
                     </View>
                     <View style={[styles.netBadge]}>
                       <Text style={styles.netBadgeText}>
-                        +{activeSession.earningsEgp} {isRtl ? 'ج.م' : 'EGP'}
+                        +{activeSession.earningsEgp} {translate('common.ui_egp')}
                       </Text>
                     </View>
                   </View>
@@ -1148,18 +1118,14 @@ export const InstructorDashboardScreen: React.FC = () => {
                         </Text>
                         <Text style={[styles.sessionDateText, rtlText(isRtl)]}>
                           {activeSession.date} · {activeSession.durationMinutes}{' '}
-                          {isRtl ? 'دقيقة' : 'mins'}
+                          {translate('common.ui_mins')}
                         </Text>
                       </View>
                       <View style={styles.txBadge}>
                         <Text style={styles.txBadgeText}>
                           {activeSession.transmission === 'manual'
-                            ? isRtl
-                              ? 'مانيوال'
-                              : 'MANUAL'
-                            : isRtl
-                            ? 'أوتوماتيك'
-                            : 'AUTOMATIC'}
+                            ? translate('common.ui_manual')
+                            : translate('common.ui_automatic')}
                         </Text>
                       </View>
                     </View>
@@ -1201,7 +1167,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                         }}
                         leftIcon={<MessageSquare size={14} color={DREVO_COLORS.cobalt} />}
                       >
-                        {isRtl ? 'تنسيق اللقاء' : 'Chat'}
+                        {translate('common.ui_chat')}
                         {unreadChatCount > 0 ? ` (${unreadChatCount})` : ''}
                       </DrevoButton>
 
@@ -1215,17 +1181,17 @@ export const InstructorDashboardScreen: React.FC = () => {
                           onPress={() => void confirmSessionByCoach(activeSession.id)}
                           leftIcon={<CheckCircle2 size={14} color="#FFFFFF" />}
                         >
-                          {isRtl ? 'تأكيد الحصة' : 'Confirm Lesson'}
+                          {translate('common.ui_confirm_lesson')}
                         </DrevoButton>
                       )}
                       {activeSession.status === 'confirmed' && (
                         <DrevoButton variant="emerald" size="sm" isRtl={isRtl} style={styles.flex1} onPress={() => void setLessonStatus(activeSession.id, 'in_progress')} leftIcon={<Car size={14} color="#FFFFFF" />}>
-                          {isRtl ? 'بدء الحصة' : 'Start lesson'}
+                          {translate('common.ui_start_lesson')}
                         </DrevoButton>
                       )}
                       {activeSession.status === 'confirmed' && activeSession.startsAt && Date.now() > Date.parse(activeSession.startsAt) + 15 * 60_000 ? (
                         <DrevoButton variant="outline" size="sm" isRtl={isRtl} onPress={() => void setLessonStatus(activeSession.id, 'no_show')}>
-                          {isRtl ? 'المتدرب لم يحضر' : 'No-show'}
+                          {translate('common.ui_no_show')}
                         </DrevoButton>
                       ) : null}
                     </View>
@@ -1239,7 +1205,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                         onPress={() => setActiveTab('grading')}
                         leftIcon={<Award size={14} color="#FFFFFF" />}
                       >
-                        {isRtl ? 'تقييم الطالب وإنهاء الحصة' : 'Grade & Complete'}
+                        {translate('common.ui_grade_complete')}
                       </DrevoButton>
                       <DrevoButton
                         variant="outline"
@@ -1249,7 +1215,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                         style={{ borderColor: DREVO_COLORS.crimsonBorder }}
                         leftIcon={<XCircle size={14} color={DREVO_COLORS.crimson} />}
                       >
-                        {isRtl ? 'إلغاء' : 'Decline'}
+                        {translate('common.ui_decline')}
                       </DrevoButton>
                     </View>
                   </View>
@@ -1258,12 +1224,10 @@ export const InstructorDashboardScreen: React.FC = () => {
                 <View style={styles.noLessonBox}>
                   <Car size={28} color={DREVO_COLORS.inkMuted} />
                   <Text style={styles.noLessonTitle}>
-                    {isRtl ? 'لا توجد حصص نشطة حالياً' : 'No active lessons in progress'}
+                    {translate('common.ui_no_active_lessons_in_progress')}
                   </Text>
                   <Text style={styles.noLessonSub}>
-                    {isRtl
-                      ? 'أنت متصل ومؤهل لاستقبال حجوزات الطلاب المباشرة.'
-                      : 'You are online and eligible to receive new student reservations.'}
+                    {translate('common.ui_you_are_online_and_eligible_to_receive_new_stude')}
                   </Text>
                 </View>
               )}
@@ -1275,11 +1239,11 @@ export const InstructorDashboardScreen: React.FC = () => {
                     <View style={[styles.sessionHeadLeft, rtlRow(isRtl)]}>
                       <Building2 size={15} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.sessionHeadTitle, rtlText(isRtl)]}>
-                        {isRtl ? 'الحجوزات المسندة من المركز:' : 'Center-Assigned Lessons:'}
+                        {translate('common.ui_center_assigned_lessons')}
                       </Text>
                     </View>
                     <Text style={styles.countChip}>
-                      {centerAssignments.length} {isRtl ? 'تعيين' : 'assigned'}
+                      {centerAssignments.length} {translate('common.ui_assigned')}
                     </Text>
                   </View>
 
@@ -1287,9 +1251,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     <ActivityIndicator color={DREVO_COLORS.cobalt} />
                   ) : centerAssignments.length === 0 ? (
                     <Text style={styles.mutedCenter}>
-                      {isRtl
-                        ? 'لا توجد حجوزات مسندة لك من المركز حالياً.'
-                        : 'No center assignments yet.'}
+                      {translate('common.ui_no_center_assignments_yet')}
                     </Text>
                   ) : (
                     centerAssignments.map((assg) => (
@@ -1315,7 +1277,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                               setShowChatModal(true);
                             }}
                           >
-                            {isRtl ? 'محادثة المتدرب' : 'Chat Student'}
+                            {translate('common.ui_chat_student')}
                           </DrevoButton>
                           {assg.status === 'confirmed' && (
                             <DrevoButton
@@ -1325,18 +1287,16 @@ export const InstructorDashboardScreen: React.FC = () => {
                               onPress={async () => {
                                 const done = await ApiService.completeCenterRequestSession(assg.id, assg.centerId);
                                 if (!done.success) {
-                                  setShowBookingSuccessToast((isRtl ? done.errorAr : done.error) || (isRtl ? 'تعذر إنهاء الحصة.' : 'Could not complete the lesson.'));
+                                  setShowBookingSuccessToast((isRtl ? done.errorAr : done.error) || (translate('common.ui_could_not_complete_the_lesson')));
                                   return;
                                 }
                                 await loadTrainerDirectoryAndAssignments();
                                 setShowBookingSuccessToast(
-                                  isRtl
-                                    ? 'تم تسجيل إتمام الحصة المسندة وإخطار المركز!'
-                                    : 'Center lesson marked completed!'
+                                  translate('common.ui_center_lesson_marked_completed')
                                 );
                               }}
                             >
-                              {isRtl ? 'إنهاء واعتماد الحصة' : 'Mark Completed'}
+                              {translate('common.ui_mark_completed')}
                             </DrevoButton>
                           )}
                         </View>
@@ -1351,9 +1311,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                       <View style={[styles.sessionHeadLeft, rtlRow(isRtl)]}>
                         <Bell size={15} color={DREVO_COLORS.cobalt} />
                         <Text style={[styles.sessionHeadTitle, rtlText(isRtl)]}>
-                          {isRtl
-                            ? `طلبات واردة في منطقتك (${openBroadcastRequests.length})`
-                            : `Area Broadcast Requests (${openBroadcastRequests.length})`}
+                          {translate('common.ui_area_broadcast_requests_value0', { value0: String(openBroadcastRequests.length) })}
                         </Text>
                       </View>
                     </View>
@@ -1369,7 +1327,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                             {req.preferredDate} · {req.preferredTime}
                           </Text>
                           <Text style={styles.slotMono}>
-                            {req.amountEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                            {req.amountEgp.toLocaleString()} {translate('common.ui_egp')}
                           </Text>
                           <View style={[styles.actionBtnRow, rtlRow(isRtl)]}>
                             <DrevoButton
@@ -1379,7 +1337,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                               loading={busy}
                               onPress={() => void handleRespondOpenBroadcastRequest(req, 'accept')}
                             >
-                              {isRtl ? 'قبول وإظهار مواعيدي' : 'Accept & Propose Slots'}
+                              {translate('common.ui_accept_propose_slots')}
                             </DrevoButton>
                             <DrevoButton
                               size="xs"
@@ -1387,7 +1345,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                               disabled={busy}
                               onPress={() => void handleRespondOpenBroadcastRequest(req, 'decline')}
                             >
-                              {isRtl ? 'اعتذار' : 'Decline'}
+                              {translate('common.ui_decline_2')}
                             </DrevoButton>
                           </View>
                         </View>
@@ -1403,9 +1361,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                   <View style={[styles.sessionHead, rtlRow(isRtl)]}>
                     <Clock size={15} color={DREVO_COLORS.amberIcon} />
                     <Text style={[styles.sessionHeadTitle, rtlText(isRtl)]}>
-                      {isRtl
-                        ? `طلبات مواعيد الحصص التالية (${nextSlotRequests.length})`
-                        : `Pending Next-Lesson Slots (${nextSlotRequests.length})`}
+                      {translate('common.ui_pending_next_lesson_slots_value0', { value0: String(nextSlotRequests.length) })}
                     </Text>
                   </View>
                   {nextSlotRequests.map((item) => {
@@ -1414,7 +1370,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     return (
                       <View key={item.sessionId || key} style={styles.assignCard}>
                         <Text style={[styles.studentTitle, rtlText(isRtl)]}>
-                          {isRtl ? `الحصة #${item.sessionNumber}` : `Lesson #${item.sessionNumber}`} ·{' '}
+                          {translate('common.ui_lesson_value0', { value0: String(item.sessionNumber) })} ·{' '}
                           {item.studentName}
                         </Text>
                         <Text style={styles.slotMono}>
@@ -1428,7 +1384,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                             loading={busy}
                             onPress={() => void handleRespondNextSlot(item, 'confirm')}
                           >
-                            {isRtl ? 'تأكيد التوفر ✓' : 'Confirm Available ✓'}
+                            {translate('common.ui_confirm_available')}
                           </DrevoButton>
                           <DrevoButton
                             size="xs"
@@ -1436,7 +1392,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                             disabled={busy}
                             onPress={() => void handleRespondNextSlot(item, 'decline')}
                           >
-                            {isRtl ? 'مشغول / رفض' : 'Decline'}
+                            {translate('common.ui_decline_3')}
                           </DrevoButton>
                         </View>
                       </View>
@@ -1454,27 +1410,19 @@ export const InstructorDashboardScreen: React.FC = () => {
                 <View style={styles.flex1}>
                   <Text style={[styles.cardTitle, rtlText(isRtl)]}>
                     {isCenterDriver
-                      ? isRtl
-                        ? 'مواعيدك وساعات العمل (بإدارة المركز)'
-                        : 'Center-Managed Schedule'
-                      : isRtl
-                      ? 'جدول الشيفتات الأسبوعي وساعات التفرغ'
-                      : 'Weekly 3-Shift Availability'}
+                      ? translate('common.ui_center_managed_schedule')
+                      : translate('common.ui_weekly_3_shift_availability')}
                   </Text>
                   <Text style={[styles.cardSub, rtlText(isRtl)]}>
                     {isCenterDriver
-                      ? isRtl
-                        ? `مدة الحصة: ${formatSessionDurationLabel(
+                      ? translate('common.ui_duration_value0', { value0: (isRtl) ? String(formatSessionDurationLabel(
                             resolveSessionDurationMinutes(instructorProfile),
                             true
-                          )}`
-                        : `Duration: ${formatSessionDurationLabel(
+                          )) : String(formatSessionDurationLabel(
                             resolveSessionDurationMinutes(instructorProfile),
                             false
-                          )}`
-                      : isRtl
-                      ? 'اختر الأيام والفترات المتاحة ليظهر اسمك لطلاب نفس التوقيت'
-                      : 'Select days & 8-hour shift blocks for student matching'}
+                          )) })
+                      : translate('common.ui_select_days_8_hour_shift_blocks_for_student_matc')}
                   </Text>
                 </View>
                 {!isCenterDriver && (
@@ -1485,7 +1433,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     onPress={() => void handleSaveScheduleToDb()}
                     leftIcon={<Save size={14} color="#FFFFFF" />}
                   >
-                    {isRtl ? 'حفظ' : 'Save'}
+                    {translate('common.ui_save')}
                   </DrevoButton>
                 )}
               </View>
@@ -1494,7 +1442,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                 <View style={styles.durBox}>
                   <View style={[styles.sessionHead, rtlRow(isRtl)]}>
                     <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                      {isRtl ? 'مدة الحصة التدريبية' : 'Session Duration'}
+                      {translate('common.ui_session_duration')}
                     </Text>
                     <Text style={styles.countChip}>
                       {formatSessionDurationLabel(selectedDurationMinutes, isRtl)}
@@ -1543,12 +1491,8 @@ export const InstructorDashboardScreen: React.FC = () => {
                             ]}
                           >
                             {item.enabled
-                              ? isRtl
-                                ? 'متاح (عطلة؟)'
-                                : 'Available'
-                              : isRtl
-                              ? 'تفعيل اليوم'
-                              : 'Activate'}
+                              ? translate('common.ui_available')
+                              : translate('common.ui_activate')}
                           </Text>
                         </TouchableOpacity>
                       )}
@@ -1586,15 +1530,13 @@ export const InstructorDashboardScreen: React.FC = () => {
             <View style={styles.sectionCard}>
               <View style={[styles.sessionHead, rtlRow(isRtl)]}>
                 <DrevoButton size="xs" variant="secondary" onPress={() => setActiveTab('requests')}>
-                  {isRtl ? '← العودة للحصص' : '← Back to Lessons'}
+                  {translate('common.ui_back_to_lessons')}
                 </DrevoButton>
-                <Text style={styles.countChip}>{isRtl ? 'تقييم المهارات' : 'Skill Rubric'}</Text>
+                <Text style={styles.countChip}>{translate('common.ui_skill_rubric_2')}</Text>
               </View>
 
               <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'تقييم الحصة'
-                  : 'Lesson marks'}
+                {translate('common.ui_lesson_marks')}
               </Text>
 
               {INITIAL_SKILLS.map((skill) => (
@@ -1623,9 +1565,7 @@ export const InstructorDashboardScreen: React.FC = () => {
 
               <TextInputField
                 label={
-                  isRtl
-                    ? 'ملاحظات الكابتن وتوصيات الحصة التالية:'
-                    : 'Instructor Feedback & Next Focus:'
+                  translate('common.ui_instructor_feedback_next_focus')
                 }
                 value={instructorFeedbackNotes}
                 onChangeText={setInstructorFeedbackNotes}
@@ -1641,9 +1581,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                 onPress={handleGradeSubmit}
                 leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
               >
-                {isRtl
-                  ? 'حفظ التقييم وإنهاء الحصة'
-                  : 'Save marks and complete lesson'}
+                {translate('common.ui_save_marks_and_complete_lesson')}
               </DrevoButton>
             </View>
           )}
@@ -1654,12 +1592,10 @@ export const InstructorDashboardScreen: React.FC = () => {
               <View style={styles.emptyPromptCard}>
                 <Building2 size={28} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.emptyPromptTitle}>
-                  {isRtl ? 'التسويات المالية تتم عبر مركز التدريب' : 'Billing Managed by Training Center'}
+                  {translate('common.ui_billing_managed_by_training_center')}
                 </Text>
                 <Text style={styles.emptyPromptDesc}>
-                  {isRtl
-                    ? `حسابك مرتبط بمركز (${instructorProfile.centerNameAr || instructorProfile.centerName || 'المركز'}).`
-                    : `Managed under ${instructorProfile.centerName || 'your Training Center'}.`}
+                  {translate('common.ui_managed_under_value0', { value0: (isRtl) ? String(instructorProfile.centerNameAr || instructorProfile.centerName || 'المركز') : String(instructorProfile.centerName || 'your Training Center') })}
                 </Text>
               </View>
             ) : (
@@ -1677,9 +1613,7 @@ export const InstructorDashboardScreen: React.FC = () => {
               <View style={[styles.sessionHead, rtlRow(isRtl)]}>
                 <View style={styles.flex1}>
                   <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'معرض الشروحات التوضيحية وصور السيارة'
-                      : 'Teaching Reels & Vehicle Showcase'}
+                    {translate('common.ui_teaching_reels_vehicle_showcase')}
                   </Text>
                 </View>
                 <DrevoButton
@@ -1688,14 +1622,14 @@ export const InstructorDashboardScreen: React.FC = () => {
                   onPress={() => setShowAddMediaModal(true)}
                   leftIcon={<PlusCircle size={13} color="#FFFFFF" />}
                 >
-                  {isRtl ? 'إضافة وسائط' : 'Add Media'}
+                  {translate('common.ui_add_media')}
                 </DrevoButton>
               </View>
 
               <InstructorMediaSlider instructor={instructorProfile} isRtl={isRtl} />
 
               <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                {isRtl ? 'فيديوهات الشرح التعليمية' : 'Teaching Video Reels'}
+                {translate('common.ui_teaching_video_reels')}
               </Text>
               {(instructorProfile.videoReels || []).map((reel) => (
                 <View key={reel.id} style={[styles.mediaRow, rtlRow(isRtl)]}>
@@ -1721,7 +1655,7 @@ export const InstructorDashboardScreen: React.FC = () => {
               ))}
 
               <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                {isRtl ? 'صور سيارة التدريب' : 'Vehicle & Dual-Pedal Photos'}
+                {translate('common.ui_vehicle_dual_pedal_photos')}
               </Text>
               <View style={styles.photoGrid}>
                 {vehiclePhotos.map((photoUrl, pIdx) => (
@@ -1748,7 +1682,7 @@ export const InstructorDashboardScreen: React.FC = () => {
               <View style={[styles.sessionHeadLeft, rtlRow(isRtl)]}>
                 <ShieldCheck size={17} color={DREVO_COLORS.emeraldBright} />
                 <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'ملف الأوراق والتراخيص المعتمدة' : 'Official Credentials & Approvals'}
+                  {translate('common.ui_official_credentials_approvals')}
                 </Text>
               </View>
               {[
@@ -1762,7 +1696,7 @@ export const InstructorDashboardScreen: React.FC = () => {
                     {isRtl ? doc.ar : doc.en}
                   </Text>
                   <View style={styles.credBadge}>
-                    <Text style={styles.credBadgeText}>✓ {isRtl ? 'معتمد' : 'Approved'}</Text>
+                    <Text style={styles.credBadgeText}>✓ {translate('common.ui_approved')}</Text>
                   </View>
                 </View>
               ))}
@@ -1807,7 +1741,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         onClose={() => setShowEditProfileModal(false)}
         isRtl={isRtl}
         fullHeight
-        title={isRtl ? 'تعديل الشعار، منطقة التدريب والسيارة' : 'Edit Profile, Location & Points'}
+        title={translate('common.ui_edit_profile_location_points')}
       >
         {profileEditError ? (
           <View style={styles.errorBox}>
@@ -1816,7 +1750,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         ) : null}
 
         <TextInputField
-          label={isRtl ? 'رابط الصورة أو الشعار:' : 'Avatar / Logo URL:'}
+          label={translate('common.ui_avatar_logo_url')}
           value={profileEditForm.avatar}
           onChangeText={(val) => setProfileEditForm((f) => ({ ...f, avatar: val }))}
           ltrValue
@@ -1824,7 +1758,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         />
 
         <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-          {isRtl ? 'منطقة التدريب:' : 'Service Location:'}
+          {translate('common.ui_service_location')}
         </Text>
         <View style={styles.regionChipsWrap}>
           {CANONICAL_EGYPT_REGIONS.map((reg) => {
@@ -1844,14 +1778,14 @@ export const InstructorDashboardScreen: React.FC = () => {
         </View>
 
         <TextInputField
-          label={isRtl ? 'موديل السيارة:' : 'Vehicle Model:'}
+          label={translate('common.ui_vehicle_model')}
           value={profileEditForm.vehicleModel}
           onChangeText={(val) => setProfileEditForm((f) => ({ ...f, vehicleModel: val }))}
           isRtl={isRtl}
         />
 
         <TextInputField
-          label={isRtl ? 'نبذة عن أسلوب التدريب:' : 'Coach Bio:'}
+          label={translate('common.ui_coach_bio')}
           value={isRtl ? profileEditForm.bioAr : profileEditForm.bio}
           onChangeText={(val) =>
             setProfileEditForm((f) => (isRtl ? { ...f, bioAr: val } : { ...f, bio: val }))
@@ -1863,7 +1797,7 @@ export const InstructorDashboardScreen: React.FC = () => {
 
         <LocationPointsEditor
           compact
-          title={isRtl ? 'موقعك ونقاط التجمع للطلاب' : 'Maps Pin & Student Pickup Points'}
+          title={translate('common.ui_maps_pin_student_pickup_points')}
           entityName={(isRtl ? instructorProfile.nameAr : instructorProfile.name) || 'Coach'}
           locationArea={profileEditForm.locationArea}
           address={profileEditForm.address}
@@ -1883,12 +1817,8 @@ export const InstructorDashboardScreen: React.FC = () => {
           isRtl={isRtl}
         >
           {savingProfileEdit
-            ? isRtl
-              ? 'جاري الحفظ...'
-              : 'Saving...'
-            : isRtl
-            ? 'حفظ التغييرات'
-            : 'Save Profile'}
+            ? translate('common.ui_saving_2')
+            : translate('common.ui_save_profile')}
         </DrevoButton>
       </DrevoModal>
 
@@ -1897,7 +1827,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         visible={showAddMediaModal}
         onClose={() => setShowAddMediaModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'إضافة وسائط جديدة لملف الكابتن' : 'Add Media to Showcase'}
+        title={translate('common.ui_add_media_to_showcase')}
       >
         <View style={[styles.subSwitchWrap, rtlRow(isRtl)]}>
           <TouchableOpacity accessibilityRole="button"
@@ -1905,7 +1835,7 @@ export const InstructorDashboardScreen: React.FC = () => {
             style={[styles.subSwitchBtn, newMediaType === 'reel' && styles.subSwitchBtnActive]}
           >
             <Text style={[styles.subSwitchText, newMediaType === 'reel' && styles.subSwitchTextActive]}>
-              {isRtl ? 'فيديو تعليمي' : 'Video Reel'}
+              {translate('common.ui_video_reel')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
@@ -1913,7 +1843,7 @@ export const InstructorDashboardScreen: React.FC = () => {
             style={[styles.subSwitchBtn, newMediaType === 'photo' && styles.subSwitchBtnActive]}
           >
             <Text style={[styles.subSwitchText, newMediaType === 'photo' && styles.subSwitchTextActive]}>
-              {isRtl ? 'صورة للسيارة' : 'Vehicle Photo'}
+              {translate('common.ui_vehicle_photo')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1921,19 +1851,19 @@ export const InstructorDashboardScreen: React.FC = () => {
         {newMediaType === 'reel' && (
           <>
             <TextInputField
-              label={isRtl ? 'عنوان الفيديو التعليمي:' : 'Video Reel Title:'}
+              label={translate('common.ui_video_reel_title')}
               value={newReelTitle}
               onChangeText={setNewReelTitle}
               isRtl={isRtl}
             />
             <TextInputField
-              label={isRtl ? 'الموضوع:' : 'Topic:'}
+              label={translate('common.ui_topic')}
               value={newReelTopic}
               onChangeText={setNewReelTopic}
               isRtl={isRtl}
             />
             <TextInputField
-              label={isRtl ? 'المدة:' : 'Duration:'}
+              label={translate('common.ui_duration')}
               value={newReelDuration}
               onChangeText={setNewReelDuration}
               ltrValue
@@ -1943,7 +1873,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         )}
 
         <TextInputField
-          label={newMediaType === 'reel' ? (isRtl ? 'رابط الفيديو:' : 'Video URL:') : isRtl ? 'رابط الصورة:' : 'Photo URL:'}
+          label={newMediaType === 'reel' ? (translate('common.ui_video_url')) : translate('common.ui_photo_url')}
           value={newMediaUrl}
           onChangeText={setNewMediaUrl}
           ltrValue
@@ -1958,7 +1888,7 @@ export const InstructorDashboardScreen: React.FC = () => {
           onPress={() => void handleAddMedia()}
           isRtl={isRtl}
         >
-          {isRtl ? 'حفظ ونشر في المعرض' : 'Save & Publish'}
+          {translate('common.ui_save_publish')}
         </DrevoButton>
       </DrevoModal>
 
@@ -1967,7 +1897,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         visible={showRejectionModal}
         onClose={() => setShowRejectionModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'سبب الاعتذار أو إلغاء الحصة (إلزامي)' : 'Mandatory Cancellation Reason'}
+        title={translate('common.ui_mandatory_cancellation_reason')}
       >
         {REJECTION_REASONS_POLICY.map((p) => {
           const active = selectedReasonId === p.id;
@@ -1980,19 +1910,15 @@ export const InstructorDashboardScreen: React.FC = () => {
               <Text style={[styles.rowTitle, rtlText(isRtl)]}>{isRtl ? p.titleAr : p.titleEn}</Text>
               <Text style={styles.rowSub}>
                 {p.penaltyEgp > 0
-                  ? isRtl
-                    ? `غرامة: ${p.penaltyEgp} ج.م`
-                    : `Penalty: ${p.penaltyEgp} EGP`
-                  : isRtl
-                  ? 'عذر معفي'
-                  : 'Excused'}
+                  ? translate('common.ui_penalty_value0_egp', { value0: String(p.penaltyEgp) })
+                  : translate('common.ui_excused')}
               </Text>
             </TouchableOpacity>
           );
         })}
 
         <TextInputField
-          label={isRtl ? 'تفاصيل إضافية:' : 'Additional explanation:'}
+          label={translate('common.ui_additional_explanation')}
           value={customReasonNote}
           onChangeText={setCustomReasonNote}
           multiline
@@ -2001,7 +1927,7 @@ export const InstructorDashboardScreen: React.FC = () => {
         />
 
         <DrevoButton variant="danger" fullWidth onPress={handleConfirmRejection} isRtl={isRtl}>
-          {isRtl ? 'تأكيد الاعتذار وتطبيق السياسة' : 'Confirm Cancellation'}
+          {translate('common.ui_confirm_cancellation')}
         </DrevoButton>
       </DrevoModal>
 
@@ -2010,10 +1936,10 @@ export const InstructorDashboardScreen: React.FC = () => {
         visible={showResubmitModal}
         onClose={() => setShowResubmitModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'إعادة رفع المستند المطلوب' : 'Re-upload Requested Document'}
+        title={translate('common.ui_re_upload_requested_document')}
       >
         <TextInputField
-          label={isRtl ? 'اسم المستند المرفق:' : 'Document File Name:'}
+          label={translate('common.ui_document_file_name')}
           value={resubmitFileName}
           onChangeText={setResubmitFileName}
           ltrValue
@@ -2021,7 +1947,7 @@ export const InstructorDashboardScreen: React.FC = () => {
           placeholder="moroor_dual_pedal_cert_2026.pdf"
         />
         <TextInputField
-          label={isRtl ? 'توضيح للإدارة:' : 'Note to Review Team:'}
+          label={translate('common.ui_note_to_review_team')}
           value={resubmitNote}
           onChangeText={setResubmitNote}
           multiline
@@ -2035,7 +1961,7 @@ export const InstructorDashboardScreen: React.FC = () => {
           onPress={() => void handleConfirmResubmit()}
           isRtl={isRtl}
         >
-          {isRtl ? 'إرسال للمراجعة والتدقيق' : 'Submit for Audit'}
+          {translate('common.ui_submit_for_audit')}
         </DrevoButton>
       </DrevoModal>
 
@@ -2062,11 +1988,11 @@ export const InstructorDashboardScreen: React.FC = () => {
           ''
         }
         currentRole={isCenterDriver ? 'center_driver' : 'instructor'}
-        currentUserName={instructorProfile.name || (isRtl ? 'الكابتن' : 'Coach')}
+        currentUserName={instructorProfile.name || (translate('common.ui_coach'))}
         partnerName={
           chatAssignment?.studentName ||
           activeSession?.studentName ||
-          (isRtl ? 'المتدرب' : 'Student')
+          (translate('common.ui_student'))
         }
         pickupLocation={
           chatAssignment

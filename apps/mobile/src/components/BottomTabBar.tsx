@@ -4,6 +4,7 @@ import { Calendar, GraduationCap, Home, User, Users } from 'lucide-react-native'
 import { useApp } from '../context/MobileAppContext';
 import { MobileTab, useMobileNavigation } from '../navigation/MobileNavigationContext';
 import { DREVO_COLORS, rtlRow } from '../theme/drevoTheme';
+import { translate, type TextKey } from '../helpers/translate';
 
 export const BottomTabBar: React.FC = () => {
   const { isRtl, activeRescue } = useApp();
@@ -14,47 +15,41 @@ export const BottomTabBar: React.FC = () => {
 
   const tabs: Array<{
     id: MobileTab;
-    labelEn: string;
-    labelAr: string;
+    labelKey: TextKey;
     badge?: boolean;
     renderIcon: (active: boolean) => React.ReactNode;
   }> = [
     {
       id: 'home',
-      labelEn: 'Home',
-      labelAr: 'الرئيسية',
+      labelKey: 'common.home',
       renderIcon: (active) => (
         <Home size={20} strokeWidth={active ? 2.4 : 1.9} color={active ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted} />
       ),
     },
     {
       id: 'coaches',
-      labelEn: 'Coaches',
-      labelAr: 'المدربون',
+      labelKey: 'common.ui_coaches',
       renderIcon: (active) => (
         <Users size={20} strokeWidth={active ? 2.4 : 1.9} color={active ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted} />
       ),
     },
     {
       id: 'lessons',
-      labelEn: 'Lessons',
-      labelAr: 'الحصص',
+      labelKey: 'common.ui_lessons_4',
       renderIcon: (active) => (
         <Calendar size={20} strokeWidth={active ? 2.4 : 1.9} color={active ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted} />
       ),
     },
     {
       id: 'learn',
-      labelEn: 'Learn',
-      labelAr: 'تعلّم',
+      labelKey: 'common.learn',
       renderIcon: (active) => (
         <GraduationCap size={20} strokeWidth={active ? 2.4 : 1.9} color={active ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted} />
       ),
     },
     {
       id: 'profile',
-      labelEn: 'Profile',
-      labelAr: 'حسابي',
+      labelKey: 'common.ui_tab_profile',
       badge: Boolean(activeRescue),
       renderIcon: (active) => (
         <User size={20} strokeWidth={active ? 2.4 : 1.9} color={active ? DREVO_COLORS.cobalt : DREVO_COLORS.inkMuted} />
@@ -83,7 +78,7 @@ export const BottomTabBar: React.FC = () => {
               style={[styles.label, isActive && styles.labelActive]}
               numberOfLines={1}
             >
-              {isRtl ? tab.labelAr : tab.labelEn}
+              {translate(tab.labelKey)}
             </Text>
           </TouchableOpacity>
         );

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { X } from 'lucide-react-native';
 import { DREVO_COLORS, DREVO_RADII, DREVO_SHADOWS, rtlRow, rtlText } from '../theme/drevoTheme';
+import { translate } from '../helpers/translate';
 
 interface DrevoModalProps {
   visible: boolean;
@@ -100,7 +101,7 @@ export const DrevoModal: React.FC<DrevoModalProps> = ({
                     styles.closeBtn,
                     dark && { backgroundColor: 'rgba(255,255,255,0.14)' },
                   ]}
-                  accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+                  accessibilityLabel={translate('common.close')}
                 >
                   <X size={18} color={dark ? '#FFFFFF' : DREVO_COLORS.inkMuted} />
                 </TouchableOpacity>

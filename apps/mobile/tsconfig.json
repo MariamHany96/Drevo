@@ -4,6 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-native",
+    "resolveJsonModule": true,
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -13,7 +14,8 @@
       "@theme/*": ["./src/theme/*"],
       "@helpers/*": ["./src/helpers/*"],
       "@icons/*": ["./src/icons/*"],
-      "@features/*": ["./src/features/*"]
+      "@features/*": ["./src/features/*"],
+      "@i18n": ["./src/i18n/index.ts"]
     }
   },
   "include": [

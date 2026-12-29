@@ -40,6 +40,7 @@ import {
 } from '../../assets/drevoAssets';
 import type { LearnSegment } from '../../navigation/MobileNavigationContext';
 import { DREVO_COLORS, rtlFlip, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate, type TextKey } from '../../helpers/translate';
 
 const POSTER_BY_KEY = {
   engine: DREVO_ASSETS.posterEngine,
@@ -48,28 +49,27 @@ const POSTER_BY_KEY = {
   moroor: DREVO_ASSETS.posterMoroor,
 };
 
-const VCATS: Array<{ id: 'all' | TheoryCategoryId; en: string; ar: string }> = [
-  { id: 'all', en: 'All', ar: 'الكل' },
-  { id: 'car_types', en: 'Car types', ar: 'أنواع السيارات' },
-  { id: 'common_faults', en: 'Common faults', ar: 'الأعطال الشائعة' },
-  { id: 'mechanical', en: 'Mechanical', ar: 'الميكانيكا' },
-  { id: 'electrical', en: 'Electrical', ar: 'الكهرباء' },
-  { id: 'engine_cooling', en: 'Engine and cooling', ar: 'المحرك والتبريد' },
-  { id: 'safety_brakes', en: 'Brakes and parking', ar: 'الفرامل والركن' },
-  { id: 'traffic_signs', en: 'Traffic and signs', ar: 'المرور والإشارات' },
+const VCATS: Array<{ id: 'all' | TheoryCategoryId; labelKey: TextKey }> = [
+  { id: 'all', labelKey: 'common.ui_all' },
+  { id: 'car_types', labelKey: 'learning.vehicleCategoryCarTypes' },
+  { id: 'common_faults', labelKey: 'learning.vehicleCategoryCommonFaults' },
+  { id: 'mechanical', labelKey: 'learning.vehicleCategoryMechanical' },
+  { id: 'electrical', labelKey: 'learning.vehicleCategoryElectrical' },
+  { id: 'engine_cooling', labelKey: 'learning.vehicleCategoryEngineCooling' },
+  { id: 'safety_brakes', labelKey: 'learning.vehicleCategoryBrakesParking' },
+  { id: 'traffic_signs', labelKey: 'learning.vehicleCategoryTrafficSigns' },
 ];
 
 const SIGN_CATS: Array<{
   id: 'all' | 'prohibitory' | 'warning' | 'mandatory' | 'priority' | 'guide';
-  en: string;
-  ar: string;
+  labelKey: TextKey;
 }> = [
-  { id: 'all', en: 'All', ar: 'الكل' },
-  { id: 'prohibitory', en: 'Prohibitory', ar: 'المنع' },
-  { id: 'warning', en: 'Warning', ar: 'التحذير' },
-  { id: 'mandatory', en: 'Mandatory', ar: 'الإلزام' },
-  { id: 'priority', en: 'Priority', ar: 'الأولوية' },
-  { id: 'guide', en: 'Guide', ar: 'الإرشاد' },
+  { id: 'all', labelKey: 'common.ui_all' },
+  { id: 'prohibitory', labelKey: 'learning.signCategoryProhibitory' },
+  { id: 'warning', labelKey: 'learning.signCategoryWarning' },
+  { id: 'mandatory', labelKey: 'learning.signCategoryMandatory' },
+  { id: 'priority', labelKey: 'learning.signCategoryPriority' },
+  { id: 'guide', labelKey: 'learning.signCategoryGuide' },
 ];
 
 const formatMmSs = (sec: number) => {
@@ -338,9 +338,9 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
         <View style={[styles.segmentBar, rtlRow(isRtl)]}>
           {(
             [
-              { id: 'videos' as const, en: 'Videos', ar: 'فيديوهات' },
-              { id: 'signs' as const, en: 'Signs', ar: 'الإشارات' },
-              { id: 'exams' as const, en: 'Exams', ar: 'الاختبارات' },
+              { id: 'videos' as const, labelKey: 'learning.segmentVideos' as const },
+              { id: 'signs' as const, labelKey: 'learning.segmentSigns' as const },
+              { id: 'exams' as const, labelKey: 'learning.segmentExams' as const },
             ] as const
           ).map((seg) => {
             const on = activeSegment === seg.id;
@@ -355,7 +355,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                 style={[styles.segmentBtn, on && styles.segmentBtnActive]}
               >
                 <Text style={[styles.segmentText, on && styles.segmentTextActive]}>
-                  {isRtl ? seg.ar : seg.en}
+                  {translate(seg.labelKey)}
                 </Text>
               </TouchableOpacity>
             );
@@ -369,7 +369,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
           {continueWatchingList.length > 0 && (
             <View style={styles.blockGap}>
               <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-                {isRtl ? 'كمّل المشاهدة' : 'Continue watching'}
+                {translate('common.ui_continue_watching')}
               </Text>
               <ScrollView
                 horizontal
@@ -379,9 +379,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                 {continueWatchingList.map((v) => {
                   const prog = videoProgress[v.id] || 0;
                   const pct = Math.min(100, Math.round((prog / v.durationSec) * 100));
-                  const leftLabel = isRtl
-                    ? `متبقي ${formatMmSs(v.durationSec - prog)}`
-                    : `${formatMmSs(v.durationSec - prog)} left`;
+                  const leftLabel = translate('common.ui_value0_left', { value0: String(formatMmSs(v.durationSec - prog)) });
                   return (
                     <TouchableOpacity accessibilityRole="button"
                       key={`cont-${v.id}`}
@@ -427,19 +425,17 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
           {/* Quick reels */}
           <View style={[styles.rowBetween, rtlRow(isRtl)]}>
             <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-              {isRtl ? 'ريلز سريعة' : 'Quick reels'}
+              {translate('common.ui_quick_reels')}
             </Text>
             <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.75}
               onPress={() => setReelsOpenIndex(0)}
             >
-              <Text style={styles.linkText}>{isRtl ? 'شاهد الكل' : 'Watch all'}</Text>
+              <Text style={styles.linkText}>{translate('common.ui_watch_all')}</Text>
             </TouchableOpacity>
           </View>
           <Text style={[styles.mutedHint, rtlText(isRtl)]}>
-            {isRtl
-              ? 'فيديوهات رأسية أقل من دقيقة. اسحب لأعلى للتالي.'
-              : 'Vertical videos under a minute. Swipe up for the next one.'}
+            {translate('common.ui_vertical_videos_under_a_minute_swipe_up_for_the')}
           </Text>
 
           <ScrollView
@@ -489,7 +485,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
 
           {/* All videos */}
           <Text style={[styles.sectionTitle, rtlText(isRtl), { marginTop: 6 }]}>
-            {isRtl ? 'كل الفيديوهات' : 'All videos'}
+            {translate('common.ui_all_videos')}
           </Text>
 
           <View style={[styles.chipsWrap, rtlRow(isRtl)]}>
@@ -505,7 +501,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   style={[styles.filterPill, on && styles.filterPillActive]}
                 >
                   <Text style={[styles.filterPillText, on && styles.filterPillTextActive]}>
-                    {isRtl ? c.ar : c.en}
+                    {translate(c.labelKey)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -518,20 +514,15 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
               const prog = videoProgress[v.id] || 0;
               const pct = isDone && !prog ? 100 : Math.round((prog / v.durationSec) * 100);
               const catInfo = VCATS.find((c) => c.id === v.category);
-              const meta = isRtl
-                ? `${v.isReelShort ? 'ريل' : 'درس'} · ${catInfo?.ar || ''}`
-                : `${v.isReelShort ? 'Reel' : 'Lesson'} · ${catInfo?.en || ''}`;
+              const meta = translate('common.ui_value0_value1', {
+                value0: translate(v.isReelShort ? 'common.ui_reel' : 'common.ui_lesson'),
+                value1: catInfo ? translate(catInfo.labelKey) : '',
+              });
               const badgeText = isDone
-                ? isRtl
-                  ? 'تمت المشاهدة'
-                  : 'Watched'
+                ? translate('common.ui_watched')
                 : prog > 0
-                ? isRtl
-                  ? 'قيد المشاهدة'
-                  : 'In progress'
-                : isRtl
-                ? 'جديد'
-                : 'New';
+                ? translate('common.ui_in_progress')
+                : translate('common.ui_new');
 
               return (
                 <TouchableOpacity accessibilityRole="button"
@@ -619,7 +610,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   style={[styles.filterPill, on && styles.filterPillActive]}
                 >
                   <Text style={[styles.filterPillText, on && styles.filterPillTextActive]}>
-                    {isRtl ? c.ar : c.en}
+                    {translate(c.labelKey)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -652,7 +643,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
             style={styles.startSignQuizBtn}
           >
             <Text style={styles.startSignQuizText}>
-              {isRtl ? 'ابدأ اختبار الإشارات' : 'Start sign quiz'}
+              {translate('common.ui_start_sign_quiz')}
             </Text>
           </TouchableOpacity>
 
@@ -660,9 +651,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
             <View style={[styles.guidelinesHead, rtlRow(isRtl)]}>
               <ShieldCheck size={17} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.guidelinesTitle, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'إرشادات وقواعد المرور الرسمية (قانون ٦٦)'
-                  : 'Official Egyptian Moroor Guidelines (Law No. 66)'}
+                {translate('common.ui_official_egyptian_moroor_guidelines_law_no_66')}
               </Text>
             </View>
             {MOROOR_OFFICIAL_GUIDELINES.map((g) => (
@@ -691,9 +680,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
       {activeSegment === 'exams' && (
         <View style={styles.sectionBody}>
           <Text style={[styles.examsIntro, rtlText(isRtl)]}>
-            {isRtl
-              ? 'اختبارات تدريبية على نظام امتحان المرور النظري من بنك الأسئلة.'
-              : 'Practice tests in the style of the Moroor theory exam, from the app question bank.'}
+            {translate('common.ui_practice_tests_in_the_style_of_the_moroor_theory')}
           </Text>
 
           {THEORETICAL_EXAMS.map((exam) => {
@@ -701,12 +688,8 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
             const passed = best != null && best >= exam.passPercent;
             const badgeText =
               best == null
-                ? isRtl
-                  ? 'لم يُجرَب'
-                  : 'Not taken'
-                : isRtl
-                ? `أفضل نتيجة ${best}%`
-                : `Best ${best}%`;
+                ? translate('common.ui_not_taken')
+                : translate('common.ui_best_value0', { value0: String(best) });
 
             return (
               <TouchableOpacity accessibilityRole="button"
@@ -720,9 +703,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                     {isRtl ? exam.titleAr : exam.titleEn}
                   </Text>
                   <Text style={[styles.examMeta, rtlText(isRtl)]}>
-                    {isRtl
-                      ? `${exam.questions.length} أسئلة · حوالي ${exam.estimatedMinutes} د · النجاح ${exam.passPercent}%`
-                      : `${exam.questions.length} questions · about ${exam.estimatedMinutes} min · pass mark ${exam.passPercent}%`}
+                    {translate('common.ui_value0_questions_about_value1_min_pass_mark_valu', { value0: String(exam.questions.length), value1: String(exam.estimatedMinutes), value2: String(exam.passPercent) })}
                   </Text>
                 </View>
                 <View
@@ -777,7 +758,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
             </View>
             <View style={styles.signModalSection}>
               <Text style={[styles.signModalLabel, rtlText(isRtl)]}>
-                {isRtl ? 'المعنى' : 'Meaning'}
+                {translate('common.ui_meaning')}
               </Text>
               <Text style={[styles.signModalDesc, rtlText(isRtl)]}>
                 {isRtl ? selectedSign.meaningAr : selectedSign.meaningEn}
@@ -785,7 +766,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
             </View>
             <View style={styles.signModalSection}>
               <Text style={[styles.signModalLabel, rtlText(isRtl)]}>
-                {isRtl ? 'في اختبار المرور' : 'On the Moroor test'}
+                {translate('common.ui_on_the_moroor_test')}
               </Text>
               <Text style={[styles.signModalDesc, rtlText(isRtl)]}>
                 {isRtl ? selectedSign.moroorRuleAr : selectedSign.moroorRuleEn}
@@ -796,7 +777,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
               onPress={() => setSelectedSign(null)}
               style={styles.primaryFullBtn}
             >
-              <Text style={styles.primaryFullBtnText}>{isRtl ? 'فهمت' : 'Got it'}</Text>
+              <Text style={styles.primaryFullBtnText}>{translate('common.ui_got_it')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -821,7 +802,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                 activeOpacity={0.8}
                 onPress={() => setPlayerLesson(null)}
                 style={styles.backSquareBtn}
-                accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+                accessibilityLabel={translate('common.back')}
               >
                 <ArrowLeft size={20} color={DREVO_COLORS.ink} style={rtlFlip(isRtl)} />
               </TouchableOpacity>
@@ -850,7 +831,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
 
               <View style={styles.takeawayBox}>
                 <Text style={[styles.takeawayTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'أهم نقطة في الدرس' : 'Key takeaway'}
+                  {translate('common.ui_key_takeaway')}
                 </Text>
                 <Text style={[styles.takeawayBody, rtlText(isRtl)]}>
                   {isRtl ? playerLesson.keyTakeawayAr : playerLesson.keyTakeawayEn}
@@ -864,11 +845,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   style={styles.primaryFullBtn}
                 >
                   <Text style={styles.primaryFullBtnText}>
-                    {isRtl
-                      ? `اختبار الفهم · ${playerLesson.quiz.length} أسئلة`
-                      : `Knowledge check · ${playerLesson.quiz.length} ${
-                          playerLesson.quiz.length === 1 ? 'question' : 'questions'
-                        }`}
+                    {translate('common.ui_knowledge_check_value0_value1', { value0: String(playerLesson.quiz.length), value1: (isRtl) ? '' : String(playerLesson.quiz.length === 1 ? 'question' : 'questions') })}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -892,13 +869,13 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   activeOpacity={0.8}
                   onPress={() => setReelsOpenIndex(null)}
                   style={styles.reelsBackBtn}
-                  accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+                  accessibilityLabel={translate('common.close')}
                 >
                   <ArrowLeft size={20} color="#FFFFFF" style={rtlFlip(isRtl)} />
                 </TouchableOpacity>
                 <View style={styles.reelsTitleCenter}>
                   <Text style={styles.reelsBadgeText}>
-                    {isRtl ? 'ريل سريع تعليمي' : 'Quick Educational Reel'}
+                    {translate('common.ui_quick_educational_reel')}
                   </Text>
                   <Text style={styles.reelsCounterText}>
                     {reelsOpenIndex + 1} / {reelsList.length}
@@ -929,7 +906,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                     onPress={() => setReelsOpenIndex((i) => Math.max(0, (i ?? 0) - 1))}
                     style={[styles.reelsNavBtn, reelsOpenIndex <= 0 && { opacity: 0.35 }]}
                   >
-                    <Text style={styles.reelsNavBtnText}>{isRtl ? 'السابق' : 'Previous'}</Text>
+                    <Text style={styles.reelsNavBtnText}>{translate('common.ui_previous')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.8}
@@ -942,7 +919,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                       reelsOpenIndex >= reelsList.length - 1 && { opacity: 0.35 },
                     ]}
                   >
-                    <Text style={styles.reelsNavBtnText}>{isRtl ? 'التالي' : 'Next reel'}</Text>
+                    <Text style={styles.reelsNavBtnText}>{translate('common.ui_next_reel')}</Text>
                   </TouchableOpacity>
                   {currentReel.quiz.length > 0 && (
                     <TouchableOpacity accessibilityRole="button"
@@ -955,7 +932,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                       style={[styles.reelsNavBtn, { backgroundColor: DREVO_COLORS.cobalt }]}
                     >
                       <Text style={styles.reelsNavBtnText}>
-                        {isRtl ? 'اختبر نفسك' : 'Quick quiz'}
+                        {translate('common.ui_quick_quiz')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -1004,9 +981,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                     {isRtl ? activeQuiz.titleAr : activeQuiz.titleEn}
                   </Text>
                   <Text style={[styles.fullscreenSub, rtlText(isRtl)]}>
-                    {isRtl
-                      ? `سؤال ${activeQuiz.idx + 1} من ${activeQuiz.questions.length}`
-                      : `Question ${activeQuiz.idx + 1} of ${activeQuiz.questions.length}`}
+                    {translate('common.ui_question_value0_of_value1', { value0: String(activeQuiz.idx + 1), value1: String(activeQuiz.questions.length) })}
                   </Text>
                 </View>
               </View>
@@ -1090,7 +1065,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   <View style={[styles.quizFeedbackBox, rtlRow(isRtl), { backgroundColor: DREVO_COLORS.emeraldSoft }]}>
                     <Check size={18} color={DREVO_COLORS.emerald} />
                     <Text style={[styles.quizFeedbackText, rtlText(isRtl)]}>
-                      <Text style={{ fontWeight: '800' }}>{isRtl ? 'إجابة صحيحة. ' : 'Correct. '}</Text>
+                      <Text style={{ fontWeight: '800' }}>{translate('common.ui_correct')}</Text>
                       {isRtl ? qi.explanationAr : qi.explanationEn}
                     </Text>
                   </View>
@@ -1100,7 +1075,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   <View style={[styles.quizFeedbackBox, rtlRow(isRtl), { backgroundColor: DREVO_COLORS.crimsonSoft }]}>
                     <AlertTriangle size={18} color={DREVO_COLORS.crimson} />
                     <Text style={[styles.quizFeedbackText, rtlText(isRtl), { color: '#5E130C' }]}>
-                      <Text style={{ fontWeight: '800' }}>{isRtl ? 'ليست دقيقة. ' : 'Not quite. '}</Text>
+                      <Text style={{ fontWeight: '800' }}>{translate('common.ui_not_quite')}</Text>
                       {isRtl ? qi.explanationAr : qi.explanationEn}
                     </Text>
                   </View>
@@ -1116,16 +1091,10 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                 >
                   <Text style={styles.primaryFullBtnText}>
                     {!activeQuiz.checked
-                      ? isRtl
-                        ? 'تحقق من الإجابة'
-                        : 'Check answer'
+                      ? translate('common.ui_check_answer')
                       : activeQuiz.idx >= activeQuiz.questions.length - 1
-                      ? isRtl
-                        ? 'عرض النتيجة'
-                        : 'See result'
-                      : isRtl
-                      ? 'السؤال التالي'
-                      : 'Next question'}
+                      ? translate('common.ui_see_result')
+                      : translate('common.ui_next_question')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1169,30 +1138,20 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
 
                 <Text style={styles.resultHeadline}>
                   {passed
-                    ? isRtl
-                      ? 'أحسنت! نجحت'
-                      : 'You passed'
-                    : isRtl
-                    ? 'واصل التدريب'
-                    : 'Keep practising'}
+                    ? translate('common.ui_you_passed')
+                    : translate('common.ui_keep_practising')}
                 </Text>
 
                 <Text style={styles.resultSub}>
-                  {isRtl
-                    ? `أجبت على ${correctCount} من ${activeQuiz.questions.length} بشكل صحيح. ${
-                        passed
+                  {translate('common.ui_value0_of_value1_correct_value2', { value0: String(correctCount), value1: String(activeQuiz.questions.length), value2: (isRtl) ? String(passed
                           ? 'أداء ممتاز، جرب اختباراً آخر.'
-                          : `درجة النجاح ${activeQuiz.passMark}%. راجع الإجابات وجرب مرة أخرى.`
-                      }`
-                    : `${correctCount} of ${activeQuiz.questions.length} correct. ${
-                        passed
+                          : `درجة النجاح ${activeQuiz.passMark}%. راجع الإجابات وجرب مرة أخرى.`) : String(passed
                           ? 'Nice work. Try another set to stay sharp.'
-                          : `The pass mark is ${activeQuiz.passMark}%. Review the answers below and try again.`
-                      }`}
+                          : `The pass mark is ${activeQuiz.passMark}%. Review the answers below and try again.`) })}
                 </Text>
 
                 <Text style={[styles.answersHeader, rtlText(isRtl)]}>
-                  {isRtl ? 'إجاباتك' : 'Your answers'}
+                  {translate('common.ui_your_answers')}
                 </Text>
 
                 <View style={styles.answersCard}>
@@ -1221,7 +1180,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                             {isRtl ? q.questionAr : q.questionEn}
                           </Text>
                           <Text style={[styles.answerRightText, rtlText(isRtl)]}>
-                            {isRtl ? 'الإجابة: ' : 'Answer: '}
+                            {translate('common.ui_answer')}
                             {isRtl ? rightOpt?.ar : rightOpt?.en}
                           </Text>
                         </View>
@@ -1247,7 +1206,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   style={styles.primaryFullBtn}
                 >
                   <Text style={styles.primaryFullBtnText}>
-                    {isRtl ? 'حاول مرة أخرى' : 'Try again'}
+                    {translate('common.retry')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button"
@@ -1256,7 +1215,7 @@ export const PrototypeLearnScreen: React.FC<PrototypeLearnScreenProps> = ({
                   style={styles.outlineFullBtn}
                 >
                   <Text style={styles.outlineFullBtnText}>
-                    {isRtl ? 'العودة إلى تعلّم' : 'Back to Learn'}
+                    {translate('common.ui_back_to_learn')}
                   </Text>
                 </TouchableOpacity>
               </View>

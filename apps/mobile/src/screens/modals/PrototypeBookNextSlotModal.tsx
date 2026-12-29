@@ -31,6 +31,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface PrototypeBookNextSlotModalProps {
   isOpen: boolean;
@@ -75,7 +76,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
   const [localError, setLocalError] = useState<string | null>(null);
   const activeDay: UpcomingDateOption = days[selectedDayIdx] || days[1] || days[0];
   const openTimes = useOpenTimes(packagePass?.instructorId || activeSession?.instructorId, activeDay?.isoDate, durationMinutes, isOpen);
-  const openTimesNote = openTimesMessage(openTimes, isRtl);
+  const openTimesNote = openTimesMessage(openTimes);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -125,7 +126,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
     (isRtl
       ? activeSession?.instructorNameAr || packagePass?.instructorNameAr
       : activeSession?.instructorName || packagePass?.instructorName) ||
-    (isRtl ? 'المدرب' : 'Coach');
+    (translate('common.ui_coach_4'));
 
   const isRescheduleBlocked = Boolean(
     isReschedule && reschedulePolicy && !reschedulePolicy.canReschedule
@@ -142,7 +143,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
       selectedSlot ||
       openTimes.times.find((t) => t.open)?.label;
     if (!finalSlot) {
-      setLocalError(isRtl ? 'اختر توقيتاً متاحاً أولاً.' : 'Pick an available time slot.');
+      setLocalError(translate('common.ui_pick_an_available_time_slot'));
       return;
     }
     setLocalError(null);
@@ -168,7 +169,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
             activeOpacity={0.75}
             onPress={onClose}
             style={styles.backBtn}
-            accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+            accessibilityLabel={translate('common.back')}
           >
             <View style={rtlFlip(isRtl)}>
               <ArrowLeft size={21} color={DREVO_COLORS.ink} />
@@ -178,15 +179,11 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
           <View style={styles.headerMeta}>
             <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={1}>
               {isReschedule
-                ? isRtl
-                  ? `تعديل موعد الحصة #${targetSessionNum}`
-                  : `Reschedule lesson #${targetSessionNum}`
-                : isRtl
-                ? `حجز موعد الحصة #${targetSessionNum}`
-                : 'Book next slot'}
+                ? translate('common.ui_reschedule_lesson_value0', { value0: String(targetSessionNum) })
+                : translate('common.ui_book_next_slot_3', { value0: (isRtl) ? String(targetSessionNum) : '' })}
             </Text>
             <Text style={[styles.headerSub, rtlText(isRtl)]} numberOfLines={1}>
-              {isRtl ? `مع ${effectiveCoachName}` : `with ${effectiveCoachName}`}
+              {translate('common.ui_with_value0', { value0: String(effectiveCoachName) })}
             </Text>
           </View>
         </View>
@@ -197,7 +194,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
           showsVerticalScrollIndicator={false}
         >
           <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-            {isRtl ? 'اليوم' : 'Day'}
+            {translate('common.ui_day')}
           </Text>
 
           <ScrollView
@@ -267,7 +264,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
                     {dayNum}
                   </Text>
                   {sameDay.hasSameDay ? (
-                    <Text style={styles.fullTag}>{isRtl ? 'محجوز' : 'Full'}</Text>
+                    <Text style={styles.fullTag}>{translate('common.ui_full')}</Text>
                   ) : null}
                 </TouchableOpacity>
               );
@@ -275,9 +272,7 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
           </ScrollView>
 
           <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-            {isRtl
-              ? `التوقيت (${formatSessionDurationLabel(durationMinutes, true, true)})`
-              : `Time (${formatSessionDurationLabel(durationMinutes, false, true)})`}
+            {translate('common.ui_time_value0_2', { value0: (isRtl) ? String(formatSessionDurationLabel(durationMinutes, true, true)) : String(formatSessionDurationLabel(durationMinutes, false, true)) })}
           </Text>
 
           {openTimesNote ? (
@@ -337,14 +332,10 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
                     ]}
                   >
                     {taken
-                    ? closedTimeText(slot, isRtl)
+                    ? closedTimeText(slot)
                       : on
-                      ? isRtl
-                        ? 'مختار'
-                        : 'Selected'
-                      : isRtl
-                      ? 'متاح'
-                      : 'Available'}
+                      ? translate('common.ui_selected')
+                      : translate('common.ui_available_2')}
                   </Text>
                 </TouchableOpacity>
               );
@@ -377,12 +368,8 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
                   ? reschedulePolicy.rescheduleDescAr
                   : reschedulePolicy.rescheduleDescEn
                 : isReschedule
-                ? isRtl
-                  ? 'التعديل مجاني قبل الحصة بـ ٦ ساعات على الأقل. اختر اليوم والموعد البديل وسيقوم المدرب بالتأكيد.'
-                  : 'Free reschedule at least 6 hrs before lesson. Select a new date and time for coach confirmation.'
-                : isRtl
-                ? `مدة كل حصة ${formatSessionDurationLabel(durationMinutes, true)}. الأوقات تتبع مواعيد عمل المدرب وبحد أقصى حصة واحدة يومياً.`
-                : `Each lesson is ${formatSessionDurationLabel(durationMinutes, false)}. Times follow the coach working shift (max 1 lesson per day).`}
+                ? translate('common.ui_free_reschedule_at_least_6_hrs_before_lesson_sel')
+                : translate('common.ui_each_lesson_is_value0_times_follow_the_coach_wor_2', { value0: (isRtl) ? String(formatSessionDurationLabel(durationMinutes, true)) : String(formatSessionDurationLabel(durationMinutes, false)) })}
             </Text>
           </View>
         </ScrollView>
@@ -400,14 +387,8 @@ export const PrototypeBookNextSlotModal: React.FC<PrototypeBookNextSlotModalProp
           >
             <Text style={styles.submitBtnText}>
               {submitting
-                ? isRtl
-                  ? 'جاري الإرسال...'
-                  : 'Sending request...'
-                : isRtl
-                ? isReschedule
-                  ? 'إرسال طلب التعديل للمدرب'
-                  : 'إرسال الطلب للمدرب'
-                : 'Send request to coach'}
+                ? translate('common.ui_sending_request')
+                : translate(isReschedule ? 'common.ui_send_reschedule_request' : 'common.ui_send_booking_request')}
             </Text>
           </TouchableOpacity>
         </View>

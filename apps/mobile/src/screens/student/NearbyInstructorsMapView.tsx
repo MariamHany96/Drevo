@@ -33,6 +33,7 @@ import {
 import { triggerHaptic } from '../../services/nativeBridge';
 import { Avatar, MapViewCard, type MapDiscoveryMarker } from '../../components';
 import { DREVO_COLORS, DREVO_SHADOWS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface NearbyInstructorsMapViewProps {
   instructors: Instructor[];
@@ -73,11 +74,11 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
     if (live) {
       triggerHaptic('success');
       setLocationSuccessNotice(
-        isRtl ? 'تم تحديد موقعك عبر نظام تحديد المواقع' : 'GPS location updated'
+        translate('common.ui_gps_location_updated')
       );
     } else {
       setLocationSuccessNotice(
-        isRtl ? 'تم ضبط الموقع على مركز المنطقة المختارة' : 'Centered on selected area hub'
+        translate('common.ui_centered_on_selected_area_hub')
       );
     }
     setTimeout(() => setLocationSuccessNotice(null), 3000);
@@ -177,14 +178,14 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
         <View style={[styles.modalHeader, rtlRow(isRtl)]}>
           <View style={styles.modalHeaderTitleWrap}>
             <Text style={[styles.modalTitle, rtlText(isRtl)]} numberOfLines={1}>
-              {isRtl ? 'خريطة المدربين القريبين' : 'Coaches nearby map'}
+              {translate('common.ui_coaches_nearby_map')}
             </Text>
             <View style={[styles.modalSubRow, rtlRow(isRtl)]}>
               <MapPin size={13} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.modalSubText, rtlText(isRtl)]} numberOfLines={1}>
                 {isRtl ? labelAr : labelEn} ·{' '}
                 <Text style={styles.modalSubCount}>
-                  {filteredInstructors.length} {isRtl ? 'متاح' : 'available'}
+                  {filteredInstructors.length} {translate('common.ui_available_4')}
                 </Text>
               </Text>
             </View>
@@ -194,7 +195,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
               activeOpacity={0.75}
               onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+              accessibilityLabel={translate('common.close')}
             >
               <X size={16} color={DREVO_COLORS.ink} />
             </TouchableOpacity>
@@ -218,20 +219,16 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
             <Crosshair size={14} color={DREVO_COLORS.cobalt} />
             <Text style={styles.locateBtnText}>
               {isLocating
-                ? isRtl
-                  ? 'رصد...'
-                  : 'Locating...'
-                : isRtl
-                ? 'موقعي'
-                : 'Locate'}
+                ? translate('common.ui_locating_2')
+                : translate('common.ui_locate')}
             </Text>
           </TouchableOpacity>
 
           {[
-            { km: 5, label: isRtl ? '٥ كم' : '5 km' },
-            { km: 10, label: isRtl ? '١٠ كم' : '10 km' },
-            { km: 15, label: isRtl ? '١٥ كم' : '15 km' },
-            { km: 50, label: isRtl ? 'الكل' : 'All' },
+            { km: 5, label: translate('common.ui_5_km') },
+            { km: 10, label: translate('common.ui_10_km') },
+            { km: 15, label: translate('common.ui_15_km') },
+            { km: 50, label: translate('common.ui_all') },
           ].map((r) => {
             const active = proximityRadiusKm === r.km;
             return (
@@ -252,9 +249,9 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
         <View style={[styles.transSwitchWrap, rtlRow(isRtl)]}>
           {(
             [
-              { id: 'all', label: isRtl ? 'الكل' : 'All' },
-              { id: 'automatic', label: isRtl ? 'أوتوماتيك' : 'Auto' },
-              { id: 'manual', label: isRtl ? 'مانيوال' : 'Manual' },
+              { id: 'all', label: translate('common.ui_all') },
+              { id: 'automatic', label: translate('common.ui_auto') },
+              { id: 'manual', label: translate('common.ui_manual_2') },
             ] as const
           ).map((t) => {
             const active = transmissionFilter === t.id;
@@ -290,7 +287,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
             </Text>
           </View>
           <Text style={styles.nearbyCountText}>
-            {filteredInstructors.length} {isRtl ? 'مدرب قريب' : 'coaches nearby'}
+            {filteredInstructors.length} {translate('common.ui_coaches_nearby')}
           </Text>
         </View>
 
@@ -349,14 +346,14 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
                 <View style={[styles.coachStatsRow, rtlRow(isRtl)]}>
                   <View style={[styles.statItem, rtlRow(isRtl)]}>
                     <Star size={13} color={DREVO_COLORS.amberText} fill={DREVO_COLORS.amber} />
-                    <Text style={styles.statRating}>{selectedInstructor.rating ? selectedInstructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}</Text>
+                    <Text style={styles.statRating}>{selectedInstructor.rating ? selectedInstructor.rating.toFixed(1) : translate('common.ui_new')}</Text>
                   </View>
                   <Text style={styles.dotSep}>·</Text>
                   <View style={[styles.statItem, rtlRow(isRtl)]}>
                     <Navigation size={11} color={DREVO_COLORS.emerald} />
                     <Text style={styles.statDist}>
-                      {selectedInstructor.distanceKm} {isRtl ? 'كم' : 'km'} (~
-                      {selectedInstructor.drivingEtaMinutes} {isRtl ? 'د' : 'min'})
+                      {selectedInstructor.distanceKm} {translate('common.ui_km')} (~
+                      {selectedInstructor.drivingEtaMinutes} {translate('common.ui_min_2')})
                     </Text>
                   </View>
                   <Text style={styles.dotSep}>·</Text>
@@ -382,7 +379,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
               >
                 <Calendar size={16} color="#FFFFFF" />
                 <Text style={styles.primaryBookText}>
-                  {isRtl ? 'عرض الباقات والحجز' : 'View & Book'}
+                  {translate('common.ui_view_book')}
                 </Text>
               </TouchableOpacity>
 
@@ -390,7 +387,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
                 <TouchableOpacity accessibilityRole="button"
                   activeOpacity={0.8}
                   onPress={() => onViewMediaProfile(selectedInstructor)}
-                  accessibilityLabel={isRtl ? 'فيديوهات المدرب' : 'Coach reels'}
+                  accessibilityLabel={translate('common.ui_coach_reels')}
                   style={styles.reelBtn}
                 >
                   <Play size={16} color={DREVO_COLORS.amberInk} fill={DREVO_COLORS.amberInk} />
@@ -401,7 +398,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
                 <TouchableOpacity accessibilityRole="button"
                   activeOpacity={0.8}
                   onPress={() => onOpenChatWithInstructor(selectedInstructor)}
-                  accessibilityLabel={isRtl ? 'رسالة' : 'Chat'}
+                  accessibilityLabel={translate('common.ui_chat_4')}
                   style={styles.chatBtn}
                 >
                   <MessageSquare size={16} color={DREVO_COLORS.cobalt} />
@@ -412,9 +409,7 @@ export const NearbyInstructorsMapView: React.FC<NearbyInstructorsMapViewProps> =
         ) : (
           <View style={styles.emptyCard}>
             <Text style={[styles.emptyText, rtlText(isRtl)]}>
-              {isRtl
-                ? 'لا يوجد مدربون في هذا النطاق. جرب توسيع نطاق المسافة إلى الكل.'
-                : 'No coaches in this radius. Try expanding the distance filter to All.'}
+              {translate('common.ui_no_coaches_in_this_radius_try_expanding_the_dist')}
             </Text>
           </View>
         )}

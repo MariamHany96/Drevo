@@ -11,6 +11,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export const SkillPassportView: React.FC = () => {
   const {
@@ -34,30 +35,26 @@ export const SkillPassportView: React.FC = () => {
           <View style={[styles.passportBadgeRow, rtlRow(isRtl)]}>
             <ShieldCheck size={16} color="#4AE396" />
             <Text style={styles.passportBadgeText}>
-              {isRtl ? 'جواز المهارات الرقمي المعتمد' : 'CERTIFIED SKILL PASSPORT'}
+              {translate('common.ui_certified_skill_passport')}
             </Text>
           </View>
           <Text style={[styles.passportCode, styles.tabular]}>#DREVO-PAS-2026</Text>
         </View>
 
         <Text style={[styles.studentName, rtlText(isRtl)]}>
-          {studentProfile.name || (isRtl ? 'متدرب دريفو' : 'Drevo Learner')}
+          {studentProfile.name || (translate('common.ui_drevo_learner'))}
         </Text>
         <Text style={[styles.studentSub, rtlText(isRtl)]}>
           {isRtl ? studentProfile.areaAr || studentProfile.area : studentProfile.area} ·{' '}
           {studentProfile.transmission === 'automatic'
-            ? isRtl
-              ? 'ناقل حركة أوتوماتيك'
-              : 'Automatic Transmission'
-            : isRtl
-            ? 'ناقل حركة مانيوال'
-            : 'Manual Transmission'}
+            ? translate('common.ui_automatic_transmission')
+            : translate('common.ui_manual_transmission')}
         </Text>
 
         <View style={[styles.passportStatsRow, rtlRow(isRtl)]}>
           <View style={styles.passportStatCol}>
             <Text style={[styles.passportStatLabel, rtlText(isRtl)]}>
-              {isRtl ? 'المهارات' : 'Mastered'}
+              {translate('common.ui_mastered')}
             </Text>
             <Text style={[styles.passportStatVal, styles.tabular]}>
               {masteredCount}/{skills.length}
@@ -65,7 +62,7 @@ export const SkillPassportView: React.FC = () => {
           </View>
           <View style={styles.passportStatCol}>
             <Text style={[styles.passportStatLabel, rtlText(isRtl)]}>
-              {isRtl ? 'الساعات' : 'Hours'}
+              {translate('common.ui_hours')}
             </Text>
             <Text style={[styles.passportStatVal, styles.tabular]}>
               {studentProfile.completedHours}/{studentProfile.totalRequiredHours}h
@@ -73,7 +70,7 @@ export const SkillPassportView: React.FC = () => {
           </View>
           <View style={styles.passportStatCol}>
             <Text style={[styles.passportStatLabel, rtlText(isRtl)]}>
-              {isRtl ? 'المتوسط' : 'Avg Score'}
+              {translate('common.ui_avg_score')}
             </Text>
             <Text style={[styles.passportStatValGreen, styles.tabular]}>
               {avgScore}/5.0
@@ -85,7 +82,7 @@ export const SkillPassportView: React.FC = () => {
       {/* Skills Checklist */}
       <View style={styles.checklistCard}>
         <Text style={[styles.checklistTitle, rtlText(isRtl)]}>
-          {isRtl ? 'سجل تقييم المهارات العملية:' : 'Practical Skills Assessment Log'}
+          {translate('common.ui_practical_skills_assessment_log')}
         </Text>
 
         <View style={{ gap: 8 }}>

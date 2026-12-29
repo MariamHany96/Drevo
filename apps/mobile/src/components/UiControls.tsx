@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { DREVO_COLORS, DREVO_RADII, DREVO_SHADOWS, rtlRow, rtlText } from '../theme/drevoTheme';
+import { translate } from '../helpers/translate';
 
 interface ButtonProps {
   children: React.ReactNode;
@@ -157,7 +158,7 @@ export const TextInputField: React.FC<TextInputFieldProps> = ({
     {password ? (
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityLabel={isRtl ? 'إظهار أو إخفاء كلمة المرور' : 'Toggle password visibility'}
+        accessibilityLabel={translate('common.togglePassword')}
         activeOpacity={0.75}
         onPress={() => setShown((v) => !v)}
         style={[styles.eyeBtn, isRtl ? { left: 0 } : { right: 0 }]}

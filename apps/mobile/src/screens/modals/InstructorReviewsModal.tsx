@@ -12,6 +12,7 @@ import type { Instructor } from '../../core/types';
 import { Avatar } from '../../components/Avatar';
 import { DrevoModal } from '../../components/DrevoModal';
 import { DREVO_COLORS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface ReviewItem {
   id: string;
@@ -81,16 +82,14 @@ export const InstructorReviewsModal: React.FC<Props> = ({
       visible={isOpen}
       onClose={onClose}
       isRtl={isRtl}
-      title={isRtl ? 'تقييمات وآراء المتدربين' : 'Student Ratings & Reviews'}
+      title={translate('common.ui_student_ratings_reviews_2')}
       subtitle={
-        isRtl
-          ? 'تقييمات موثقة ومربوطة بحصص القيادة المعتمدة'
-          : 'Verified post-lesson feedback from enrolled students'
+        translate('common.ui_verified_post_lesson_feedback_from_enrolled_stud')
       }
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onClose} style={styles.closeBtn}>
-            <Text style={styles.closeBtnText}>{isRtl ? 'إغلاق' : 'Close'}</Text>
+            <Text style={styles.closeBtnText}>{translate('common.close')}</Text>
           </TouchableOpacity>
           {canRate ? (
             <TouchableOpacity accessibilityRole="button"
@@ -103,14 +102,12 @@ export const InstructorReviewsModal: React.FC<Props> = ({
             >
               <Star size={15} color={DREVO_COLORS.amber} fill={DREVO_COLORS.amber} />
               <Text style={styles.rateNowText}>
-                {isRtl ? 'تقييم الحصة الآن' : 'Leave a Rating Now'}
+                {translate('common.ui_leave_a_rating_now')}
               </Text>
             </TouchableOpacity>
           ) : (
             <Text style={[styles.unlockHint, rtlText(!isRtl)]}>
-              {isRtl
-                ? 'التقييم متاح فقط بعد إتمام حجز حصة مع هذا المدرب'
-                : 'Rating unlocks after you book a lesson with this coach'}
+              {translate('common.ui_rating_unlocks_after_you_book_a_lesson_with_this')}
             </Text>
           )}
         </View>
@@ -133,7 +130,7 @@ export const InstructorReviewsModal: React.FC<Props> = ({
                   {isRtl ? instructor.nameAr : instructor.name}
                 </Text>
                 <Text style={styles.verifiedDotText}>
-                  · {isRtl ? 'معتمد' : 'Verified'}
+                  · {translate('common.ui_verified_2')}
                 </Text>
               </View>
               <View style={[styles.vehicleRow, rtlRow(isRtl)]}>
@@ -141,12 +138,8 @@ export const InstructorReviewsModal: React.FC<Props> = ({
                 <Text style={styles.vehicleText} numberOfLines={1}>
                   {instructor.vehicleModel} ·{' '}
                   {instructor.transmission === 'automatic'
-                    ? isRtl
-                      ? 'أوتوماتيك'
-                      : 'Auto'
-                    : isRtl
-                    ? 'مانيوال'
-                    : 'Manual'}
+                    ? translate('common.ui_auto')
+                    : translate('common.ui_manual_2')}
                 </Text>
               </View>
             </View>
@@ -163,7 +156,7 @@ export const InstructorReviewsModal: React.FC<Props> = ({
             >
               <Plus size={13} color="#FFFFFF" />
               <Text style={styles.writeMiniText}>
-                {isRtl ? 'أضف تقييمك' : 'Rate Coach'}
+                {translate('common.ui_rate_coach')}
               </Text>
             </TouchableOpacity>
           )}
@@ -184,7 +177,7 @@ export const InstructorReviewsModal: React.FC<Props> = ({
               ))}
             </View>
             <Text style={[styles.totalCountText, styles.tabular]}>
-              {totalCount} {isRtl ? 'تقييم موثق بالموقع الجغرافي' : 'verified reviews'}
+              {totalCount} {translate('common.ui_verified_reviews')}
             </Text>
           </View>
 
@@ -212,11 +205,11 @@ export const InstructorReviewsModal: React.FC<Props> = ({
             <View style={[styles.listHeadLeft, rtlRow(isRtl)]}>
               <MessageSquare size={14} color={DREVO_COLORS.cobalt} />
               <Text style={styles.listHeadTitle}>
-                {isRtl ? 'تجارب وآراء المتدربين السابقة:' : 'Recent Student Experiences:'}
+                {translate('common.ui_recent_student_experiences')}
               </Text>
             </View>
             <Text style={styles.listLiveHint}>
-              {isRtl ? 'محدث لحظياً' : 'Live verified'}
+              {translate('common.ui_live_verified')}
             </Text>
           </View>
 
@@ -224,19 +217,17 @@ export const InstructorReviewsModal: React.FC<Props> = ({
             <View style={styles.loadingWrap}>
               <ActivityIndicator size="small" color={DREVO_COLORS.cobalt} />
               <Text style={styles.loadingText}>
-                {isRtl ? 'جاري تحميل التقييمات...' : 'Loading reviews...'}
+                {translate('common.ui_loading_reviews')}
               </Text>
             </View>
           ) : reviews.length === 0 ? (
             <View style={styles.emptyBox}>
               <Sparkles size={24} color={DREVO_COLORS.amber} />
               <Text style={styles.emptyTitle}>
-                {isRtl ? 'لا توجد تقييمات مسجلة بعد' : 'No student reviews yet'}
+                {translate('common.ui_no_student_reviews_yet')}
               </Text>
               <Text style={styles.emptySub}>
-                {isRtl
-                  ? 'كن أول من يقيم تجربة الحصة مع هذا الكابتن!'
-                  : 'Be the first to rate your lesson with this coach!'}
+                {translate('common.ui_be_the_first_to_rate_your_lesson_with_this_coach')}
               </Text>
             </View>
           ) : (
@@ -257,12 +248,8 @@ export const InstructorReviewsModal: React.FC<Props> = ({
                         <Text style={styles.verifiedLessonTag}>
                           ·{' '}
                           {rev.sessionNumber
-                            ? isRtl
-                              ? `الحصة #${rev.sessionNumber}`
-                              : `Lesson #${rev.sessionNumber}`
-                            : isRtl
-                            ? 'حصة معتمدة ✓'
-                            : 'Verified Lesson'}
+                            ? translate('common.ui_lesson_value0', { value0: String(rev.sessionNumber) })
+                            : translate('common.ui_verified_lesson')}
                         </Text>
                       </View>
                       <Text style={[styles.reviewDate, styles.tabular]}>

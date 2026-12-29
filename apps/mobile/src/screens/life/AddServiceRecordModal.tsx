@@ -6,6 +6,7 @@ import { useApp } from '../../context/MobileAppContext';
 import {
   DREVO_COLORS,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   visible?: boolean;
@@ -74,7 +75,7 @@ export const AddServiceRecordModal: React.FC<Props> = ({
     <DrevoModal
       visible={visible}
       onClose={onClose}
-      title={isRtl ? 'تسجيل صيانة جديدة بالكراج' : 'Add Maintenance Log'}
+      title={translate('common.ui_add_maintenance_log')}
       subtitle={`${garageVehicle.year} ${
         isRtl ? garageVehicle.makeAr || garageVehicle.make : garageVehicle.make
       } ${isRtl ? garageVehicle.modelAr || garageVehicle.model : garageVehicle.model}`}
@@ -87,16 +88,14 @@ export const AddServiceRecordModal: React.FC<Props> = ({
           leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
           isRtl={isRtl}
         >
-          {isRtl ? 'حفظ السجل في الكراج الرقمي' : 'Save to Digital Garage'}
+          {translate('common.ui_save_to_digital_garage')}
         </DrevoButton>
       }
     >
       <View style={styles.contentWrap}>
         <TextInputField
           label={
-            isRtl
-              ? 'بيان الصيانة أو قطع الغيار المستبدلة:'
-              : 'Maintenance Service Description:'
+            translate('common.ui_maintenance_service_description')
           }
           value={serviceTitle}
           onChangeText={setServiceTitle}
@@ -108,7 +107,7 @@ export const AddServiceRecordModal: React.FC<Props> = ({
             style={styles.halfInput}
             keyboardType="numeric"
             ltrValue
-            label={isRtl ? 'التكلفة الإجمالية (ج.م):' : 'Total Cost (EGP):'}
+            label={translate('common.ui_total_cost_egp')}
             value={costEgp}
             onChangeText={setCostEgp}
             isRtl={isRtl}
@@ -117,21 +116,21 @@ export const AddServiceRecordModal: React.FC<Props> = ({
             style={styles.halfInput}
             editable={false}
             ltrValue={!isRtl}
-            label={isRtl ? 'قراءة العداد الحالية:' : 'Odometer (KM):'}
-            value={`${garageVehicle.currentMileageKm.toLocaleString()} ${isRtl ? 'كم' : 'KM'}`}
+            label={translate('common.ui_odometer_km')}
+            value={`${garageVehicle.currentMileageKm.toLocaleString()} ${translate('common.ui_km_2')}`}
             isRtl={isRtl}
           />
         </View>
 
         <TextInputField
-          label={isRtl ? 'مركز الصيانة أو الورشة:' : 'Service Center / Workshop:'}
+          label={translate('common.ui_service_center_workshop')}
           value={serviceCenter}
           onChangeText={setServiceCenter}
           isRtl={isRtl}
         />
 
         <TextInputField
-          label={isRtl ? 'ملاحظات وتفاصيل الضمان:' : 'Mechanic Notes & Warranty:'}
+          label={translate('common.ui_mechanic_notes_warranty')}
           value={notes}
           onChangeText={setNotes}
           multiline
@@ -142,12 +141,10 @@ export const AddServiceRecordModal: React.FC<Props> = ({
         <View style={styles.attachBanner}>
           <Upload size={20} color={DREVO_COLORS.cobalt} style={styles.uploadIcon} />
           <Text style={styles.attachTitle}>
-            {isRtl ? 'إرفاق صورة الفاتورة الورقية (اختياري)' : 'Attach Receipt / Invoice Photo'}
+            {translate('common.ui_attach_receipt_invoice_photo')}
           </Text>
           <Text style={styles.attachSub}>
-            {isRtl
-              ? 'لحفظ سجل السيارة للبيع المستقبلي بأعلى سعر'
-              : 'Preserves resale value with verifiable history'}
+            {translate('common.ui_preserves_resale_value_with_verifiable_history')}
           </Text>
         </View>
       </View>

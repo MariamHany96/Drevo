@@ -57,6 +57,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface TimeRangeZoneOption {
   id: string;
@@ -263,16 +264,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
   const areaDisplay = isRtl ? areaLabels.ar : areaLabels.en;
   const gearDisplay =
     studentTransmission === 'both'
-      ? isRtl
-        ? 'أوتوماتيك ومانيوال'
-        : 'Auto & Manual'
+      ? translate('common.ui_auto_manual')
       : studentTransmission === 'automatic'
-      ? isRtl
-        ? 'أوتوماتيك'
-        : 'Automatic'
-      : isRtl
-      ? 'مانيوال'
-      : 'Manual';
+      ? translate('common.ui_automatic_2')
+      : translate('common.ui_manual_2');
 
   const chosenTimeZone =
     REQUEST_COACH_TIME_ZONES.find((z) => z.id === pickedTimeZoneId) || REQUEST_COACH_TIME_ZONES[2];
@@ -362,7 +357,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                 onClose();
               }
             }}
-            accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+            accessibilityLabel={translate('common.back')}
             style={styles.backBtn}
           >
             <ArrowLeft size={20} color={DREVO_COLORS.ink} style={rtlFlip(isRtl)} />
@@ -371,12 +366,8 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
           <View style={styles.headerTitleCol}>
             <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={2}>
               {mode === 'form'
-                ? isRtl
-                  ? 'طلب مدرب قيادة'
-                  : 'Request a coach'
-                : isRtl
-                ? 'حالة طلب المدرب'
-                : 'Coach request status'}
+                ? translate('common.ui_request_a_coach')
+                : translate('common.ui_coach_request_status')}
             </Text>
             <View style={[styles.headerSubRow, rtlRow(isRtl)]}>
               <MapPin size={12} color={DREVO_COLORS.cobalt} />
@@ -394,12 +385,8 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
             >
               <Text style={styles.modeSwitchText} numberOfLines={1}>
                 {mode === 'form'
-                  ? isRtl
-                    ? 'متابعة الطلب'
-                    : 'View status'
-                  : isRtl
-                  ? 'طلب جديد'
-                  : 'New request'}
+                  ? translate('common.ui_view_status')
+                  : translate('common.ui_new_request')}
               </Text>
             </TouchableOpacity>
           )}
@@ -452,7 +439,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     ]}
                     numberOfLines={1}
                   >
-                    {isRtl ? 'اليوم والوقت' : 'Day & time'}
+                    {translate('common.ui_day_time')}
                   </Text>
                 </TouchableOpacity>
 
@@ -487,7 +474,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     ]}
                     numberOfLines={1}
                   >
-                    {isRtl ? 'اختيار الباقة' : 'Package'}
+                    {translate('common.ui_package_2')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -501,14 +488,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     </View>
                     <View style={styles.infoContent}>
                       <Text style={[styles.infoTitle, rtlText(isRtl)]}>
-                        {isRtl
-                          ? 'إشعار فوري للمدربين — أول من يقبل يظهر لك'
-                          : 'Instant alert to coaches — first to accept wins'}
+                        {translate('common.ui_instant_alert_to_coaches_first_to_accept_wins')}
                       </Text>
                       <Text style={[styles.infoDesc, rtlText(isRtl)]}>
-                        {isRtl
-                          ? 'حدد اليوم والوقت المناسبين لبدء أول حصة، وسنرسل طلبك للمدربين المعتمدين في منطقتك ليظهر لك أول مدرب متاح فوراً.'
-                          : 'Choose the start date and preferred time window for your first lesson. We notify verified coaches in your area and match you right away.'}
+                        {translate('common.ui_choose_the_start_date_and_preferred_time_window')}
                       </Text>
                     </View>
                   </View>
@@ -521,12 +504,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       </View>
                       <View style={styles.cardHeadTextCol}>
                         <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                          {isRtl ? 'تاريخ بدء أول حصة' : 'Preferred start date'}
+                          {translate('common.ui_preferred_start_date')}
                         </Text>
                         <Text style={[styles.cardSub, rtlText(isRtl)]}>
-                          {isRtl
-                            ? 'اختر اليوم أو غداً أو حدد أي تاريخ مناسب من التقويم'
-                            : 'Pick Today, Tomorrow, or choose any date from the calendar'}
+                          {translate('common.ui_pick_today_tomorrow_or_choose_any_date_from_the')}
                         </Text>
                       </View>
                     </View>
@@ -562,7 +543,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
 
                     <View style={styles.calendarRailBlock}>
                       <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-                        {isRtl ? 'اختر من التقويم' : 'Select date from calendar'}
+                        {translate('common.ui_select_date_from_calendar')}
                       </Text>
                       <ScrollView
                         horizontal
@@ -601,9 +582,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       <View style={[styles.selectedDatePill, rtlRow(isRtl)]}>
                         <Calendar size={13} color={DREVO_COLORS.cobalt} />
                         <Text style={[styles.selectedDateHint, rtlText(isRtl)]}>
-                          {isRtl
-                            ? `التاريخ المختار: ${formattedChosenDate}`
-                            : `Selected start day: ${formattedChosenDate}`}
+                          {translate('common.ui_selected_start_day_value0', { value0: String(formattedChosenDate) })}
                         </Text>
                       </View>
                     </View>
@@ -617,12 +596,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       </View>
                       <View style={styles.cardHeadTextCol}>
                         <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                          {isRtl ? 'الفترة الزمنية المفضلة' : 'Preferred time window'}
+                          {translate('common.ui_preferred_time_window')}
                         </Text>
                         <Text style={[styles.cardSub, rtlText(isRtl)]}>
-                          {isRtl
-                            ? 'اختر النطاق الزمني الأنسب لتدريبك'
-                            : 'Choose the time range that fits your schedule'}
+                          {translate('common.ui_choose_the_time_range_that_fits_your_schedule')}
                         </Text>
                       </View>
                     </View>
@@ -656,7 +633,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     <View style={[styles.contextRow, rtlRow(isRtl)]}>
                       <View style={[styles.contextLabelWrap, rtlRow(isRtl)]}>
                         <MapPin size={15} color={DREVO_COLORS.inkMuted} />
-                        <Text style={styles.kvLabel}>{isRtl ? 'المنطقة' : 'Area'}</Text>
+                        <Text style={styles.kvLabel}>{translate('common.ui_area')}</Text>
                       </View>
                       <Text style={[styles.kvValue, rtlText(!isRtl)]}>{areaDisplay}</Text>
                     </View>
@@ -664,7 +641,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     <View style={[styles.contextRow, rtlRow(isRtl)]}>
                       <View style={[styles.contextLabelWrap, rtlRow(isRtl)]}>
                         <GraduationCap size={15} color={DREVO_COLORS.inkMuted} />
-                        <Text style={styles.kvLabel}>{isRtl ? 'ناقل الحركة' : 'Transmission'}</Text>
+                        <Text style={styles.kvLabel}>{translate('common.ui_transmission')}</Text>
                       </View>
                       <Text style={[styles.kvValue, rtlText(!isRtl)]}>{gearDisplay}</Text>
                     </View>
@@ -675,12 +652,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                 <>
                   <View style={styles.step2Header}>
                     <Text style={[DREVO_TYPE.h2, styles.step2Title, rtlText(isRtl)]}>
-                      {isRtl ? 'اختر باقتك التدريبية' : 'Choose your training package'}
+                      {translate('common.ui_choose_your_training_package')}
                     </Text>
                     <Text style={[styles.cardSub, rtlText(isRtl)]}>
-                      {isRtl
-                        ? 'اختر عدد الحصص أو الباقة المناسبة لمستواك قبل إرسال الطلب'
-                        : 'Select the lesson package that matches your learning goals'}
+                      {translate('common.ui_select_the_lesson_package_that_matches_your_lear')}
                     </Text>
                   </View>
 
@@ -720,7 +695,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                 {pkg.isPopular && (
                                   <View style={styles.popularBadge}>
                                     <Text style={styles.popularText}>
-                                      {isRtl ? 'الأكثر طلباً' : 'Most Popular'}
+                                      {translate('common.ui_most_popular')}
                                     </Text>
                                   </View>
                                 )}
@@ -732,9 +707,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                   active && { color: DREVO_COLORS.cobaltDeep },
                                 ]}
                               >
-                                {isRtl
-                                  ? `${sessionsCount} ${sessionsCount === 1 ? 'حصة' : 'حصص'} · ${pkg.hours} ساعة تدريب`
-                                  : `${sessionsCount} ${sessionsCount === 1 ? 'lesson' : 'lessons'} · ${pkg.hours} training hours`}
+                                {translate('common.ui_value0_value1_value2_training_hours', { value0: String(sessionsCount), value1: (isRtl) ? String(sessionsCount === 1 ? 'حصة' : 'حصص') : String(sessionsCount === 1 ? 'lesson' : 'lessons'), value2: String(pkg.hours) })}
                               </Text>
                             </View>
 
@@ -745,7 +718,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                   active && { color: DREVO_COLORS.cobalt },
                                 ]}
                               >
-                                {displayPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                                {displayPrice.toLocaleString()} {translate('common.ui_egp')}
                               </Text>
                               <View style={[styles.radioCircle, active && styles.radioCircleActive]}>
                                 {active && <Check size={13} color="#FFFFFF" strokeWidth={2.6} />}
@@ -782,29 +755,23 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     return (
                       <View style={styles.card}>
                         <Text style={[styles.summaryTitle, rtlText(isRtl)]}>
-                          {isRtl ? 'ملخص الطلب' : 'Request summary'}
+                          {translate('common.ui_request_summary')}
                         </Text>
                         <View style={styles.divider} />
                         <View style={[styles.kvRow, rtlRow(isRtl)]}>
                           <Text style={styles.kvLabel}>
-                            {isRtl ? 'الباقة المختارة' : 'Package'}
+                            {translate('common.ui_package_3')}
                           </Text>
                           <Text style={[styles.kvValue, rtlText(!isRtl)]}>
                             {isRtl ? chosenPackage.titleAr : chosenPackage.title} ·{' '}
                             {chosenSessionsCount}{' '}
-                            {isRtl
-                              ? chosenSessionsCount === 1
-                                ? 'حصة'
-                                : 'حصص'
-                              : chosenSessionsCount === 1
-                              ? 'lesson'
-                              : 'lessons'}
+                            {translate(chosenSessionsCount === 1 ? 'common.ui_lesson_count_singular' : 'common.ui_lessons_5')}
                           </Text>
                         </View>
                         <View style={styles.divider} />
                         <View style={[styles.kvRow, rtlRow(isRtl)]}>
                           <Text style={styles.kvLabel}>
-                            {isRtl ? 'تاريخ البداية والوقت' : 'Start day & time'}
+                            {translate('common.ui_start_day_time')}
                           </Text>
                           <Text style={[styles.kvValue, styles.tabular, rtlText(!isRtl)]}>
                             {formattedChosenDate} ·{' '}
@@ -814,7 +781,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                         <View style={styles.divider} />
                         <View style={[styles.kvRow, rtlRow(isRtl)]}>
                           <Text style={styles.kvLabel}>
-                            {isRtl ? 'المنطقة وناقل الحركة' : 'Area & transmission'}
+                            {translate('common.ui_area_transmission')}
                           </Text>
                           <Text style={[styles.kvValue, rtlText(!isRtl)]}>
                             {areaDisplay} · {gearDisplay}
@@ -823,10 +790,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                         <View style={styles.divider} />
                         <View style={[styles.kvRow, rtlRow(isRtl)]}>
                           <Text style={[styles.kvLabel, styles.summaryTotalLabel]}>
-                            {isRtl ? 'إجمالي الباقة' : 'Package price'}
+                            {translate('common.ui_package_price')}
                           </Text>
                           <Text style={[styles.summaryPrice, styles.tabular]}>
-                            {chosenDisplayPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                            {chosenDisplayPrice.toLocaleString()} {translate('common.ui_egp')}
                           </Text>
                         </View>
                       </View>
@@ -852,9 +819,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
               );
               const targetTitle =
                 statusRequest.centerId === 'auto' || statusRequest.broadcastGroupId
-                  ? isRtl
-                    ? `طلب مدرب في ${areaDisplay}`
-                    : `Coach request in ${areaDisplay}`
+                  ? translate('common.ui_coach_request_in_value0', { value0: String(areaDisplay) })
                   : isRtl
                   ? statusRequest.centerNameAr || statusRequest.centerName || 'مدرب معتمد'
                   : statusRequest.centerName || 'Verified Coach';
@@ -892,24 +857,16 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                           numberOfLines={1}
                         >
                           {hasProposed
-                            ? isRtl
-                              ? 'تم قبول الطلب'
-                              : 'Coach matched'
-                            : isRtl
-                            ? 'قيد الانتظار'
-                            : 'Pending'}
+                            ? translate('common.ui_coach_matched')
+                            : translate('common.ui_pending')}
                         </Text>
                       </View>
                     </View>
 
                     <Text style={[styles.statusDesc, rtlText(isRtl)]}>
                       {hasProposed
-                        ? isRtl
-                          ? 'قبل أول مدرب طلبك وتم إرسال إشعار لك! اختر المدرب الآن لمتابعة الحجز والدفع الآمن.'
-                          : 'A coach accepted your request! Review your matched coach below to continue to booking & payment.'
-                        : isRtl
-                        ? 'تم إرسال إشعار لمدربي القيادة في منطقتك. أول مدرب يقبل الطلب سيظهر هنا تلقائياً.'
-                        : 'Notification sent to verified coaches in your area. The first coach to accept will appear here right away.'}
+                        ? translate('common.ui_a_coach_accepted_your_request_review_your_matche')
+                        : translate('common.ui_notification_sent_to_verified_coaches_in_your_ar')}
                     </Text>
 
                     <View style={styles.divider} />
@@ -939,12 +896,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       </View>
                       <View style={styles.listeningTextCol}>
                         <Text style={[styles.listeningTitle, rtlText(isRtl)]}>
-                          {isRtl ? 'بانتظار رد المدربين' : 'Waiting for coach acceptance'}
+                          {translate('common.ui_waiting_for_coach_acceptance')}
                         </Text>
                         <Text style={[styles.listeningText, rtlText(isRtl)]}>
-                          {isRtl
-                            ? 'تحديث تلقائي مستمر — سيظهر لك أول مدرب يقبل طلبك هنا فوراً.'
-                            : 'Auto-updating live — the first available coach to accept will appear here immediately.'}
+                          {translate('common.ui_auto_updating_live_the_first_available_coach_to')}
                         </Text>
                       </View>
                     </View>
@@ -955,15 +910,11 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       <View style={[styles.kvRow, rtlRow(isRtl)]}>
                         <Text style={[styles.cardTitle, rtlText(isRtl)]}>
                           {statusRequest.proposedDrivers.length === 1
-                            ? isRtl
-                              ? 'أول مدرب قبل الطلب'
-                              : 'First coach to accept'
-                            : isRtl
-                            ? 'المدربون المتاحون'
-                            : 'Available coaches'}
+                            ? translate('common.ui_first_coach_to_accept')
+                            : translate('common.ui_available_coaches')}
                         </Text>
                         <Text style={styles.readyBadgeText}>
-                          {isRtl ? 'جاهز للحجز ✓' : 'Ready to book ✓'}
+                          {translate('common.ui_ready_to_book')}
                         </Text>
                       </View>
 
@@ -1031,18 +982,18 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                   <View style={[styles.starInline, rtlRow(isRtl)]}>
                                     <Star size={13} color={DREVO_COLORS.amberIcon} fill={DREVO_COLORS.amber} />
                                     <Text style={[styles.starVal, styles.tabular]}>
-                                      {coach.rating ? coach.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                                      {coach.rating ? coach.rating.toFixed(1) : translate('common.ui_new')}
                                     </Text>
                                   </View>
                                   <Text style={styles.expInline}>
                                     · {gearDisplay} · {coach.experienceYears || 5}{' '}
-                                    {isRtl ? 'سنوات' : 'yrs'}
+                                    {translate('common.ui_yrs')}
                                   </Text>
                                   {distKm !== null && (
                                     <View style={[styles.distPill, rtlRow(isRtl)]}>
                                       <Navigation size={11} color={DREVO_COLORS.cobalt} />
                                       <Text style={styles.distPillText}>
-                                        {isRtl ? `يبعد ${distKm} كم` : `${distKm} km away`}
+                                        {translate('common.ui_value0_km_away', { value0: String(distKm) })}
                                       </Text>
                                     </View>
                                   )}
@@ -1070,7 +1021,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                     ]}
                                   >
                                     <Text style={styles.firstResponderText}>
-                                      {isRtl ? 'أول استجابة' : 'First responder'}
+                                      {translate('common.ui_first_responder')}
                                     </Text>
                                   </View>
                                 )}
@@ -1082,9 +1033,9 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                   { alignItems: isRtl ? 'flex-start' : 'flex-end' },
                                 ]}
                               >
-                                <Text style={styles.fromLabel}>{isRtl ? 'من' : 'from'}</Text>
+                                <Text style={styles.fromLabel}>{translate('common.ui_from')}</Text>
                                 <Text style={[styles.coachPriceText, styles.tabular]}>
-                                  {coachPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                                  {coachPrice.toLocaleString()} {translate('common.ui_egp')}
                                 </Text>
                               </View>
                             </View>
@@ -1093,7 +1044,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                               <View style={[styles.slotBar, rtlRow(isRtl)]}>
                                 <Clock size={13} color={DREVO_COLORS.cobalt} />
                                 <Text style={[styles.slotBarText, rtlText(isRtl)]}>
-                                  {isRtl ? 'الموعد المؤكد: ' : 'Confirmed slot: '}
+                                  {translate('common.ui_confirmed_slot')}
                                   {openSlots[0].date} · {openSlots[0].timeSlot}
                                 </Text>
                               </View>
@@ -1126,7 +1077,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                   style={styles.bookCoachBtn}
                                 >
                                   <Text style={styles.bookCoachText}>
-                                    {isRtl ? 'احجز مع المدرب' : 'Book coach'}
+                                    {translate('common.ui_book_coach')}
                                   </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity accessibilityRole="button"
@@ -1151,7 +1102,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                                 >
                                   <MessageCircle size={17} color={DREVO_COLORS.ink} />
                                   <Text style={styles.chatCoachText}>
-                                    {isRtl ? 'محادثة' : 'Chat'}
+                                    {translate('common.ui_chat_2')}
                                   </Text>
                                 </TouchableOpacity>
                               </View>
@@ -1170,12 +1121,10 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                 <Send size={26} color={DREVO_COLORS.cobalt} />
               </View>
               <Text style={[styles.emptyTitle, rtlText(isRtl)]}>
-                {isRtl ? 'لا يوجد طلب نشط حالياً' : 'No active request right now'}
+                {translate('common.ui_no_active_request_right_now')}
               </Text>
               <Text style={[styles.emptyText, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'أرسل طلب تدريب جديد ليصل إشعار فوري لجميع المدربين المعتمدين في منطقتك.'
-                  : 'Send a new coach request to notify all verified coaches in your selected area right away.'}
+                {translate('common.ui_send_a_new_coach_request_to_notify_all_verified')}
               </Text>
             </View>
           )}
@@ -1194,7 +1143,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                 style={styles.primaryCta}
               >
                 <Text style={styles.primaryCtaText}>
-                  {isRtl ? 'التالي: اختيار الباقة' : 'Next: Choose package'}
+                  {translate('common.ui_next_choose_package')}
                 </Text>
               </TouchableOpacity>
             ) : (
@@ -1208,7 +1157,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       pkg: chosenPackage,
                       mode: pricingDisplayMode,
                     }).toLocaleString()}{' '}
-                    {isRtl ? 'ج.م' : 'EGP'}
+                    {translate('common.ui_egp')}
                   </Text>
                 </View>
                 <View style={[styles.footerBtnsRow, rtlRow(isRtl)]}>
@@ -1217,7 +1166,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     onPress={() => setFormStep(1)}
                     style={styles.footerBackBtn}
                   >
-                    <Text style={styles.footerBackText}>{isRtl ? 'السابق' : 'Back'}</Text>
+                    <Text style={styles.footerBackText}>{translate('common.ui_back')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.88}
@@ -1237,12 +1186,8 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     )}
                     <Text style={styles.primaryCtaText}>
                       {submitting
-                        ? isRtl
-                          ? 'جاري الإرسال...'
-                          : 'Sending...'
-                        : isRtl
-                        ? 'إرسال طلب المدرب'
-                        : 'Request coach'}
+                        ? translate('common.ui_sending')
+                        : translate('common.ui_request_coach')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1291,7 +1236,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       style={[styles.chatCoachBtnFooter, rtlRow(isRtl)]}
                     >
                       <MessageCircle size={18} color={DREVO_COLORS.ink} />
-                      <Text style={styles.chatCoachText}>{isRtl ? 'محادثة' : 'Chat'}</Text>
+                      <Text style={styles.chatCoachText}>{translate('common.ui_chat_2')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button"
                       activeOpacity={0.88}
@@ -1299,7 +1244,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       style={[styles.primaryCta, { flex: 1 }]}
                     >
                       <Text style={styles.primaryCtaText}>
-                        {isRtl ? 'احجز مع المدرب' : 'Book coach'}
+                        {translate('common.ui_book_coach')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -1321,7 +1266,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                         <RefreshCw size={16} color={DREVO_COLORS.cobalt} />
                       )}
                       <Text style={styles.secondaryActionText}>
-                        {isRtl ? 'تحديث الحالة' : 'Refresh'}
+                        {translate('common.ui_refresh_2')}
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button"
@@ -1333,7 +1278,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       style={[styles.outlineActionBtn, { flex: 1 }]}
                     >
                       <Text style={styles.outlineActionText}>
-                        {isRtl ? 'طلب جديد' : 'New request'}
+                        {translate('common.ui_new_request')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -1356,12 +1301,8 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       )}
                       <Text style={styles.secondaryActionText} numberOfLines={1}>
                         {checkingId === statusRequest.id
-                          ? isRtl
-                            ? 'جاري التحقق...'
-                            : 'Checking...'
-                          : isRtl
-                          ? 'تحديث الحالة'
-                          : 'Check status'}
+                          ? translate('common.ui_checking')
+                          : translate('common.ui_check_status')}
                       </Text>
                     </TouchableOpacity>
 
@@ -1370,7 +1311,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       onPress={() =>
                         onChatWithTarget({
                           bookingId: statusRequest.id,
-                          partnerName: isRtl ? 'منسق التدريب' : 'Booking Coordinator',
+                          partnerName: translate('common.ui_booking_coordinator'),
                           pickupLocation: areaDisplay,
                           recipientRole: 'center_manager',
                           requestId: statusRequest.id,
@@ -1381,7 +1322,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                     >
                       <MessageCircle size={16} color={DREVO_COLORS.ink} />
                       <Text style={styles.outlineActionText} numberOfLines={1}>
-                        {isRtl ? 'محادثة المنسق' : 'Chat'}
+                        {translate('common.ui_chat_3')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -1398,7 +1339,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
                       <X size={16} color={DREVO_COLORS.crimson} />
                     )}
                     <Text style={styles.cancelActionText}>
-                      {isRtl ? 'إلغاء الطلب' : 'Cancel request'}
+                      {translate('common.ui_cancel_request')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1415,7 +1356,7 @@ export const PrototypeCenterRequestModal: React.FC<PrototypeCenterRequestModalPr
             >
               <Send size={17} color="#FFFFFF" />
               <Text style={styles.primaryCtaText}>
-                {isRtl ? 'إرسال طلب جديد' : 'Send a request'}
+                {translate('common.ui_send_a_request')}
               </Text>
             </TouchableOpacity>
           )}

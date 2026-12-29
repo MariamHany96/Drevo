@@ -50,6 +50,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export type LessonScenarioStep = 'detail' | 'live' | 'rate' | 'rated';
 
@@ -150,7 +151,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
   const isUpcoming = !isCompleted && !isCancelled;
 
   const dateText =
-    passSession?.scheduledDate || session?.date || (isRtl ? 'غداً' : 'Tomorrow');
+    passSession?.scheduledDate || session?.date || (translate('common.ui_tomorrow'));
   const timeText =
     passSession?.scheduledTime || session?.timeSlot || session?.time || '10:00 AM - 12:00 PM';
   const whenHeading = `${dateText}, ${timeText}`;
@@ -158,17 +159,15 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
   const topicTitle =
     (isRtl ? passSession?.targetFocusAr : passSession?.targetFocus) ||
     (isRtl ? session?.targetSkillsAr?.[0] : session?.targetSkills?.[0]) ||
-    (isRtl ? 'التحكم الأساسي والانطلاق الآمن' : 'Controls, mirror checks & smooth starts');
+    (translate('common.ui_controls_mirror_checks_smooth_starts'));
 
-  const practiceBody = isRtl
-    ? 'التعرف على مقصورة القيادة، ضبط المرايا والمسافات، الفرملة التدريجية والقيادة في الشوارع الهادئة خطوة بخطوة مع الكابتن.'
-    : 'Cockpit ergonomics, blind-spot scanning, smooth pedal control, and calm lane positioning guided step-by-step by your coach.';
+  const practiceBody = translate('common.ui_cockpit_ergonomics_blind_spot_scanning_smooth_pe');
 
   const coachName =
     (isRtl
       ? coach?.nameAr || session?.instructorNameAr || packagePass?.instructorNameAr
       : coach?.name || session?.instructorName || packagePass?.instructorName) ||
-    (isRtl ? 'مدرب دريفو المعتمد' : 'Drevo Certified Coach');
+    (translate('common.ui_drevo_certified_coach'));
   const coachFirst = coachName.split(' ')[0] || coachName;
   const coachAvatar = coach?.avatar || session?.instructorAvatar || packagePass?.instructorAvatar;
   const coachCar = coach?.vehicleModel || '';
@@ -177,16 +176,12 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
     (isRtl
       ? session?.pickupLocationAr || session?.pickupLocation
       : session?.pickupLocation || passSession?.pickupLocation) ||
-    (isRtl ? 'نقطة اللقاء المتفق عليها' : 'Agreed pickup point');
+    (translate('common.ui_agreed_pickup_point'));
 
   const schedulingMode =
     packagePass?.bookingStrategy === 'lock_all_sessions'
-      ? isRtl
-        ? 'موعد أسبوعي ثابت'
-        : 'Fixed weekly slot'
-      : isRtl
-      ? 'مرن حسب جدولك'
-      : 'Flexible';
+      ? translate('common.ui_fixed_weekly_slot')
+      : translate('common.ui_flexible_2');
 
   const existingStars = passSession?.feedbackScore || session?.feedbackScore || 0;
   const canRateCompleted = isCompleted && !existingStars;
@@ -205,24 +200,24 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
 
   const statusMeta = isCompleted
     ? {
-        label: isRtl ? 'مكتملة' : 'Completed',
+        label: translate('common.ui_completed_2'),
         bg: DREVO_COLORS.emeraldSoft,
         fg: DREVO_COLORS.emerald,
       }
     : isCancelled
     ? {
-        label: isRtl ? 'ملغاة' : 'Cancelled',
+        label: translate('common.ui_cancelled'),
         bg: DREVO_COLORS.crimsonSoft,
         fg: DREVO_COLORS.crimson,
       }
     : isPending
     ? {
-        label: isRtl ? 'بانتظار تأكيد المدرب' : 'Awaiting coach',
+        label: translate('common.ui_awaiting_coach'),
         bg: DREVO_COLORS.amberSoft,
         fg: DREVO_COLORS.amberText,
       }
     : {
-        label: isRtl ? 'مؤكدة' : 'Confirmed',
+        label: translate('common.ui_confirmed'),
         bg: DREVO_COLORS.emeraldSoft,
         fg: DREVO_COLORS.emerald,
       };
@@ -251,7 +246,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
 
   const handleSubmitRate = async () => {
     if (!stars || stars < 1) {
-      setRateError(isRtl ? 'اختر عدد النجوم أولاً.' : 'Please choose a star rating.');
+      setRateError(translate('common.ui_please_choose_a_star_rating'));
       return;
     }
     setRateError(null);
@@ -267,9 +262,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
         setStep('rated');
       } else {
         setRateError(
-          isRtl
-            ? 'تعذر حفظ التقييم، حاول مرة أخرى.'
-            : 'Could not submit rating. Please try again.'
+          translate('common.ui_could_not_submit_rating_please_try_again')
         );
       }
     } finally {
@@ -289,12 +282,10 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               <Check size={44} color={DREVO_COLORS.emerald} strokeWidth={2.6} />
             </View>
             <Text style={styles.ratedTitle}>
-              {isRtl ? 'شكراً على تقييمك!' : 'Thanks for your rating'}
+              {translate('common.ui_thanks_for_your_rating')}
             </Text>
             <Text style={styles.ratedSub}>
-              {isRtl
-                ? 'يساعد تقييمك المتدربين الآخرين على اختيار المدرب المناسب.'
-                : 'Your lesson is completed and your feedback helps other learners choose a coach.'}
+              {translate('common.ui_your_lesson_is_completed_and_your_feedback_helps')}
             </Text>
           </View>
 
@@ -310,7 +301,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               >
                 <Calendar size={18} color="#FFFFFF" />
                 <Text style={styles.primaryBtnText}>
-                  {isRtl ? 'احجز موعد الحصة التالية' : 'Book next slot'}
+                  {translate('common.ui_book_next_slot')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -320,7 +311,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               style={styles.secondaryFullBtn}
             >
               <Text style={styles.secondaryFullBtnText}>
-                {isRtl ? 'العودة إلى الحصص' : 'Back to lessons'}
+                {translate('common.ui_back_to_lessons_2')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -337,7 +328,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={handleBack}
-            accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+            accessibilityLabel={translate('common.back')}
             style={styles.backBtn}
           >
             <ArrowLeft size={21} color={DREVO_COLORS.ink} style={rtlFlip(isRtl)} />
@@ -346,16 +337,10 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={1}>
               {step === 'detail'
-                ? isRtl
-                  ? `الحصة ${lessonNumber}`
-                  : `Lesson ${lessonNumber}`
+                ? translate('common.ui_lesson_value0_2', { value0: String(lessonNumber) })
                 : step === 'live'
-                ? isRtl
-                  ? 'الحصة المباشرة'
-                  : 'Live lesson'
-                : isRtl
-                ? 'قيّم حصتك'
-                : 'Rate your lesson'}
+                ? translate('common.ui_live_lesson')
+                : translate('common.ui_rate_your_lesson')}
             </Text>
           </View>
 
@@ -366,7 +351,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               style={[styles.sosBtn, rtlRow(isRtl)]}
             >
               <AlertTriangle size={17} color="#FFFFFF" />
-              <Text style={styles.sosBtnText}>{isRtl ? 'طوارئ' : 'SOS'}</Text>
+              <Text style={styles.sosBtnText}>{translate('common.ui_sos_2')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -404,7 +389,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                   activeOpacity={0.8}
                   onPress={onOpenChat}
                   style={styles.chatSquareBtn}
-                  accessibilityLabel={isRtl ? 'محادثة المدرب' : 'Chat with coach'}
+                  accessibilityLabel={translate('common.ui_chat_with_coach')}
                 >
                   <MessageCircle size={20} color={DREVO_COLORS.ink} />
                 </TouchableOpacity>
@@ -413,11 +398,11 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               {/* Summary Specs Card */}
               <View style={styles.specsCard}>
                 <View style={[styles.kvRow, rtlRow(isRtl)]}>
-                  <Text style={styles.kvLabel}>{isRtl ? 'نقطة اللقاء' : 'Meeting point'}</Text>
+                  <Text style={styles.kvLabel}>{translate('common.ui_meeting_point')}</Text>
                   <Text style={[styles.kvValue, rtlText(!isRtl)]}>{meetingPoint}</Text>
                 </View>
                 <View style={[styles.kvRow, rtlRow(isRtl)]}>
-                  <Text style={styles.kvLabel}>{isRtl ? 'المدة' : 'Duration'}</Text>
+                  <Text style={styles.kvLabel}>{translate('common.ui_duration_2')}</Text>
                   <Text style={[styles.kvValue, rtlText(!isRtl)]}>
                     {formatSessionDurationLabel(
                       normalizeSessionDurationMinutes(
@@ -431,7 +416,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                   </Text>
                 </View>
                 <View style={[styles.kvRow, rtlRow(isRtl)]}>
-                  <Text style={styles.kvLabel}>{isRtl ? 'نظام الجدولة' : 'Scheduling'}</Text>
+                  <Text style={styles.kvLabel}>{translate('common.ui_scheduling_2')}</Text>
                   <Text style={[styles.kvValue, rtlText(!isRtl)]}>{schedulingMode}</Text>
                 </View>
               </View>
@@ -439,7 +424,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               {/* What you will practise */}
               <View style={{ gap: 6 }}>
                 <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'ماذا ستتدرب عليه' : 'What you will practise'}
+                  {translate('common.ui_what_you_will_practise')}
                 </Text>
                 <Text style={[styles.practiceBody, rtlText(isRtl)]}>{practiceBody}</Text>
               </View>
@@ -449,9 +434,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                 <View style={[styles.noticeCard, rtlRow(isRtl), { backgroundColor: DREVO_COLORS.amberSoft }]}>
                   <Clock size={18} color={DREVO_COLORS.amberText} style={{ marginTop: 2 }} />
                   <Text style={[styles.noticeText, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'بانتظار تأكيد المدرب لهذا الموعد. سيصلك إشعار فور التأكيد، ويمكنك أيضاً المتابعة معه في المحادثة.'
-                      : 'Waiting for the coach to confirm this time. You will get a notification when confirmed.'}
+                    {translate('common.ui_waiting_for_the_coach_to_confirm_this_time_you_w')}
                   </Text>
                 </View>
               )}
@@ -460,9 +443,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                 <View style={[styles.noticeCard, rtlRow(isRtl), { backgroundColor: DREVO_COLORS.crimsonSoft }]}>
                   <AlertTriangle size={18} color={DREVO_COLORS.crimson} style={{ marginTop: 2 }} />
                   <Text style={[styles.noticeText, rtlText(isRtl), { color: '#5E130C' }]}>
-                    {isRtl
-                      ? 'تم إلغاء هذه الحصة وعاد رصيدها إلى باقتك.'
-                      : 'This lesson was cancelled. Your credit is back in your pass.'}
+                    {translate('common.ui_this_lesson_was_cancelled_your_credit_is_back_in')}
                   </Text>
                 </View>
               )}
@@ -471,9 +452,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                 <View style={[styles.noticeCard, rtlRow(isRtl), { backgroundColor: DREVO_COLORS.emeraldSoft }]}>
                   <Star size={18} color={DREVO_COLORS.emerald} fill={DREVO_COLORS.emerald} style={{ marginTop: 2 }} />
                   <Text style={[styles.noticeText, rtlText(isRtl)]}>
-                    {isRtl
-                      ? `لقد قيّمت هذه الحصة بـ ${existingStars} من 5.`
-                      : `You rated this lesson ${existingStars} out of 5.`}
+                    {translate('common.ui_you_rated_this_lesson_value0_out_of_5', { value0: String(existingStars) })}
                   </Text>
                 </View>
               )}
@@ -501,7 +480,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                           !changePolicy.canReschedule && { color: DREVO_COLORS.inkMuted },
                         ]}
                       >
-                        {isRtl ? 'تعديل الموعد' : 'Reschedule'}
+                        {translate('common.ui_reschedule')}
                       </Text>
                     </TouchableOpacity>
 
@@ -528,7 +507,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                           },
                         ]}
                       >
-                        {isRtl ? 'إلغاء الحصة' : 'Cancel lesson'}
+                        {translate('common.ui_cancel_lesson')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -556,15 +535,11 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                     <Clock size={16} color={DREVO_COLORS.ink} style={{ marginTop: 2 }} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={[styles.policyTitle, rtlText(isRtl)]}>
-                        {isRtl
-                          ? `${changePolicy.countdownAr} · ${changePolicy.cancelTitleAr}`
-                          : `${changePolicy.countdownEn} · ${changePolicy.cancelTitleEn}`}
+                        {translate('common.ui_value0_value1', { value0: (isRtl) ? String(changePolicy.countdownAr) : String(changePolicy.countdownEn), value1: (isRtl) ? String(changePolicy.cancelTitleAr) : String(changePolicy.cancelTitleEn) })}
                       </Text>
                       <Text style={[styles.policyDesc, rtlText(isRtl)]}>
                         {changePolicy.cancelTier === 'free'
-                          ? isRtl
-                            ? 'إلغاء وتعديل مجاني قبل الحصة بـ ٦ ساعات على الأقل.'
-                            : 'Free cancel or reschedule at least 6 hrs before lesson start.'
+                          ? translate('common.ui_free_cancel_or_reschedule_at_least_6_hrs_before')
                           : isRtl
                           ? changePolicy.rescheduleDescAr
                           : changePolicy.rescheduleDescEn}
@@ -584,7 +559,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                     style={styles.primaryBtn}
                   >
                     <Text style={styles.primaryBtnText}>
-                      {isRtl ? 'متابعة الحصة' : 'Follow the lesson'}
+                      {translate('common.ui_follow_the_lesson')}
                     </Text>
                   </TouchableOpacity>
                 ) : canRateCompleted ? (
@@ -594,7 +569,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                     style={styles.primaryBtn}
                   >
                     <Text style={styles.primaryBtnText}>
-                      {isRtl ? 'قيّم هذه الحصة' : 'Rate this lesson'}
+                      {translate('common.ui_rate_this_lesson')}
                     </Text>
                   </TouchableOpacity>
                 ) : (
@@ -607,7 +582,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                     style={styles.primaryBtn}
                   >
                     <Text style={styles.primaryBtnText}>
-                      {isRtl ? 'احجز موعداً جديداً' : 'Book a new time'}
+                      {translate('common.ui_book_a_new_time')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -653,7 +628,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                     </>
                   ) : (
                     <Text style={styles.liveMapLabelText}>
-                      {isRtl ? 'نقطة اللقاء' : 'Meeting point'}
+                      {translate('common.ui_meeting_point')}
                     </Text>
                   )}
                 </View>
@@ -661,7 +636,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                 {/* Student Pin */}
                 <View style={[styles.studentPin, rtlRow(isRtl)]}>
                   <User size={15} color="#FFFFFF" />
-                  <Text style={styles.pinLabel}>{isRtl ? 'أنت' : 'You'}</Text>
+                  <Text style={styles.pinLabel}>{translate('common.ui_you_2')}</Text>
                 </View>
 
                 {/* Coach Pin */}
@@ -689,21 +664,21 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               <View style={{ gap: 6, paddingTop: 12 }}>
                 <Text style={[DREVO_TYPE.h1, { color: DREVO_COLORS.ink }, rtlText(isRtl)]}>
                   {liveStage === 0
-                  ? isRtl ? 'شارك موقعك عند الوصول' : 'Share your location when you arrive'
+                  ? translate('common.ui_share_your_location_when_you_arrive')
                   : liveStage === 1
-                  ? isRtl ? 'تمت مشاركة موقعك' : 'Your location is shared'
+                  ? translate('common.ui_your_location_is_shared')
                   : canRateNow
-                  ? isRtl ? 'انتهت الحصة' : 'Lesson completed'
-                  : isRtl ? 'الحصة جارية الآن' : 'Lesson in progress'}
+                  ? translate('common.ui_lesson_completed')
+                  : translate('common.ui_lesson_in_progress')}
                 </Text>
                 <Text style={[styles.practiceBody, rtlText(isRtl)]}>
                   {liveStage === 0
-                  ? isRtl ? 'انتظر مدربك عند نقطة اللقاء. يمكنه رؤية موقعك بعد أن تشاركه.' : 'Wait for your coach at the meeting point. They can see your location after you share it.'
+                  ? translate('common.ui_wait_for_your_coach_at_the_meeting_point_they_ca')
                   : liveStage === 1
-                  ? isRtl ? 'سيبدأ مدربك الحصة من تطبيقه عند اللقاء.' : 'Your coach starts the lesson from their app when you meet.'
+                  ? translate('common.ui_your_coach_starts_the_lesson_from_their_app_when')
                   : canRateNow
-                  ? isRtl ? 'يمكنك الآن تقييم الحصة.' : 'You can rate the lesson now.'
-                  : isRtl ? 'قيادة آمنة! ينهي مدربك الحصة من تطبيقه، ثم يمكنك التقييم.' : 'Drive safe. Your coach ends the lesson from their app, then you can rate it.'}
+                  ? translate('common.ui_you_can_rate_the_lesson_now')
+                  : translate('common.ui_drive_safe_your_coach_ends_the_lesson_from_their')}
                 </Text>
               </View>
 
@@ -711,15 +686,15 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               <View style={styles.trackerCard}>
                 {[
                   {
-                    label: isRtl ? 'لقاء المدرب' : 'Meet your coach',
+                    label: translate('common.ui_meet_your_coach'),
                     state: liveStage === 0 ? 'now' : 'done',
                   },
                   {
-                    label: isRtl ? 'مشاركة موقعك' : 'Share your location',
+                    label: translate('common.ui_share_your_location'),
                     state: liveStage === 0 ? 'todo' : liveStage === 1 ? 'now' : 'done',
                   },
                   {
-                    label: isRtl ? 'الحصة العملية' : 'Lesson',
+                    label: translate('common.ui_lesson'),
                     state: liveStage < 2 ? 'todo' : 'now',
                   },
                 ].map((row, idx) => (
@@ -787,16 +762,10 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                 )}
                 <Text style={styles.shareGpsText}>
                   {sharingLiveLocation
-                    ? isRtl
-                      ? 'جاري مشاركة موقعك...'
-                      : 'Sharing location...'
+                    ? translate('common.ui_sharing_location')
                     : session?.liveLocationSharing
-                    ? isRtl
-                      ? 'تحديث موقعي المباشر'
-                      : 'Update my live location'
-                    : isRtl
-                    ? 'مشاركة موقعي المباشر'
-                    : 'Share my live location'}
+                    ? translate('common.ui_update_my_live_location')
+                    : translate('common.ui_share_my_live_location')}
                 </Text>
               </TouchableOpacity>
 
@@ -818,12 +787,12 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               >
                 <Text style={styles.primaryBtnText}>
                   {canRateNow
-                  ? isRtl ? 'تقييم الحصة' : 'Rate the lesson'
+                  ? translate('common.ui_rate_the_lesson')
                   : liveStage === 2
-                  ? isRtl ? 'بانتظار إنهاء المدرب للحصة' : 'Waiting for the coach to end the lesson'
+                  ? translate('common.ui_waiting_for_the_coach_to_end_the_lesson')
                   : liveStage === 1
-                  ? isRtl ? 'تحديث موقعي' : 'Update my location'
-                  : isRtl ? 'أنا في نقطة اللقاء، شارك موقعي' : 'I am here, share my location'}
+                  ? translate('common.ui_update_my_location')
+                  : translate('common.ui_i_am_here_share_my_location')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -841,9 +810,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
               <View style={styles.rateCenterTop}>
                 <Avatar src={coachAvatar} name={coachName} size="xl" verified />
                 <Text style={styles.rateHeading}>
-                  {isRtl
-                    ? `كيف كانت حصتك مع ${coachFirst}؟`
-                    : `How was your lesson with ${coachFirst}?`}
+                  {translate('common.ui_how_was_your_lesson_with_value0', { value0: String(coachFirst) })}
                 </Text>
 
                 <View style={[styles.starsRow, rtlRow(isRtl)]}>
@@ -881,7 +848,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
 
               <View style={{ gap: 10 }}>
                 <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'أكثر ما أعجبك؟' : 'What stood out?'}
+                  {translate('common.ui_what_stood_out')}
                 </Text>
                 <View style={[styles.tagsWrap, rtlRow(isRtl)]}>
                   {ratingTagList.map((tag) => {
@@ -908,7 +875,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
 
               <View style={{ gap: 8 }}>
                 <Text style={[styles.commentLabel, rtlText(isRtl)]}>
-                  {isRtl ? 'تعليق إضافي (اختياري)' : 'Comment (optional)'}
+                  {translate('common.ui_comment_optional')}
                 </Text>
                 <TextInput
                   multiline
@@ -916,9 +883,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                   value={comment}
                   onChangeText={setComment}
                   placeholder={
-                    isRtl
-                      ? 'أي تفاصيل تفيد المتدربين القادمين...'
-                      : 'Anything the next student should know'
+                    translate('common.ui_anything_the_next_student_should_know')
                   }
                   placeholderTextColor="#6B7189"
                   style={[styles.commentInput, rtlText(isRtl)]}
@@ -937,7 +902,7 @@ export const PrototypeLessonScenarioModal: React.FC<PrototypeLessonScenarioModal
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text style={styles.primaryBtnText}>
-                    {isRtl ? 'إرسال التقييم' : 'Submit rating'}
+                    {translate('common.ui_submit_rating')}
                   </Text>
                 )}
               </TouchableOpacity>

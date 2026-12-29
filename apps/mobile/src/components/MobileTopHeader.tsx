@@ -7,46 +7,38 @@ import { triggerHaptic } from '../services/nativeBridge';
 import { DREVO_COLORS, DREVO_SHADOWS, rtlFlip, rtlRow, rtlText } from '../theme/drevoTheme';
 import { DrevoLogo } from './DrevoLogo';
 import { getTopSafeOffset } from './CobaltWaveHeader';
+import { translate } from '../helpers/translate';
+import type { TextKey } from '../core/utils/translate';
 
 export const MobileTopHeader: React.FC = () => {
   const { role, language, setLanguage, isRtl, studentProfile, instructorProfile, onboardingType } = useApp();
   const { activeTab, setActiveTab, setShowAccountSheet } = useMobileNavigation();
 
-  const tabTitles: Record<string, { en: string; ar: string }> = {
-    home: { en: 'Home', ar: 'الرئيسية' },
-    coaches: { en: 'Verified Coaches', ar: 'الكباتن المعتمدون' },
-    lessons: { en: 'My Lessons', ar: 'حصصي التدريبية' },
-    learn: { en: 'Learn', ar: 'تعلّم' },
-    profile: { en: 'Profile & Settings', ar: 'حسابي والإعدادات' },
-    care: { en: 'Car Diagnostics & Care', ar: 'فحص وصيانة السيارة' },
-    rescue: { en: 'Roadside Rescue & SOS', ar: 'الإنقاذ والطوارئ' },
-    cars: { en: 'Certified Cars Market', ar: 'سوق السيارات المعتمدة' },
-    garage: { en: 'Digital Garage Log', ar: 'كراج سيارتي الرقمي' },
+  const tabTitles: Record<string, TextKey> = {
+    home: 'common.home',
+    coaches: 'common.verifiedCoaches',
+    lessons: 'common.myLessons',
+    learn: 'common.learn',
+    profile: 'common.profileSettings',
+    care: 'common.carDiagnostics',
+    rescue: 'common.roadsideRescue',
+    cars: 'common.certifiedCars',
+    garage: 'common.digitalGarage',
   };
 
   const isLifeSubRoute = ['care', 'rescue', 'cars', 'garage'].includes(activeTab) && role !== 'instructor';
 
   const roleBadge =
     role === 'instructor'
-      ? isRtl
-        ? 'كابتن'
-        : 'Coach'
+      ? translate('common.coach')
       : role === 'graduate'
-        ? isRtl
-          ? 'خريج'
-          : 'Life'
-        : isRtl
-          ? 'متدرب'
-          : 'Student';
+        ? translate('common.life')
+        : translate('common.student');
 
   const subtitle =
     role === 'instructor'
-      ? isRtl
-        ? 'بوابة الكابتن المدرب'
-        : 'Coach Console'
-      : isRtl
-        ? tabTitles[activeTab]?.ar || 'دريفو'
-        : tabTitles[activeTab]?.en || 'Drevo';
+      ? translate('common.coachConsole')
+      : tabTitles[activeTab] ? translate(tabTitles[activeTab]) : translate('common.appName');
 
   const displayName =
     role === 'instructor'
@@ -70,7 +62,7 @@ export const MobileTopHeader: React.FC = () => {
                 activeOpacity={0.75}
                 onPress={() => setActiveTab('home')}
                 style={styles.backBtn}
-                accessibilityLabel={isRtl ? 'رجوع' : 'Back'}
+                accessibilityLabel={translate('common.back')}
               >
                 <View style={rtlFlip(isRtl)}>
                   <ArrowLeft size={20} color={DREVO_COLORS.ink} />
@@ -99,12 +91,12 @@ export const MobileTopHeader: React.FC = () => {
               activeOpacity={0.75}
               onPress={() => {
                 triggerHaptic('light');
-                setLanguage(language === 'en' ? 'ar' : 'en');
+                setLanguage(isRtl ? 'en' : 'ar');
               }}
               style={[styles.langBtn, rtlRow(isRtl)]}
             >
               <Globe size={16} color={DREVO_COLORS.cobalt} />
-              <Text style={styles.langText}>{language === 'en' ? 'عربي' : 'EN'}</Text>
+              <Text style={styles.langText}>{translate('common.otherLanguage')}</Text>
             </TouchableOpacity>
           )}
 

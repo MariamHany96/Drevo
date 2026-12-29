@@ -69,6 +69,7 @@ import {
   rtlText,
 } from '../../theme/drevoTheme';
 import { errorText } from '../../core/utils/errorText';
+import { translate } from '../../helpers/translate';
 
 type CenterTab = 'overview' | 'requests' | 'drivers' | 'packages' | 'bookings' | 'team' | 'profile';
 
@@ -211,7 +212,7 @@ export const CenterPortalScreen: React.FC = () => {
 
   const handleLogin = async () => {
     if (!loginUsername.trim() || !loginPassword.trim()) {
-      setLoginError(isRtl ? 'برجاء إدخال اسم المستخدم وكلمة المرور' : 'Please enter username and password.');
+      setLoginError(translate('common.ui_please_enter_username_and_password'));
       return;
     }
     setLoggingIn(true);
@@ -233,7 +234,7 @@ export const CenterPortalScreen: React.FC = () => {
         }
         await refreshCenterEcosystem();
         setShowBookingSuccessToast(
-          isRtl ? 'تم تسجيل الدخول بنجاح إلى بورتال السنتر' : 'Logged in to Center Portal'
+          translate('common.ui_logged_in_to_center_portal')
         );
       } else {
         setLoginError(
@@ -256,10 +257,8 @@ export const CenterPortalScreen: React.FC = () => {
   const handleRegisterCenter = async () => {
     if (!regName.trim() || !regContactName.trim() || !regPhone.trim()) {
       Alert.alert(
-        isRtl ? 'خطأ' : 'Error',
-        isRtl
-          ? 'برجاء إدخال اسم السنتر، اسم المسؤول، ورقم الهاتف الرسمي.'
-          : 'Please enter center name, contact person name, and official phone.'
+        translate('common.ui_error'),
+        translate('common.ui_please_enter_center_name_contact_person_name_and')
       );
       return;
     }
@@ -286,9 +285,7 @@ export const CenterPortalScreen: React.FC = () => {
       if (res.success) {
         await refreshCenterEcosystem();
         setShowBookingSuccessToast(
-          isRtl
-            ? 'تم تسجيل السنتر في قاعدة البيانات وإرساله لمراجعة الإدارة بنجاح.'
-            : 'Center application saved to database and submitted for admin review.'
+          translate('common.ui_center_application_saved_to_database_and_submitt')
         );
         if (regAdminUsername.trim()) {
           setLoginUsername(regAdminUsername.trim());
@@ -309,8 +306,10 @@ export const CenterPortalScreen: React.FC = () => {
       }
     } catch (e: any) {
       Alert.alert(
-        isRtl ? 'خطأ' : 'Error',
-        isRtl ? 'تعذر إرسال الطلب إلى الخادم' : e?.message || 'Failed to reach server'
+        translate('common.ui_error'),
+        isRtl
+          ? translate('common.ui_failed_to_reach_server')
+          : e?.message || translate('common.ui_failed_to_reach_server')
       );
     } finally {
       setRegisteringCenter(false);
@@ -320,13 +319,13 @@ export const CenterPortalScreen: React.FC = () => {
   const handleAddCenterDriver = async () => {
     const cid = activeCenter?.id || centerSession?.user.centerId;
     if (!cid) {
-      Alert.alert(isRtl ? 'خطأ' : 'Error', isRtl ? 'لم يتم تحديد السنتر' : 'No active center selected');
+      Alert.alert(translate('common.ui_error'), translate('common.ui_no_active_center_selected'));
       return;
     }
     if (!driverName.trim() || !driverPhone.trim()) {
       Alert.alert(
-        isRtl ? 'خطأ' : 'Error',
-        isRtl ? 'برجاء إدخال اسم المدرب ورقم الهاتف' : 'Please enter coach name and phone number.'
+        translate('common.ui_error'),
+        translate('common.ui_please_enter_coach_name_and_phone_number')
       );
       return;
     }
@@ -355,9 +354,7 @@ export const CenterPortalScreen: React.FC = () => {
       if (res.success) {
         await Promise.all([loadCenterLiveData(cid), refreshCenterEcosystem()]);
         setShowBookingSuccessToast(
-          isRtl
-            ? `تمت إضافة المدرب "${driverNameAr || driverName}" وحفظه بقاعدة البيانات!`
-            : `Saved coach ${driverName} to database!`
+          translate('common.ui_saved_coach_value0_to_database', { value0: (isRtl) ? String(driverNameAr || driverName) : String(driverName) })
         );
         setDriverName('');
         setDriverNameAr('');
@@ -365,7 +362,7 @@ export const CenterPortalScreen: React.FC = () => {
         setShowAddDriverModal(false);
       } else {
         Alert.alert(
-          isRtl ? 'خطأ' : 'Error',
+          translate('common.ui_error'),
           isRtl
             ? res.errorAr || res.error || 'تعذر حفظ المدرب'
             : res.error || 'Failed to save coach to database.'
@@ -386,9 +383,7 @@ export const CenterPortalScreen: React.FC = () => {
         setConfirmDeleteDriverId(null);
         await Promise.all([loadCenterLiveData(cid), refreshCenterEcosystem()]);
         setShowBookingSuccessToast(
-          isRtl
-            ? `تم حذف المدرب "${driver.nameAr || driver.name}" بنجاح.`
-            : `Removed instructor ${driver.name}.`
+          translate('common.ui_removed_instructor_value0', { value0: (isRtl) ? String(driver.nameAr || driver.name) : String(driver.name) })
         );
       } else {
         setShowBookingSuccessToast(
@@ -427,14 +422,12 @@ export const CenterPortalScreen: React.FC = () => {
       if (res.success) {
         await Promise.all([loadCenterLiveData(cid), refreshCenterEcosystem()]);
         setShowBookingSuccessToast(
-          isRtl
-            ? `تم تعيين المدرب "${driver?.nameAr || driver?.name || ''}" وإرسال العرض للطلب #${selectedRequest.id}`
-            : `Assigned coach ${driver?.name || ''} to request #${selectedRequest.id}`
+          translate('common.ui_assigned_coach_value0_to_request_value1', { value0: (isRtl) ? String(driver?.nameAr || driver?.name || '') : String(driver?.name || ''), value1: String(selectedRequest.id) })
         );
         setShowAssignModal(false);
       } else {
         Alert.alert(
-          isRtl ? 'خطأ' : 'Error',
+          translate('common.ui_error'),
           isRtl
             ? res.errorAr || res.error || 'تعذر تعيين المدرب'
             : res.error || 'Failed to assign coach to request.'
@@ -450,8 +443,8 @@ export const CenterPortalScreen: React.FC = () => {
     if (!cid) return;
     if (!teamUsername.trim() || !teamPassword.trim()) {
       Alert.alert(
-        isRtl ? 'خطأ' : 'Error',
-        isRtl ? 'برجاء إدخال اسم المستخدم وكلمة المرور للموظف.' : 'Please enter username and password.'
+        translate('common.ui_error'),
+        translate('common.ui_please_enter_username_and_password_2')
       );
       return;
     }
@@ -474,11 +467,11 @@ export const CenterPortalScreen: React.FC = () => {
         setTeamDisplayName('');
         setShowAddTeamModal(false);
         setShowBookingSuccessToast(
-          isRtl ? 'تم إضافة الموظف وحفظه في قاعدة البيانات.' : 'Staff account created in database.'
+          translate('common.ui_staff_account_created_in_database')
         );
       } else {
         Alert.alert(
-          isRtl ? 'خطأ' : 'Error',
+          translate('common.ui_error'),
           isRtl
             ? res.errorAr || res.error || 'تعذر إنشاء حساب الموظف.'
             : res.error || 'Failed to create staff account.'
@@ -507,12 +500,12 @@ export const CenterPortalScreen: React.FC = () => {
       if (res.success) {
         await refreshCenterEcosystem();
         setShowBookingSuccessToast(
-          isRtl ? 'تم حفظ بيانات السنتر في قاعدة البيانات بنجاح' : 'Center profile saved to database'
+          translate('common.ui_center_profile_saved_to_database')
         );
       } else {
         Alert.alert(
-          isRtl ? 'خطأ' : 'Error',
-          res.error || (isRtl ? 'تعذر حفظ تعديلات السنتر.' : 'Failed to save center profile.')
+          translate('common.ui_error'),
+          res.error || (translate('common.ui_failed_to_save_center_profile'))
         );
       }
     } finally {
@@ -554,20 +547,18 @@ export const CenterPortalScreen: React.FC = () => {
               style={styles.langBtn}
             >
               <Globe size={13} color="#FFFFFF" />
-              <Text style={styles.langBtnText}>{isRtl ? 'English' : 'عربي'}</Text>
+              <Text style={styles.langBtnText}>{translate('common.otherLanguage')}</Text>
             </TouchableOpacity>
           </View>
 
           <View style={[styles.authTitleRow, rtlRow(isRtl)]}>
             <Building2 size={24} color={DREVO_COLORS.amber} />
             <Text style={[styles.authHeading, rtlText(isRtl)]}>
-              {isRtl ? 'بوابة مراكز تعليم القيادة' : 'Drevo Driving Center Portal'}
+              {translate('common.ui_drevo_driving_center_portal')}
             </Text>
           </View>
           <Text style={[styles.authSubtitle, rtlText(isRtl)]}>
-            {isRtl
-              ? 'لوحة إدارة الأسطول والمدربين، استقبال حجوزات الطلاب، وتقارير الأرباح الفورية.'
-              : 'Fleet & coach dispatching, student bookings queue, and automated payouts.'}
+            {translate('common.ui_fleet_coach_dispatching_student_bookings_queue_a')}
           </Text>
         </CobaltWaveHeader>
 
@@ -579,7 +570,7 @@ export const CenterPortalScreen: React.FC = () => {
               style={[styles.segmentBtn, authMode === 'login' && styles.segmentBtnActive]}
             >
               <Text style={[styles.segmentText, authMode === 'login' && styles.segmentTextActive]}>
-                {isRtl ? 'تسجيل الدخول' : 'Sign In'}
+                {translate('common.ui_sign_in')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
@@ -587,7 +578,7 @@ export const CenterPortalScreen: React.FC = () => {
               style={[styles.segmentBtn, authMode === 'register' && styles.segmentBtnActive]}
             >
               <Text style={[styles.segmentText, authMode === 'register' && styles.segmentTextActive]}>
-                {isRtl ? 'تسجيل سنتر جديد' : 'New Center'}
+                {translate('common.ui_new_center')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -601,7 +592,7 @@ export const CenterPortalScreen: React.FC = () => {
           {authMode === 'login' ? (
             <View style={styles.formWrap}>
               <TextInputField
-                label={isRtl ? 'اسم مستخدم السنتر:' : 'Center Username:'}
+                label={translate('common.ui_center_username')}
                 value={loginUsername}
                 onChangeText={setLoginUsername}
                 placeholder="e.g. cairo_academy"
@@ -609,7 +600,7 @@ export const CenterPortalScreen: React.FC = () => {
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'كلمة المرور:' : 'Password:'}
+                label={translate('common.ui_password')}
                 value={loginPassword}
                 onChangeText={setLoginPassword}
                 password
@@ -626,34 +617,34 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<Building2 size={16} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'دخول لوحة السنتر' : 'Access Center Portal'}
+                {translate('common.ui_access_center_portal')}
               </DrevoButton>
             </View>
           ) : (
             <View style={styles.formWrap}>
               <TextInputField
-                label={isRtl ? 'اسم السنتر (عربي):' : 'Center Name (Arabic):'}
+                label={translate('common.ui_center_name_arabic')}
                 value={regNameAr}
                 onChangeText={setRegNameAr}
                 placeholder="أكاديمية القيادة الحديثة"
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'اسم السنتر (إنجليزي):' : 'Center Name (English):'}
+                label={translate('common.ui_center_name_english')}
                 value={regName}
                 onChangeText={setRegName}
                 placeholder="Modern Driving Academy"
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'اسم المسؤول عن المركز:' : 'Contact Person Name:'}
+                label={translate('common.ui_contact_person_name')}
                 value={regContactName}
                 onChangeText={setRegContactName}
-                placeholder={isRtl ? 'أحمد محمود' : 'Ahmed Mahmoud'}
+                placeholder={translate('common.ui_ahmed_mahmoud')}
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'رقم الهاتف للتواصل الرسمي:' : 'Official Contact Phone:'}
+                label={translate('common.ui_official_contact_phone')}
                 value={regPhone}
                 onChangeText={setRegPhone}
                 placeholder="+20 100 000 0000"
@@ -662,21 +653,21 @@ export const CenterPortalScreen: React.FC = () => {
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'المنطقة / المدينة:' : 'Service Area:'}
+                label={translate('common.ui_service_area')}
                 value={regLocationArea}
                 onChangeText={setRegLocationArea}
                 placeholder="New Cairo"
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'عنوان المركز والفرع الرئيسي:' : 'Headquarters Address:'}
+                label={translate('common.ui_headquarters_address')}
                 value={regAddress}
                 onChangeText={setRegAddress}
                 placeholder="القاهرة الجديدة - التجمع الخامس"
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'اسم مستخدم مدير المركز (اختياري):' : 'Center Admin Username (Optional):'}
+                label={translate('common.ui_center_admin_username_optional')}
                 value={regAdminUsername}
                 onChangeText={setRegAdminUsername}
                 placeholder="e.g. modern_admin"
@@ -684,7 +675,7 @@ export const CenterPortalScreen: React.FC = () => {
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'كلمة مرور مدير المركز (اختياري):' : 'Center Admin Password (Optional):'}
+                label={translate('common.ui_center_admin_password_optional')}
                 value={regAdminPassword}
                 onChangeText={setRegAdminPassword}
                 password
@@ -701,7 +692,7 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<Plus size={16} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'تقديم طلب تسجيل السنتر' : 'Submit Center Application'}
+                {translate('common.ui_submit_center_application')}
               </DrevoButton>
             </View>
           )}
@@ -711,7 +702,7 @@ export const CenterPortalScreen: React.FC = () => {
             onPress={() => setRole('student')}
             isRtl={isRtl}
           >
-            {isRtl ? 'الرجوع إلى وضع المتدرب' : 'Return to Student Mode'}
+            {translate('common.ui_return_to_student_mode')}
           </DrevoButton>
         </View>
       </ScrollView>
@@ -754,7 +745,7 @@ export const CenterPortalScreen: React.FC = () => {
               style={styles.langBtnSmall}
             >
               <Globe size={13} color="#FFFFFF" />
-              <Text style={styles.langTextSmall}>{isRtl ? 'EN' : 'عربي'}</Text>
+              <Text style={styles.langTextSmall}>{translate('common.ui_text_3')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity accessibilityRole="button"
@@ -805,13 +796,13 @@ export const CenterPortalScreen: React.FC = () => {
           contentContainerStyle={[styles.tabsRibbon, rtlRow(isRtl)]}
         >
           {[
-            { id: 'overview' as const, label: isRtl ? 'نظرة عامة' : 'Overview', icon: BarChart3Icon },
-            { id: 'requests' as const, label: isRtl ? 'طلبات الطلاب' : 'Requests', count: activeRequests.length },
-            { id: 'drivers' as const, label: isRtl ? 'المدربين والأسطول' : 'Fleet & Drivers', count: displayDrivers.length },
-            { id: 'packages' as const, label: isRtl ? 'الباقات' : 'Packages', count: centerPackagesLive.filter((p) => p.active).length },
-            { id: 'bookings' as const, label: isRtl ? 'الحصص الجارية' : 'Bookings', count: centerBookingsLive.length },
-            { id: 'team' as const, label: isRtl ? 'فريق العمل' : 'Team', count: centerUsersLive.length },
-            { id: 'profile' as const, label: isRtl ? 'بيانات الفرع' : 'Profile' },
+            { id: 'overview' as const, label: translate('common.ui_overview'), icon: BarChart3Icon },
+            { id: 'requests' as const, label: translate('common.ui_requests'), count: activeRequests.length },
+            { id: 'drivers' as const, label: translate('common.ui_fleet_drivers'), count: displayDrivers.length },
+            { id: 'packages' as const, label: translate('common.ui_packages'), count: centerPackagesLive.filter((p) => p.active).length },
+            { id: 'bookings' as const, label: translate('common.ui_bookings'), count: centerBookingsLive.length },
+            { id: 'team' as const, label: translate('common.ui_team'), count: centerUsersLive.length },
+            { id: 'profile' as const, label: translate('common.ui_profile') },
           ].map((tab) => {
             const isSelected = activeTab === tab.id;
             return (
@@ -850,7 +841,7 @@ export const CenterPortalScreen: React.FC = () => {
                 <Users size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.kpiNum}>{displayDrivers.length}</Text>
                 <Text style={styles.kpiLabel}>
-                  {isRtl ? 'المدربين النشطين' : 'Active Drivers'}
+                  {translate('common.ui_active_drivers')}
                 </Text>
               </View>
 
@@ -860,7 +851,7 @@ export const CenterPortalScreen: React.FC = () => {
                   {activeRequests.length}
                 </Text>
                 <Text style={styles.kpiLabel}>
-                  {isRtl ? 'طلبات بانتظار التعيين' : 'Pending Requests'}
+                  {translate('common.ui_pending_requests')}
                 </Text>
               </View>
 
@@ -870,7 +861,7 @@ export const CenterPortalScreen: React.FC = () => {
                   {completedBookingsCount}
                 </Text>
                 <Text style={styles.kpiLabel}>
-                  {isRtl ? 'حصص مكتملة بالقاعدة' : 'Completed Lessons'}
+                  {translate('common.ui_completed_lessons_2')}
                 </Text>
               </View>
 
@@ -878,7 +869,7 @@ export const CenterPortalScreen: React.FC = () => {
                 <Clock size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.kpiNum}>{responseRatePct}</Text>
                 <Text style={styles.kpiLabel}>
-                  {isRtl ? 'معدل الاستجابة للطلبات' : 'Response Rate'}
+                  {translate('common.ui_response_rate')}
                 </Text>
               </View>
             </View>
@@ -892,7 +883,7 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<Plus size={14} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'إضافة مدرب' : 'Add Coach'}
+                {translate('common.ui_add_coach')}
               </DrevoButton>
 
               <DrevoButton
@@ -902,7 +893,7 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<Inbox size={14} color={DREVO_COLORS.cobalt} />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'استعراض الطلبات' : 'View Requests'}
+                {translate('common.ui_view_requests')}
               </DrevoButton>
             </View>
 
@@ -912,7 +903,7 @@ export const CenterPortalScreen: React.FC = () => {
                 <View style={[styles.notifHeader, rtlRow(isRtl)]}>
                   <Bell size={14} color={DREVO_COLORS.cobalt} />
                   <Text style={styles.notifTitle}>
-                    {isRtl ? 'إشعارات النظام والعمليات:' : 'Operational Alerts:'}
+                    {translate('common.ui_operational_alerts')}
                   </Text>
                 </View>
                 {partnerNotifications.slice(0, 3).map((n) => (
@@ -932,19 +923,17 @@ export const CenterPortalScreen: React.FC = () => {
         {activeTab === 'requests' && (
           <View style={styles.tabSection}>
             <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-              {isRtl ? 'طلبات المتدربين بانتظار تعيين المدرب:' : 'Incoming Student Booking Requests:'}
+              {translate('common.ui_incoming_student_booking_requests')}
             </Text>
 
             {activeRequests.length === 0 ? (
               <View style={styles.emptyWrap}>
                 <Inbox size={32} color={DREVO_COLORS.inkMuted} />
                 <Text style={styles.emptyTitle}>
-                  {isRtl ? 'لا توجد طلبات جديدة حالياً' : 'No Pending Requests'}
+                  {translate('common.ui_no_pending_requests')}
                 </Text>
                 <Text style={styles.emptyDesc}>
-                  {isRtl
-                    ? 'سيتم إشعارك فور قيام متدرب جديد بطلب حجز في نطاق فروع السنتر.'
-                    : 'You will be notified immediately when a new learner requests your center.'}
+                  {translate('common.ui_you_will_be_notified_immediately_when_a_new_lear')}
                 </Text>
               </View>
             ) : (
@@ -985,7 +974,7 @@ export const CenterPortalScreen: React.FC = () => {
                         leftIcon={<UserCheck size={14} color="#FFFFFF" />}
                         isRtl={isRtl}
                       >
-                        {isRtl ? 'تعيين مدرب وسيارة' : 'Assign Coach & Car'}
+                        {translate('common.ui_assign_coach_car')}
                       </DrevoButton>
 
                       <TouchableOpacity accessibilityRole="button"
@@ -1010,7 +999,7 @@ export const CenterPortalScreen: React.FC = () => {
           <View style={styles.tabSection}>
             <View style={[styles.sectionHeadingRow, rtlRow(isRtl)]}>
               <Text style={styles.sectionHeading}>
-                {isRtl ? 'أسطول المدربين والسيارات المعتمدة:' : 'Certified Fleet & Coaches:'}
+                {translate('common.ui_certified_fleet_coaches')}
               </Text>
               <DrevoButton
                 size="xs"
@@ -1019,7 +1008,7 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<Plus size={12} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'إضافة مدرب' : 'Add Driver'}
+                {translate('common.ui_add_driver')}
               </DrevoButton>
             </View>
 
@@ -1064,16 +1053,10 @@ export const CenterPortalScreen: React.FC = () => {
                                 ]}
                               >
                                 {isDriverActive
-                                  ? isRtl
-                                    ? 'نشط ومعتمد'
-                                    : 'Active & Verified'
+                                  ? translate('common.ui_active_verified')
                                   : isDriverSuspended
-                                  ? isRtl
-                                    ? 'موقوف'
-                                    : 'Suspended'
-                                  : isRtl
-                                  ? 'بانتظار الاعتماد'
-                                  : 'Pending Approval'}
+                                  ? translate('common.ui_suspended')
+                                  : translate('common.ui_pending_approval')}
                               </Text>
                             </View>
                           );
@@ -1103,8 +1086,8 @@ export const CenterPortalScreen: React.FC = () => {
 
                   <View style={[styles.driverMetaBar, rtlRow(isRtl)]}>
                     <Text style={styles.driverMetaText}>
-                      {driver.completedLessons} {isRtl ? 'حصة مكتملة' : 'lessons'} ·{' '}
-                      {driver.hourlyRateEgp} {isRtl ? 'ج.م/س' : 'EGP/hr'}
+                      {driver.completedLessons} {translate('common.ui_lessons_3')} ·{' '}
+                      {driver.hourlyRateEgp} {translate('common.ui_egp_hr')}
                     </Text>
                     <Text style={styles.driverPhoneText}>{driver.phone}</Text>
                   </View>
@@ -1117,7 +1100,7 @@ export const CenterPortalScreen: React.FC = () => {
                     >
                       <Package size={13} color="#059669" />
                       <Text style={styles.driverPackagesBtnText}>
-                        {isRtl ? 'الباقات' : 'Packages'}
+                        {translate('common.ui_packages')}
                       </Text>
                     </TouchableOpacity>
                     {confirmDeleteDriverId === driver.id ? (
@@ -1131,12 +1114,8 @@ export const CenterPortalScreen: React.FC = () => {
                           <Trash2 size={13} color="#FFFFFF" />
                           <Text style={styles.driverConfirmDeleteText}>
                             {deletingDriverId === driver.id
-                              ? isRtl
-                                ? 'جاري الحذف...'
-                                : 'Removing...'
-                              : isRtl
-                              ? 'تأكيد الحذف'
-                              : 'Confirm Remove'}
+                              ? translate('common.ui_removing')
+                              : translate('common.ui_confirm_remove')}
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity accessibilityRole="button"
@@ -1146,7 +1125,7 @@ export const CenterPortalScreen: React.FC = () => {
                           style={styles.driverCancelDeleteBtn}
                         >
                           <Text style={styles.driverCancelDeleteText}>
-                            {isRtl ? 'إلغاء' : 'Cancel'}
+                            {translate('common.ui_cancel')}
                           </Text>
                         </TouchableOpacity>
                       </View>
@@ -1158,7 +1137,7 @@ export const CenterPortalScreen: React.FC = () => {
                       >
                         <Trash2 size={13} color="#DC2626" />
                         <Text style={styles.driverDeleteBtnText}>
-                          {isRtl ? 'حذف المدرب' : 'Remove Instructor'}
+                          {translate('common.ui_remove_instructor')}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -1190,19 +1169,17 @@ export const CenterPortalScreen: React.FC = () => {
         {activeTab === 'bookings' && (
           <View style={styles.tabSection}>
             <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-              {isRtl ? 'سجل الحصص الجارية والمجدولة:' : 'Scheduled & Active Sessions:'}
+              {translate('common.ui_scheduled_active_sessions')}
             </Text>
 
             {centerBookingsLive.length === 0 ? (
               <View style={styles.emptyWrap}>
                 <Calendar size={32} color={DREVO_COLORS.inkMuted} />
                 <Text style={styles.emptyTitle}>
-                  {isRtl ? 'لا توجد حصص مسجلة بعد' : 'No Center Bookings Yet'}
+                  {translate('common.ui_no_center_bookings_yet')}
                 </Text>
                 <Text style={styles.emptyDesc}>
-                  {isRtl
-                    ? 'ستظهر هنا الحصص الحقيقية فور تأكيد حجوزات الطلاب مع مدربي السنتر.'
-                    : 'Confirmed student sessions with your center coaches will appear here.'}
+                  {translate('common.ui_confirmed_student_sessions_with_your_center_coac')}
                 </Text>
               </View>
             ) : (
@@ -1212,7 +1189,7 @@ export const CenterPortalScreen: React.FC = () => {
                     <View style={[styles.bookingTopRow, rtlRow(isRtl)]}>
                       <View>
                         <Text style={styles.bookingStudentName}>
-                          {booking.studentName || booking.student_name || (isRtl ? 'متدرب' : 'Student')}
+                          {booking.studentName || booking.student_name || translate('common.student')}
                         </Text>
                         <Text style={styles.bookingCoach}>
                           {booking.instructorName || booking.driverName || '—'}
@@ -1220,7 +1197,7 @@ export const CenterPortalScreen: React.FC = () => {
                       </View>
                       <View style={styles.bookingStatusPill}>
                         <Text style={styles.bookingStatusText}>
-                          {booking.status || (isRtl ? 'مجدولة' : 'Scheduled')}
+                          {booking.status || (translate('common.ui_scheduled'))}
                         </Text>
                       </View>
                     </View>
@@ -1245,7 +1222,7 @@ export const CenterPortalScreen: React.FC = () => {
                       leftIcon={<MessageCircle size={14} color={DREVO_COLORS.cobalt} />}
                       isRtl={isRtl}
                     >
-                      {isRtl ? 'فتح محادثة نقطة الالتقاء' : 'Meeting Point Chat'}
+                      {translate('common.ui_meeting_point_chat')}
                     </DrevoButton>
                   </View>
                 ))}
@@ -1259,7 +1236,7 @@ export const CenterPortalScreen: React.FC = () => {
           <View style={styles.tabSection}>
             <View style={[styles.sectionHeadingRow, rtlRow(isRtl)]}>
               <Text style={styles.sectionHeading}>
-                {isRtl ? 'طاقم عمل لوحة السنتر:' : 'Center Staff & Dispatchers:'}
+                {translate('common.ui_center_staff_dispatchers')}
               </Text>
               <DrevoButton
                 size="xs"
@@ -1268,7 +1245,7 @@ export const CenterPortalScreen: React.FC = () => {
                 leftIcon={<UserPlus size={12} color="#FFFFFF" />}
                 isRtl={isRtl}
               >
-                {isRtl ? 'إضافة موظف' : 'Add Staff'}
+                {translate('common.ui_add_staff')}
               </DrevoButton>
             </View>
 
@@ -1276,7 +1253,7 @@ export const CenterPortalScreen: React.FC = () => {
               <View style={styles.emptyWrap}>
                 <Users size={32} color={DREVO_COLORS.inkMuted} />
                 <Text style={styles.emptyTitle}>
-                  {isRtl ? 'لا يوجد موظفون إضافيون' : 'No Team Members Loaded'}
+                  {translate('common.ui_no_team_members_loaded')}
                 </Text>
               </View>
             ) : (
@@ -1305,25 +1282,25 @@ export const CenterPortalScreen: React.FC = () => {
         {activeTab === 'profile' && (
           <View style={styles.tabSection}>
             <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-              {isRtl ? 'بيانات المركز ونقاط الالتقاء:' : 'Center Profile & Pickup Zones:'}
+              {translate('common.ui_center_profile_pickup_zones')}
             </Text>
 
             <View style={styles.profileCard}>
               <TextInputField
-                label={isRtl ? 'اسم السنتر (عربي):' : 'Center Name (Arabic):'}
+                label={translate('common.ui_center_name_arabic')}
                 value={profileNameAr}
                 onChangeText={setProfileNameAr}
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'رقم الهاتف الرسمي:' : 'Official Phone:'}
+                label={translate('common.ui_official_phone')}
                 value={profilePhone}
                 onChangeText={setProfilePhone}
                 ltrValue
                 isRtl={isRtl}
               />
               <TextInputField
-                label={isRtl ? 'عنوان الفرع:' : 'Branch Address:'}
+                label={translate('common.ui_branch_address')}
                 value={profileAddress}
                 onChangeText={setProfileAddress}
                 isRtl={isRtl}
@@ -1349,7 +1326,7 @@ export const CenterPortalScreen: React.FC = () => {
                 onPress={handleSaveProfile}
                 isRtl={isRtl}
               >
-                {isRtl ? 'حفظ التعديلات' : 'Save Profile Changes'}
+                {translate('common.ui_save_profile_changes')}
               </DrevoButton>
             </View>
           </View>
@@ -1360,8 +1337,8 @@ export const CenterPortalScreen: React.FC = () => {
       <DrevoModal
         visible={showAddDriverModal}
         onClose={() => setShowAddDriverModal(false)}
-        title={isRtl ? 'إضافة مدرب جديد للسنتر' : 'Add New Coach to Center'}
-        subtitle={isRtl ? 'تسجيل بيانات المدرب والسيارة الملحقة' : 'Register coach & dual-pedal vehicle'}
+        title={translate('common.ui_add_new_coach_to_center')}
+        subtitle={translate('common.ui_register_coach_dual_pedal_vehicle')}
         isRtl={isRtl}
         footer={
           <DrevoButton
@@ -1371,27 +1348,27 @@ export const CenterPortalScreen: React.FC = () => {
             onPress={handleAddCenterDriver}
             isRtl={isRtl}
           >
-            {isRtl ? 'حفظ وإضافة المدرب' : 'Save Coach'}
+            {translate('common.ui_save_coach')}
           </DrevoButton>
         }
       >
         <View style={styles.modalForm}>
           <TextInputField
-            label={isRtl ? 'اسم المدرب (عربي):' : 'Coach Name (Arabic):'}
+            label={translate('common.ui_coach_name_arabic')}
             value={driverNameAr}
             onChangeText={setDriverNameAr}
             placeholder="كابتن كريم سامي"
             isRtl={isRtl}
           />
           <TextInputField
-            label={isRtl ? 'اسم المدرب (إنجليزي):' : 'Coach Name (English):'}
+            label={translate('common.ui_coach_name_english')}
             value={driverName}
             onChangeText={setDriverName}
             placeholder="Capt. Karim Samy"
             isRtl={isRtl}
           />
           <TextInputField
-            label={isRtl ? 'رقم الهاتف:' : 'Phone Number:'}
+            label={translate('common.ui_phone_number')}
             value={driverPhone}
             onChangeText={setDriverPhone}
             placeholder="+20 100 000 0000"
@@ -1400,7 +1377,7 @@ export const CenterPortalScreen: React.FC = () => {
             isRtl={isRtl}
           />
           <TextInputField
-            label={isRtl ? 'موديل سيارة التدريب:' : 'Training Vehicle Model:'}
+            label={translate('common.ui_training_vehicle_model')}
             value={driverVehicle}
             onChangeText={setDriverVehicle}
             placeholder="Nissan Sunny (Dual Controls)"
@@ -1408,7 +1385,7 @@ export const CenterPortalScreen: React.FC = () => {
           />
           <View style={styles.formFieldGroup}>
             <Text style={[styles.formFieldLabel, rtlText(isRtl)]}>
-              {isRtl ? 'منطقة التدريب المخصصة للمدرب:' : 'Assigned Training Area:'}
+              {translate('common.ui_assigned_training_area')}
             </Text>
             <View style={[styles.areaChipsWrap, rtlRow(isRtl)]}>
               {CANONICAL_EGYPT_REGIONS.map((region) => {
@@ -1432,7 +1409,7 @@ export const CenterPortalScreen: React.FC = () => {
           </View>
           <View style={styles.formFieldGroup}>
             <Text style={[styles.formFieldLabel, rtlText(isRtl)]}>
-              {isRtl ? 'نوع المدرب:' : 'Coach Gender:'}
+              {translate('common.ui_coach_gender')}
             </Text>
             <View style={[styles.areaChipsWrap, rtlRow(isRtl)]}>
               {(['male', 'female'] as Gender[]).map((g) => {
@@ -1448,12 +1425,8 @@ export const CenterPortalScreen: React.FC = () => {
                       style={[styles.areaChipText, selected && styles.areaChipTextActive]}
                     >
                       {g === 'male'
-                        ? isRtl
-                          ? 'مدرب (ذكر)'
-                          : 'Male Coach'
-                        : isRtl
-                        ? 'مدربة (أنثى)'
-                        : 'Female Coach'}
+                        ? translate('common.ui_male_coach')
+                        : translate('common.ui_female_coach')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -1467,7 +1440,7 @@ export const CenterPortalScreen: React.FC = () => {
       <DrevoModal
         visible={showAddTeamModal}
         onClose={() => setShowAddTeamModal(false)}
-        title={isRtl ? 'إضافة موظف جديد' : 'Add Center Staff'}
+        title={translate('common.ui_add_center_staff')}
         isRtl={isRtl}
         footer={
           <DrevoButton
@@ -1477,20 +1450,20 @@ export const CenterPortalScreen: React.FC = () => {
             onPress={handleCreateTeamUser}
             isRtl={isRtl}
           >
-            {isRtl ? 'إنشاء حساب الموظف' : 'Create Staff Account'}
+            {translate('common.ui_create_staff_account')}
           </DrevoButton>
         }
       >
         <View style={styles.modalForm}>
           <TextInputField
-            label={isRtl ? 'الاسم المعروض:' : 'Display Name:'}
+            label={translate('common.ui_display_name')}
             value={teamDisplayName}
             onChangeText={setTeamDisplayName}
-            placeholder={isRtl ? 'سارة عادل' : 'Sarah Adel'}
+            placeholder={translate('common.ui_sarah_adel')}
             isRtl={isRtl}
           />
           <TextInputField
-            label={isRtl ? 'اسم المستخدم:' : 'Username:'}
+            label={translate('common.ui_username')}
             value={teamUsername}
             onChangeText={setTeamUsername}
             placeholder="sarah_dispatch"
@@ -1498,7 +1471,7 @@ export const CenterPortalScreen: React.FC = () => {
             isRtl={isRtl}
           />
           <TextInputField
-            label={isRtl ? 'كلمة المرور:' : 'Password:'}
+            label={translate('common.ui_password')}
             value={teamPassword}
             onChangeText={setTeamPassword}
             password
@@ -1513,7 +1486,7 @@ export const CenterPortalScreen: React.FC = () => {
       <DrevoModal
         visible={showAssignModal}
         onClose={() => setShowAssignModal(false)}
-        title={isRtl ? 'تخصيص مدرب وسيارة للطلب' : 'Dispatch Coach & Vehicle'}
+        title={translate('common.ui_dispatch_coach_vehicle')}
         subtitle={selectedRequest ? `${selectedRequest.studentName} · ${selectedRequest.packageTitle}` : ''}
         isRtl={isRtl}
         footer={
@@ -1525,13 +1498,13 @@ export const CenterPortalScreen: React.FC = () => {
             leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
             isRtl={isRtl}
           >
-            {isRtl ? 'تأكيد التعيين وإرسال إشعار للطالب' : 'Confirm Dispatch & Notify Student'}
+            {translate('common.ui_confirm_dispatch_notify_student')}
           </DrevoButton>
         }
       >
         <View style={styles.modalForm}>
           <Text style={[styles.assignLabel, rtlText(isRtl)]}>
-            {isRtl ? 'اختر المدرب المتاح من أسطول السنتر:' : 'Select Available Coach:'}
+            {translate('common.ui_select_available_coach')}
           </Text>
           {displayDrivers.map((d) => (
             <TouchableOpacity accessibilityRole="button"

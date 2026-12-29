@@ -26,6 +26,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate, type TextKey } from '../../helpers/translate';
 
 interface Props {
   visible?: boolean;
@@ -69,43 +70,33 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
   if (!activeRescue) return null;
 
   const serviceNames: Record<string, string> = {
-    towing_wensh: isRtl ? 'ونش إنقاذ مسطحة هيدروليكية' : 'Hydraulic Flatbed Towing (Wensh)',
-    battery_jump: isRtl ? 'شحن / تبديل بطارية فوري' : 'Battery Jumpstart / Delivery',
-    flat_tire: isRtl ? 'تغيير الإطار الاحتياطي (الاستبن)' : 'Emergency Spare Tire Swap',
-    mobile_mechanic: isRtl ? 'ميكانيكي طوارئ متنقل' : 'Mobile Diagnostic Mechanic',
-    emergency_fuel: isRtl ? 'توصيل بنزين طوارئ (١٠ لتر)' : 'Emergency Fuel Delivery (10L)',
+    towing_wensh: translate('common.ui_hydraulic_flatbed_towing_wensh'),
+    battery_jump: translate('common.ui_battery_jumpstart_delivery'),
+    flat_tire: translate('common.ui_emergency_spare_tire_swap'),
+    mobile_mechanic: translate('common.ui_mobile_diagnostic_mechanic'),
+    emergency_fuel: translate('common.ui_emergency_fuel_delivery_10l'),
   };
 
-  const stepsMeta = [
+  const stepsMeta: Array<{ titleKey: TextKey; descKey: TextKey }> = [
     {
-      titleEn: 'Request Logged',
-      titleAr: 'تم تسجيل الاستغاثة',
-      descEn: 'Drevo 24/7 Operations notified Cairo Central Patrol.',
-      descAr: 'تم إخطار غرفة عمليات دريفو المركزية وتأكيد البلاغ.',
+      titleKey: 'common.ui_rescue_step_request_logged',
+      descKey: 'common.ui_rescue_step_request_logged_desc',
     },
     {
-      titleEn: 'Patrol Assigned',
-      titleAr: 'تم تعيين الونش',
-      descEn: 'Capt. Mohamed "Abu Ali" confirmed dispatch with heavy flatbed.',
-      descAr: 'الكابتن محمد أبو علي استلم البلاغ وبدأ تجهيز الونش الهيدروليك.',
+      titleKey: 'common.ui_rescue_step_patrol_assigned',
+      descKey: 'common.ui_rescue_step_patrol_assigned_desc',
     },
     {
-      titleEn: 'Vehicle En Route',
-      titleAr: 'الونش في الطريق إليك',
-      descEn: 'Live GPS navigation tracking vehicle movement on Cairo expressway.',
-      descAr: 'الونش يتحرك باتجاه موقعك عبر المحور مع تتبع حي للسرعة والمسافة.',
+      titleKey: 'common.ui_rescue_step_vehicle_en_route',
+      descKey: 'common.ui_rescue_step_vehicle_en_route_desc',
     },
     {
-      titleEn: 'Arrived On Scene',
-      titleAr: 'وصل الونش للموقع',
-      descEn: 'Patrol arrived! Hazard safety cones and hydraulic ramp deployed.',
-      descAr: 'وصل الونش لموقع سيارتك مع وضع الأقماع التحذيرية وتأمين الطريق.',
+      titleKey: 'common.ui_rescue_step_arrived',
+      descKey: 'common.ui_rescue_step_arrived_desc',
     },
     {
-      titleEn: 'Rescue Resolved',
-      titleAr: 'تم الإنقاذ والأمان',
-      descEn: 'Vehicle secured or serviced safely. Mission completed.',
-      descAr: 'تم حل المشكلة وتأمين السيارة بأمان كامل وإغلاق البلاغ.',
+      titleKey: 'common.ui_rescue_step_resolved',
+      descKey: 'common.ui_rescue_step_resolved_desc',
     },
   ];
 
@@ -127,9 +118,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
   const handleShareLiveTracker = async () => {
     const lat = activeRescue.lat || 30.0195;
     const lng = activeRescue.lng || 31.4285;
-    const text = isRtl
-      ? `🚨 تتبع ونش الإنقاذ المباشر:\nالسائق: ${activeRescue.driverName}\nالمسافة المتبقية: ${liveDistanceKm} كم\nالوقت المتوقع: ${simulatedEta} دقيقة\nرابط الموقع: https://maps.google.com/?q=${lat},${lng}`
-      : `🚨 Drevo Live Rescue Tracker:\nDriver: ${activeRescue.driverName}\nRemaining Distance: ${liveDistanceKm} km\nETA: ${simulatedEta} mins\nLive Location: https://maps.google.com/?q=${lat},${lng}`;
+    const text = translate('common.ui_drevo_live_rescue_tracker_driver_value0_remainin', { value0: String(activeRescue.driverName), value1: String(liveDistanceKm), value2: String(simulatedEta), value3: String(lat), value4: String(lng) });
 
     try {
       await Share.share({ message: text });
@@ -145,9 +134,9 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
       onClose={onClose}
       title={
         serviceNames[activeRescue.serviceType] ||
-        (isRtl ? 'مساعدة الطريق' : 'Roadside Assistance')
+        (translate('common.ui_roadside_assistance'))
       }
-      subtitle={isRtl ? 'تتبع ونش الإنقاذ المباشر' : 'LIVE RESCUE VEHICLE TRACKER'}
+      subtitle={translate('common.ui_live_rescue_vehicle_tracker')}
       isRtl={isRtl}
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
@@ -161,7 +150,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
             leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
             isRtl={isRtl}
           >
-            {isRtl ? 'تأكيد اكتمال الإنقاذ والأمان' : 'Confirm Rescue Completed'}
+            {translate('common.ui_confirm_rescue_completed')}
           </DrevoButton>
           <DrevoButton
             variant="outline"
@@ -170,7 +159,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
               onClose();
             }}
           >
-            {isRtl ? 'إلغاء الطلب' : 'Cancel'}
+            {translate('common.ui_cancel_2')}
           </DrevoButton>
         </View>
       }
@@ -183,16 +172,10 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
               <Radio size={12} color="#5CE19E" />
               <Text style={styles.livePillText}>
                 {missionStep === 3
-                  ? isRtl
-                    ? 'الونش وصل للموقع'
-                    : 'Patrol Arrived'
+                  ? translate('common.ui_patrol_arrived')
                   : missionStep === 4
-                  ? isRtl
-                    ? 'اكتملت المهمة'
-                    : 'Mission Resolved'
-                  : isRtl
-                  ? 'تتبع مباشر'
-                  : 'Active GPS Stream'}
+                  ? translate('common.ui_mission_resolved')
+                  : translate('common.ui_active_gps_stream')}
               </Text>
             </View>
 
@@ -203,7 +186,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
             >
               <Share2 size={12} color={DREVO_COLORS.amber} />
               <Text style={styles.shareBtnText}>
-                {isRtl ? 'مشاركة رابط التتبع' : 'Share Tracker'}
+                {translate('common.ui_share_tracker')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -211,31 +194,31 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
           <View style={[styles.statsRow, rtlRow(isRtl)]}>
             <View style={styles.statBox}>
               <Text style={styles.statLabel}>
-                {isRtl ? 'المسافة المتبقية:' : 'Remaining Distance:'}
+                {translate('common.ui_remaining_distance')}
               </Text>
               <Text style={styles.statValueAmber}>
                 {liveDistanceKm}{' '}
-                <Text style={styles.statUnit}>{isRtl ? 'كم' : 'KM'}</Text>
+                <Text style={styles.statUnit}>{translate('common.ui_km_2')}</Text>
               </Text>
             </View>
 
             <View style={[styles.statBox, { alignItems: isRtl ? 'flex-start' : 'flex-end' }]}>
               <Text style={styles.statLabel}>
-                {isRtl ? 'الوصول المتوقع:' : 'Estimated Arrival:'}
+                {translate('common.ui_estimated_arrival')}
               </Text>
               <Text style={styles.statValueGreen}>
                 ~{simulatedEta}{' '}
-                <Text style={styles.statUnit}>{isRtl ? 'د' : 'MIN'}</Text>
+                <Text style={styles.statUnit}>{translate('common.ui_min')}</Text>
               </Text>
             </View>
           </View>
 
           <View style={[styles.telemetryFooter, rtlRow(isRtl)]}>
             <Text style={styles.telemetryFooterText}>
-              {isRtl ? 'السرعة: ~٥٢ كم/س' : 'SPEED: ~52 KM/H'}
+              {translate('common.ui_speed_52_km_h')}
             </Text>
             <Text style={styles.telemetryFooterText}>
-              {isRtl ? 'الدورية: ونش هيدروليك ٣ طن' : 'PATROL: ISUZU 3-TON HYDRAULIC'}
+              {translate('common.ui_patrol_isuzu_3_ton_hydraulic')}
             </Text>
           </View>
         </View>
@@ -245,7 +228,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
           <View style={[styles.stepperTitleRow, rtlRow(isRtl)]}>
             <Text style={styles.stepperTitle}>
               {missionStep + 1}.{' '}
-              {isRtl ? stepsMeta[missionStep].titleAr : stepsMeta[missionStep].titleEn}
+              {translate(stepsMeta[missionStep].titleKey)}
             </Text>
             <Text style={styles.stepperPercent}>
               {Math.round(((missionStep + 1) / 5) * 100)}%
@@ -253,7 +236,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
           </View>
 
           <Text style={[styles.stepperDesc, rtlText(isRtl)]}>
-            {isRtl ? stepsMeta[missionStep].descAr : stepsMeta[missionStep].descEn}
+            {translate(stepsMeta[missionStep].descKey)}
           </Text>
 
           {/* Progress segments */}
@@ -276,7 +259,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
           {/* Stage Controls */}
           <View style={[styles.stageControlsRow, rtlRow(isRtl)]}>
             <Text style={styles.stageLabel}>
-              {isRtl ? 'مراحل التتبع:' : 'Stage Controls:'}
+              {translate('common.ui_stage_controls')}
             </Text>
             <View style={[styles.stageButtons, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -284,7 +267,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
                 disabled={missionStep <= 0}
                 style={[styles.stageCtrlBtn, missionStep <= 0 && { opacity: 0.4 }]}
               >
-                <Text style={styles.stageCtrlText}>{isRtl ? 'السابق' : 'Prev'}</Text>
+                <Text style={styles.stageCtrlText}>{translate('common.ui_prev')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => setIsAutoMoving(!isAutoMoving)}
@@ -296,7 +279,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
                   <Play size={10} color={DREVO_COLORS.ink} />
                 )}
                 <Text style={styles.stageCtrlText}>
-                  {isAutoMoving ? (isRtl ? 'إيقاف' : 'Pause') : isRtl ? 'متابعة' : 'Play'}
+                  {isAutoMoving ? (translate('common.ui_pause')) : translate('common.ui_play')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
@@ -304,7 +287,7 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
                 disabled={missionStep >= 4}
                 style={[styles.stageCtrlBtnNext, missionStep >= 4 && { opacity: 0.4 }]}
               >
-                <Text style={styles.stageCtrlTextWhite}>{isRtl ? 'التالي' : 'Next'}</Text>
+                <Text style={styles.stageCtrlTextWhite}>{translate('common.ui_next')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -342,16 +325,14 @@ export const LiveRescueDispatchModal: React.FC<Props> = ({
           <MapPin size={16} color={DREVO_COLORS.crimson} style={styles.locPin} />
           <View style={styles.locationInfo}>
             <Text style={[styles.locationLabel, rtlText(isRtl)]}>
-              {isRtl ? 'موقع الاستغاثة المحدد:' : 'Dispatch Location:'}
+              {translate('common.ui_dispatch_location')}
             </Text>
             <Text style={[styles.locationAddress, rtlText(isRtl)]}>
               {isRtl ? activeRescue.locationAddressAr : activeRescue.locationAddress}
             </Text>
             {activeRescue.lat && activeRescue.lng && (
               <Text style={styles.locationCoords}>
-                {isRtl
-                  ? `الإحداثيات: ${activeRescue.lat}، ${activeRescue.lng} (دقة ±${activeRescue.accuracyMeters || 12} م)`
-                  : `GPS: ${activeRescue.lat}, ${activeRescue.lng} (±${activeRescue.accuracyMeters || 12}m)`}
+                {translate('common.ui_gps_value0_value1_value2_m', { value0: String(activeRescue.lat), value1: String(activeRescue.lng), value2: String(activeRescue.accuracyMeters || 12) })}
               </Text>
             )}
           </View>

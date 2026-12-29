@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { translate } from '@helpers/translate';
 
 interface ModalProps {
   isOpen: boolean;
@@ -94,7 +95,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={resolvedRtl ? 'إغلاق النافذة' : 'Close modal'}
+            aria-label={translate('common.closeWindow')}
             className="w-9 h-9 rounded-full bg-[#F0F2F7] hover:bg-[#E4E7EF] text-[#5F6582] hover:text-[#0A1230] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />

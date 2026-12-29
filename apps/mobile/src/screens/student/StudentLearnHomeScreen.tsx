@@ -127,6 +127,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface StudentLearnHomeScreenProps {
   sectionTab?: 'home' | 'coaches' | 'lessons' | 'learn';
@@ -411,10 +412,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
 
   const browseAreaDisplay = useMemo(() => {
     if (browseAreas === 'all') {
-      return isRtl ? 'كل الأماكن' : 'All areas';
+      return translate('common.ui_all_areas');
     }
     if (browseAreas.length === 0) {
-      return isRtl ? 'كل الأماكن' : 'All areas';
+      return translate('common.ui_all_areas');
     }
     return browseAreas
       .map((en) => {
@@ -423,7 +424,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         const resolved = resolveAreaBilingualLabels(en);
         return isRtl ? resolved.ar : resolved.en;
       })
-      .join(isRtl ? '، ' : ', ');
+      .join(translate('common.ui_text_4'));
   }, [browseAreas, isRtl]);
 
   const browseAreasKey = browseAreas === 'all' ? '__all__' : browseAreas.join('|');
@@ -832,7 +833,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         centerId: targetCenterId,
         broadcast: isBroadcast,
         studentId: studentProfile.id || studentProfile.phone,
-        studentName: studentProfile.name || (isRtl ? 'متدرب دريفو' : 'Drevo Learner'),
+        studentName: studentProfile.name || (translate('common.ui_drevo_learner')),
         studentPhone: studentProfile.phone || '',
         packageId: chosenPkg.id,
         packageTitle: chosenPkg.title,
@@ -855,9 +856,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           res.totalTargets ??
           ((res.dispatchedCenterCount ?? 0) + (res.dispatchedDriverCount ?? 0) || 1);
         setShowBookingSuccessToast(
-          isRtl
-            ? `تم إرسال طلبك إلى ${totalTargets} مدرب في منطقتك! أول من يؤكد توفره سيظهر هنا فوراً.`
-            : `Coach request sent in your area! The first available coach to accept will appear here right away.`
+          translate('common.ui_coach_request_sent_in_your_area_the_first_availa', { value0: (isRtl) ? String(totalTargets) : '' })
         );
         return true;
       } else {
@@ -1105,7 +1104,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       if (!res.success) {
         const msg =
           (isRtl ? res.errorAr : res.error) ||
-          (isRtl ? 'تعذر مشاركة الموقع المباشر.' : 'Failed to share live location.');
+          (translate('common.ui_failed_to_share_live_location'));
         setLiveLocationError(msg);
         return;
       }
@@ -1120,9 +1119,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       }
       await refreshAllDataFromDb();
       setShowBookingSuccessToast(
-        isRtl
-          ? `تمت مشاركة موقعك المباشر (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}) مع المدرب والمركز!`
-          : `Live GPS location (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}) shared with your coach & center!`
+        translate('common.ui_live_gps_location_value0_value1_shared_with_your', { value0: String(coords.lat.toFixed(4)), value1: String(coords.lng.toFixed(4)) })
       );
     } finally {
       setSharingLiveLocation(false);
@@ -1149,7 +1146,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       if (!res.success) {
         setBookingSlotError(
           (isRtl ? res.errorAr : res.error) ||
-            (isRtl ? 'تعذر حجز هذا الموعد.' : 'Could not schedule this slot.')
+            (translate('common.ui_could_not_schedule_this_slot'))
         );
         return;
       }
@@ -1180,9 +1177,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       if (!reschedResult.success) {
         setBookingSlotError(
           (isRtl ? reschedResult.errorAr : reschedResult.error) ||
-            (isRtl
-              ? 'يُغلق تعديل الموعد قبل الحصة بأقل من ٦ ساعات.'
-              : 'Rescheduling closes 6 hours before lesson start.')
+            (translate('common.ui_rescheduling_closes_6_hours_before_lesson_start'))
         );
         return;
       }
@@ -1192,14 +1187,12 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       setLessonScenarioTarget(null);
       await refreshAllDataFromDb();
       setShowBookingSuccessToast(
-        isRtl
-          ? `تم إرسال طلب تعديل الموعد إلى (${targetDate} - ${targetTime}) للمدرب بنجاح!`
-          : `Reschedule request for ${targetDate} (${targetTime}) sent to your coach!`
+        translate('common.ui_reschedule_request_for_value0_value1_sent_to_you', { value0: String(targetDate), value1: String(targetTime) })
       );
     } catch (err: any) {
       setBookingSlotError(
         (isRtl ? err?.errorAr : err?.error) ||
-          (isRtl ? 'تعذر إرسال طلب التعديل.' : 'Could not submit reschedule request.')
+          (translate('common.ui_could_not_submit_reschedule_request'))
       );
     } finally {
       setSubmittingNextSlot(false);
@@ -1226,12 +1219,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={styles.pickupAlertTextCol}>
               <Text style={[styles.pickupAlertEyebrow, rtlText(isRtl)]}>
                 {latestUnreadPickupAlert.eventType === 'chat_message'
-                  ? isRtl
-                    ? 'رسالة جديدة في المحادثة'
-                    : 'New Chat Message'
-                  : isRtl
-                  ? 'تنبيه فوري — تحديث مباشر'
-                  : 'Live Request Update'}
+                  ? translate('common.ui_new_chat_message')
+                  : translate('common.ui_live_request_update')}
               </Text>
               <Text style={[styles.pickupAlertTitle, rtlText(isRtl)]}>
                 {isRtl ? latestUnreadPickupAlert.titleAr : latestUnreadPickupAlert.titleEn}
@@ -1263,7 +1252,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     partnerName:
                       activeSession?.instructorName ||
                       packagePass?.instructorName ||
-                      (isRtl ? 'منسق التدريب' : 'Booking Coordinator'),
+                      (translate('common.ui_booking_coordinator')),
                     partnerAvatar: activeSession?.instructorAvatar || packagePass?.instructorAvatar,
                     pickupLocation:
                       (activeSession
@@ -1292,7 +1281,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               >
                 <MessageCircle size={13} color="#FFFFFF" />
                 <Text style={styles.alertPrimaryBtnText}>
-                  {isRtl ? 'فتح المحادثة' : 'Open Chat'}
+                  {translate('common.ui_open_chat')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -1308,7 +1297,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 style={styles.alertPrimaryBtn}
               >
                 <Text style={styles.alertPrimaryBtnText}>
-                  {isRtl ? 'عرض الطلب' : 'View request'}
+                  {translate('common.ui_view_request')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -1319,7 +1308,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={styles.alertOutlineBtn}
             >
               <Text style={styles.alertOutlineBtnText}>
-                {isRtl ? 'تم الاطلاع ✓' : 'Got it ✓'}
+                {translate('common.ui_got_it_2')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1333,7 +1322,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
   // Support Hotline Banner (19822)
   const supportBannerBlock = SUPPORT_PHONE ? (
     <DrevoButton variant="secondary" isRtl={isRtl} onPress={() => void openExternalUrl(`tel:${SUPPORT_PHONE}`)}>
-      {`${isRtl ? 'اتصل بالدعم' : 'Call support'} ${SUPPORT_PHONE}`}
+      {`${translate('common.ui_call_support')} ${SUPPORT_PHONE}`}
     </DrevoButton>
   ) : null;
 
@@ -1352,13 +1341,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           }
         }
         const dayNumMatch = dateStr.match(/\b(\d{1,2})\b/);
-        const word = dateStr.split(',')[0]?.split(' ')[0]?.slice(0, 3) || (isRtl ? 'حصة' : 'Day');
+        const word = dateStr.split(',')[0]?.split(' ')[0]?.slice(0, 3) || (translate('common.ui_day_2'));
         if (dayNumMatch) {
           return { dow: word, num: dayNumMatch[1] };
         }
       }
       return {
-        dow: isRtl ? 'حصة' : 'Lesson',
+        dow: translate('common.ui_lesson_2'),
         num: String(fallbackNum || 1),
       };
     };
@@ -1366,7 +1355,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
     const getStatusBadgeMeta = (status: string) => {
       if (status === 'completed') {
         return {
-          label: isRtl ? 'مكتملة' : 'Completed',
+          label: translate('common.ui_completed_2'),
           bg: DREVO_COLORS.emeraldSoft,
           fg: DREVO_COLORS.emerald,
           dbg: DREVO_COLORS.emeraldSoft,
@@ -1375,7 +1364,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       }
       if (status === 'cancelled') {
         return {
-          label: isRtl ? 'ملغاة' : 'Cancelled',
+          label: translate('common.ui_cancelled'),
           bg: DREVO_COLORS.crimsonSoft,
           fg: DREVO_COLORS.crimson,
           dbg: DREVO_COLORS.crimsonSoft,
@@ -1384,7 +1373,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       }
       if (status === 'requested' || status === 'reschedule_requested') {
         return {
-          label: isRtl ? 'بانتظار المدرب' : 'Awaiting coach',
+          label: translate('common.ui_awaiting_coach_2'),
           bg: DREVO_COLORS.amberSoft,
           fg: DREVO_COLORS.amberTextDeep,
           dbg: DREVO_COLORS.cobaltSoft,
@@ -1392,7 +1381,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         };
       }
       return {
-        label: isRtl ? 'مؤكدة' : 'Confirmed',
+        label: translate('common.ui_confirmed'),
         bg: DREVO_COLORS.emeraldSoft,
         fg: DREVO_COLORS.emerald,
         dbg: DREVO_COLORS.cobalt,
@@ -1435,7 +1424,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             const effectiveStatus = useActive ? activeSession.status : s.status;
             const effectiveDate = useActive
               ? activeSession.date
-              : s.scheduledDate || (isRtl ? 'غداً' : 'Tomorrow');
+              : s.scheduledDate || (translate('common.ui_tomorrow'));
             const effectiveTime = useActive
               ? activeSession.timeSlot || activeSession.time
               : s.scheduledTime || '10:00 AM - 12:00 PM';
@@ -1444,10 +1433,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               sessionNumber: s.sessionNumber,
               title:
                 (isRtl ? s.targetFocusAr || s.targetFocus : s.targetFocus) ||
-                (isRtl ? `الحصة العملية ${s.sessionNumber}` : `Practical Lesson ${s.sessionNumber}`),
-              subtitle: isRtl
-                ? `الحصة ${s.sessionNumber} · ${effectiveDate} · ${effectiveTime}`
-                : `Lesson ${s.sessionNumber} · ${effectiveDate} · ${effectiveTime}`,
+                (translate('common.ui_practical_lesson_value0', { value0: String(s.sessionNumber) })),
+              subtitle: translate('common.ui_lesson_value0_value1_value2', { value0: String(s.sessionNumber), value1: String(effectiveDate), value2: String(effectiveTime) }),
               dateStr: effectiveDate,
               status: effectiveStatus,
               passSession: s,
@@ -1459,14 +1446,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             sessionNumber: activeSession.sessionNumber || 1,
             title:
               (isRtl ? activeSession.targetSkillsAr?.[0] : activeSession.targetSkills?.[0]) ||
-              (isRtl ? 'حصة عملية معتمدة' : 'Practical Driving Lesson'),
-            subtitle: isRtl
-              ? `الحصة ${activeSession.sessionNumber || 1} · ${activeSession.date} · ${
-                  activeSession.timeSlot || activeSession.time
-                }`
-              : `Lesson ${activeSession.sessionNumber || 1} · ${activeSession.date} · ${
-                  activeSession.timeSlot || activeSession.time
-                }`,
+              (translate('common.ui_practical_driving_lesson')),
+            subtitle: translate('common.ui_lesson_value0_value1_value2', { value0: String(activeSession.sessionNumber || 1), value1: String(activeSession.date), value2: String(activeSession.timeSlot || activeSession.time) }),
             dateStr: activeSession.date,
             status: activeSession.status,
             passSession: null,
@@ -1479,14 +1460,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             sessionNumber: s.sessionNumber,
             title:
               (isRtl ? s.targetFocusAr || s.targetFocus : s.targetFocus) ||
-              (isRtl ? `الحصة العملية ${s.sessionNumber}` : `Practical Lesson ${s.sessionNumber}`),
-            subtitle: isRtl
-              ? `الحصة ${s.sessionNumber} · ${s.scheduledDate || ''} ${
-                  s.scheduledTime ? `· ${s.scheduledTime}` : ''
-                }`
-              : `Lesson ${s.sessionNumber}${s.scheduledDate ? ` · ${s.scheduledDate}` : ''}${
-                  s.scheduledTime ? ` · ${s.scheduledTime}` : ''
-                }`,
+              (translate('common.ui_practical_lesson_value0', { value0: String(s.sessionNumber) })),
+            subtitle: translate('common.ui_lesson_value0_value1_value2_2', { value0: String(s.sessionNumber), value1: (isRtl) ? String(s.scheduledDate || '') : String(s.scheduledDate ? ` · ${s.scheduledDate}` : ''), value2: (isRtl) ? String(s.scheduledTime ? `· ${s.scheduledTime}` : '') : String(s.scheduledTime ? ` · ${s.scheduledTime}` : '') }),
             dateStr: s.scheduledDate,
             status: s.status,
             passSession: s,
@@ -1512,7 +1487,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               <TouchableOpacity accessibilityRole="button"
                 activeOpacity={0.85}
                 onPress={() => setShowChatModal(true)}
-                accessibilityLabel={isRtl ? 'محادثة المدرب' : 'Chat with coach'}
+                accessibilityLabel={translate('common.ui_chat_with_coach')}
                 style={styles.passChatIconBtn}
               >
                 <MessageCircle size={20} color={DREVO_COLORS.ink} />
@@ -1527,9 +1502,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     { fontVariant: ['tabular-nums'] as const },
                   ]}
                 >
-                  {isRtl
-                    ? `${doneHrs} من ${totalHrs} ساعة مكتملة`
-                    : `${doneHrs} of ${totalHrs} hours done`}
+                  {translate('common.ui_value0_of_value1_hours_done', { value0: String(doneHrs), value1: String(totalHrs) })}
                 </Text>
                 <Text
                   style={[
@@ -1537,9 +1510,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     { fontVariant: ['tabular-nums'] as const },
                   ]}
                 >
-                  {isRtl
-                    ? `متبقي ${remainingSessionsCount} حصص`
-                    : `${remainingSessionsCount} lessons left`}
+                  {translate('common.ui_value0_lessons_left', { value0: String(remainingSessionsCount) })}
                 </Text>
               </View>
 
@@ -1564,7 +1535,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               >
                 <Calendar size={14} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.fullScheduleText}>
-                  {isRtl ? 'كل الجدول' : 'Full schedule'}
+                  {translate('common.ui_full_schedule')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1577,7 +1548,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               >
                 <Calendar size={18} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.bookNextSlotBtnText}>
-                  {isRtl ? 'احجز موعد الحصة التالية' : 'Book next slot'}
+                  {translate('common.ui_book_next_slot')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -1599,7 +1570,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   lessonsFilter === 'upcoming' ? styles.segmentedBtnTextActive : undefined,
                 ]}
               >
-                {isRtl ? 'القادمة' : 'Upcoming'}
+                {translate('common.ui_upcoming_2')}
               </Text>
             </TouchableOpacity>
 
@@ -1617,7 +1588,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   lessonsFilter === 'completed' ? styles.segmentedBtnTextActive : undefined,
                 ]}
               >
-                {isRtl ? 'السابقة' : 'Completed'}
+                {translate('common.ui_completed_3')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1682,7 +1653,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         style={styles.lessonViewBtn}
                       >
                         <Text style={styles.lessonViewBtnText}>
-                          {isRtl ? 'عرض الحصة' : 'View lesson'}
+                          {translate('common.ui_view_lesson')}
                         </Text>
                       </TouchableOpacity>
 
@@ -1693,7 +1664,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       >
                         <MessageCircle size={18} color={DREVO_COLORS.ink} />
                         <Text style={styles.lessonChatBtnText}>
-                          {isRtl ? 'محادثة' : 'Chat'}
+                          {translate('common.ui_chat_2')}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -1706,15 +1677,9 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               <Text style={styles.emptyLessonsText}>
                 {lessonsFilter === 'upcoming'
                   ? needsNextSlotBooking
-                    ? isRtl
-                      ? 'لا توجد حصص قادمة حالياً. احجز موعد حصتك التالية من الأعلى.'
-                      : 'No upcoming lessons. Book your next slot above.'
-                    : isRtl
-                    ? 'أتممت جميع حصص الباقة!'
-                    : 'All sessions in this pass are complete!'
-                  : isRtl
-                  ? 'ستظهر الحصص المكتملة والملغاة هنا.'
-                  : 'Completed lessons will show here.'}
+                    ? translate('common.ui_no_upcoming_lessons_book_your_next_slot_above')
+                    : translate('common.ui_all_sessions_in_this_pass_are_complete')
+                  : translate('common.ui_completed_lessons_will_show_here')}
               </Text>
               {lessonsFilter === 'upcoming' && needsNextSlotBooking && (
                 <TouchableOpacity accessibilityRole="button"
@@ -1723,7 +1688,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   style={styles.emptyLessonsCta}
                 >
                   <Text style={styles.emptyLessonsCtaText}>
-                    {isRtl ? 'اختر موعد الحصة التالية' : 'Book next slot'}
+                    {translate('common.ui_book_next_slot_2')}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -1735,13 +1700,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={[styles.utilityLeft, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button" onPress={() => setShowMultiBooking(true)}>
                 <Text style={styles.utilityCobaltLink}>
-                  {isRtl ? 'جدولة متعددة' : 'Bulk schedule'}
+                  {translate('common.ui_bulk_schedule')}
                 </Text>
               </TouchableOpacity>
               <Text style={styles.utilityDot}>·</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => setShowProgressModal(true)}>
                 <Text style={styles.utilityInkLink}>
-                  {isRtl ? 'التقدم والمهارات' : 'Progress'}
+                  {translate('common.ui_progress')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1795,7 +1760,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={styles.lessonViewBtn}
             >
               <Text style={styles.lessonViewBtnText}>
-                {isRtl ? 'عرض الحصة' : 'View lesson'}
+                {translate('common.ui_view_lesson')}
               </Text>
             </TouchableOpacity>
 
@@ -1805,7 +1770,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={[styles.lessonChatBtn, rtlRow(isRtl)]}
             >
               <MessageCircle size={18} color={DREVO_COLORS.ink} />
-              <Text style={styles.lessonChatBtnText}>{isRtl ? 'محادثة' : 'Chat'}</Text>
+              <Text style={styles.lessonChatBtnText}>{translate('common.ui_chat_2')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1823,12 +1788,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           <View style={[styles.activeBookingBanner, rtlRow(isRtl)]}>
             <View style={styles.activeBookingBannerTextWrap}>
               <Text style={[styles.activeBookingBannerTitle, rtlText(isRtl)]}>
-                {isRtl ? 'لديك حجز نشط مع مدربك' : 'Active Booking with Your Coach'}
+                {translate('common.ui_active_booking_with_your_coach')}
               </Text>
               <Text style={[styles.activeBookingBannerSub, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'مدربك الحالي مميز بـ (مدربك). يمكنك تصفح باقي المدربين والاطلاع على ملفاتهم.'
-                  : 'You can still browse other coaches and view their profiles.'}
+                {translate('common.ui_you_can_still_browse_other_coaches_and_view_thei')}
               </Text>
             </View>
 
@@ -1838,7 +1801,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={styles.goToLessonsBtn}
             >
               <Text style={styles.goToLessonsBtnText}>
-                {isRtl ? 'عرض حصصي' : 'Go to Lessons'}
+                {translate('common.ui_go_to_lessons')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1862,7 +1825,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   <View style={[styles.customReqHeaderRow, rtlRow(isRtl)]}>
                     <View style={styles.customReqMetaCol}>
                       <Text style={[styles.customReqTitle, rtlText(isRtl)]}>
-                        {isRtl ? 'طلب تنسيق موعد ومنطقة:' : 'Priority Slot & Area Request:'}{' '}
+                        {translate('common.ui_priority_slot_area_request')}{' '}
                         <Text style={{ color: DREVO_COLORS.cobalt }}>
                           {req.preferredDate} · {req.preferredTime}
                         </Text>
@@ -1877,10 +1840,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         {isRtl ? req.locationAreaAr || req.locationArea : req.locationArea} ·{' '}
                         {isRtl ? req.packageTitleAr : req.packageTitle} ·{' '}
                         <Text style={{ fontWeight: '800', color: DREVO_COLORS.ink }}>
-                          {headerAmount.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                          {headerAmount.toLocaleString()} {translate('common.ui_egp')}
                         </Text>
                         {isStillPending && pricingDisplayMode === 'center_value'
-                          ? ` (${isRtl ? 'سعر مرجعي' : 'est.'})`
+                          ? ` (${translate('common.ui_est')})`
                           : ''}
                       </Text>
                     </View>
@@ -1900,16 +1863,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         ]}
                       >
                         {req.status === 'driver_proposed'
-                          ? isRtl
-                            ? 'تم ترشيح مدرب ✓'
-                            : 'Coach Matched ✓'
+                          ? translate('common.ui_coach_matched_2')
                           : req.status === 'rejected'
-                          ? isRtl
-                            ? 'غير متاح'
-                            : 'Unavailable'
-                          : isRtl
-                          ? 'بانتظار موافقة'
-                          : 'Matching Live'}
+                          ? translate('common.ui_unavailable')
+                          : translate('common.ui_matching_live')}
                       </Text>
 
                       <TouchableOpacity accessibilityRole="button"
@@ -1917,7 +1874,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         onPress={() =>
                           openChatWithTarget({
                             bookingId: req.id,
-                            partnerName: isRtl ? 'منسق التدريب' : 'Booking Coordinator',
+                            partnerName: translate('common.ui_booking_coordinator'),
                             pickupLocation: isRtl
                               ? req.locationAreaAr || req.locationArea
                               : req.locationArea,
@@ -1930,7 +1887,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       >
                         <MessageCircle size={12} color={DREVO_COLORS.cobalt} />
                         <Text style={styles.coordChatChipText}>
-                          {isRtl ? 'المحادثة' : 'Chat'}
+                          {translate('common.ui_chat_5')}
                         </Text>
                       </TouchableOpacity>
 
@@ -1946,23 +1903,17 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                               if (statusRes.success) {
                                 setShowBookingSuccessToast(
                                   statusRes.isDriverProposed
-                                    ? isRtl
-                                      ? 'تم ترشيح مدرب متاح لطلبك الآن!'
-                                      : 'Coach availability matched for your request!'
+                                    ? translate('common.ui_coach_availability_matched_for_your_request')
                                     : statusRes.isAcceptedByPartner
-                                    ? isRtl
-                                      ? 'تم استلام الطلب وجاري تحديد المدرب والمواعيد.'
-                                      : 'Request accepted; coach slots are being assigned.'
-                                    : isRtl
-                                    ? 'الطلب نشط وبانتظار موافقة أول مركز أو مدرب في منطقتك.'
-                                    : 'Request active and awaiting first partner approval in your area.'
+                                    ? translate('common.ui_request_accepted_coach_slots_are_being_assigned')
+                                    : translate('common.ui_request_active_and_awaiting_first_partner_approv')
                                 );
                               }
                             }}
                             style={styles.coordStatusChip}
                           >
                             <Text style={styles.coordStatusChipText}>
-                              {isRtl ? 'تحديث' : 'Status'}
+                              {translate('common.ui_status')}
                             </Text>
                           </TouchableOpacity>
 
@@ -1970,7 +1921,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                             onPress={() => void handleCancelCustomTimeRequest(req.id)}
                           >
                             <Text style={styles.coordCancelLink}>
-                              {isRtl ? 'إلغاء' : 'Cancel'}
+                              {translate('common.ui_cancel')}
                             </Text>
                           </TouchableOpacity>
                         </>
@@ -1981,17 +1932,11 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   {isStillPending && (
                     <View style={styles.pendingInfoNote}>
                       <Text style={[styles.pendingInfoNoteText, rtlText(isRtl)]}>
-                        {isRtl
-                          ? req.providerType === 'independent'
-                            ? 'تم إرسال طلبك إلى المدربين المستقلين في منطقتك — أول مدرب يقبل سيظهر هنا فوراً.'
-                            : req.broadcastTotalTargets && req.broadcastTotalTargets > 1
-                            ? `تم إرسال طلبك إلى ${req.broadcastTotalTargets} جهات معتمدة في منطقتك — سيظهر المدربون المتاحون فور القبول.`
-                            : 'طلبك قيد المراجعة لدى الجهات المعتمدة في منطقتك.'
-                          : req.providerType === 'independent'
-                          ? 'Broadcasted strictly to verified independent coaches in your area.'
+                        {req.providerType === 'independent'
+                          ? translate('common.ui_broadcast_independent_coaches_in_area')
                           : req.broadcastTotalTargets && req.broadcastTotalTargets > 1
-                          ? `Sent strictly to ${req.broadcastTotalTargets} verified partners in your area.`
-                          : 'Pending review in your area.'}
+                          ? translate('common.ui_sent_verified_partners_in_area', { value0: String(req.broadcastTotalTargets) })
+                          : translate('common.ui_pending_review_in_area')}
                       </Text>
                     </View>
                   )}
@@ -2055,7 +2000,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                         </Text>
                                       </TouchableOpacity>
                                       <Text style={styles.proposedVerifiedTag}>
-                                        · {isRtl ? 'معتمد' : 'Verified'}
+                                        · {translate('common.ui_verified_2')}
                                       </Text>
                                     </View>
 
@@ -2079,7 +2024,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                             { fontVariant: ['tabular-nums'] as const },
                                           ]}
                                         >
-                                          {coach.rating ? coach.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                                          {coach.rating ? coach.rating.toFixed(1) : translate('common.ui_new')}
                                         </Text>
                                         <Text style={styles.proposedRatingCount}>
                                           ({coach.reviewsCount})
@@ -2092,16 +2037,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                       <Text style={styles.proposedDot}>·</Text>
                                       <Text style={styles.proposedGear}>
                                         {coach.transmission === 'both'
-                                          ? isRtl
-                                            ? 'أوتوماتيك ومانيوال'
-                                            : 'Auto/Manual'
+                                          ? translate('common.ui_auto_manual_2')
                                           : coach.transmission === 'automatic'
-                                          ? isRtl
-                                            ? 'أوتوماتيك'
-                                            : 'Auto'
-                                          : isRtl
-                                          ? 'مانيوال'
-                                          : 'Manual'}
+                                          ? translate('common.ui_auto')
+                                          : translate('common.ui_manual_2')}
                                       </Text>
                                     </View>
 
@@ -2117,7 +2056,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                             { fontVariant: ['tabular-nums'] as const },
                                           ]}
                                         >
-                                          · {dKm} {isRtl ? 'كم' : 'km'}
+                                          · {dKm} {translate('common.ui_km')}
                                         </Text>
                                       )}
                                     </View>
@@ -2132,7 +2071,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                         { fontVariant: ['tabular-nums'] as const },
                                       ]}
                                     >
-                                      {benchmarkEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                                      {benchmarkEgp.toLocaleString()} {translate('common.ui_egp')}
                                     </Text>
                                   )}
                                   <Text
@@ -2143,7 +2082,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                   >
                                     {resolvedEgp.toLocaleString()}{' '}
                                     <Text style={styles.proposedPriceCurr}>
-                                      {isRtl ? 'ج.م' : 'EGP'}
+                                      {translate('common.ui_egp')}
                                     </Text>
                                   </Text>
                                   {showCenterDelta ? (
@@ -2160,16 +2099,12 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                       ]}
                                     >
                                       {diffEgp < 0
-                                        ? isRtl
-                                          ? `سعر المركز (-${Math.abs(diffEgp).toLocaleString()} ج.م)`
-                                          : `Centre price, ${Math.abs(diffEgp).toLocaleString()} EGP less`
-                                        : isRtl
-                                        ? `سعر المركز (+${diffEgp.toLocaleString()} ج.م)`
-                                        : `Centre price, ${diffEgp.toLocaleString()} EGP more`}
+                                        ? translate('common.ui_centre_price_value0_egp_less', { value0: String(Math.abs(diffEgp).toLocaleString()) })
+                                        : translate('common.ui_centre_price_value0_egp_more', { value0: String(diffEgp.toLocaleString()) })}
                                     </Text>
                                   ) : (
                                     <Text style={styles.proposedAvailLabel}>
-                                      {isRtl ? 'متاح الآن' : 'Available'}
+                                      {translate('common.ui_available_5')}
                                     </Text>
                                   )}
                                 </View>
@@ -2178,7 +2113,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                               {openSlots.length > 0 && (
                                 <View style={[styles.proposedSlotsRow, rtlRow(isRtl)]}>
                                   <Text style={styles.proposedSlotsTitle}>
-                                    {isRtl ? 'الموعد المؤكد:' : 'Confirmed Slot:'}
+                                    {translate('common.ui_confirmed_slot_2')}
                                   </Text>
                                   {openSlots.map((slot, sIdx) => {
                                     const isPicked =
@@ -2258,12 +2193,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                         mode: pricingDisplayMode,
                                       });
                                       return selectedPackage
-                                        ? isRtl
-                                          ? `حجز ${selectedPackage.titleAr} (${resPrice.toLocaleString()} ج.م)`
-                                          : `Book ${selectedPackage.title} (${resPrice.toLocaleString()} EGP)`
-                                        : isRtl
-                                        ? `اختر الباقة واحجز (${resPrice.toLocaleString()} ج.م)`
-                                        : `Choose Package & Book (${resPrice.toLocaleString()} EGP)`;
+                                        ? translate('common.ui_book_value0_value1_egp', { value0: (isRtl) ? String(selectedPackage.titleAr) : String(selectedPackage.title), value1: String(resPrice.toLocaleString()) })
+                                        : translate('common.ui_choose_package_book_value0_egp', { value0: String(resPrice.toLocaleString()) });
                                     })()}
                                   </Text>
                                 </TouchableOpacity>
@@ -2294,7 +2225,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                 >
                                   <MessageCircle size={14} color={DREVO_COLORS.cobalt} />
                                   <Text style={styles.proposedChatBtnText}>
-                                    {isRtl ? 'محادثة' : 'Chat'}
+                                    {translate('common.ui_chat_2')}
                                   </Text>
                                 </TouchableOpacity>
 
@@ -2305,7 +2236,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                                 >
                                   <Film size={14} color="#9DB7FF" />
                                   <Text style={styles.proposedReelsBtnText}>
-                                    {isRtl ? 'الشروحات' : 'Reels'}
+                                    {translate('common.ui_reels')}
                                   </Text>
                                 </TouchableOpacity>
                               </View>
@@ -2329,21 +2260,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               </View>
               <Text style={styles.noCoachesTitle}>
                 {hasActiveFilter || coachesSearchQuery.trim()
-                  ? isRtl
-                    ? 'لا يوجد مدربون مطابقون'
-                    : 'No coaches match'
-                  : isRtl
-                  ? 'لا يوجد مدربون متاحون حالياً'
-                  : 'No coaches available right now'}
+                  ? translate('common.ui_no_coaches_match')
+                  : translate('common.ui_no_coaches_available_right_now')}
               </Text>
               <Text style={styles.noCoachesSub}>
                 {browseAreas === 'all'
-                  ? isRtl
-                    ? 'لا يوجد مدربون متاحون حالياً. أرسل طلبك الآن وسنخطرك فور قبول أول مدرب.'
-                    : 'No coaches are currently available. Send a request and we will notify you as soon as one accepts.'
-                  : isRtl
-                  ? `أرسل طلبك الآن وسيصل إشعار للمدربين في ${browseAreaDisplay} — وأول من يقبل سيظهر لك فوراً.`
-                  : `Send a request to coaches in ${browseAreaDisplay} — they get notified immediately and the first to accept appears here.`}
+                  ? translate('common.ui_no_coaches_are_currently_available_send_a_reques')
+                  : translate('common.ui_send_a_request_to_coaches_in_value0_they_get_not', { value0: String(browseAreaDisplay) })}
               </Text>
 
               <View style={styles.noCoachesCtaCol}>
@@ -2359,12 +2282,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   <Send size={18} color="#FFFFFF" />
                   <Text style={styles.requestCoachBtnText}>
                     {activeCustomTimeRequests.length > 0
-                      ? isRtl
-                        ? 'متابعة حالة طلبك المباشر'
-                        : 'View your active request'
-                      : isRtl
-                      ? 'طلب مدرب'
-                      : 'Request a coach'}
+                      ? translate('common.ui_view_your_active_request')
+                      : translate('common.ui_request_a_coach_2')}
                   </Text>
                 </TouchableOpacity>
 
@@ -2375,7 +2294,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     style={styles.clearFiltersBtn}
                   >
                     <Text style={styles.clearFiltersBtnText}>
-                      {isRtl ? 'عرض المدربين في كل الأماكن' : 'Show coaches in all areas'}
+                      {translate('common.ui_show_coaches_in_all_areas')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -2391,7 +2310,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     style={styles.clearFiltersBtn}
                   >
                     <Text style={styles.clearFiltersBtnText}>
-                      {isRtl ? 'مسح الفلاتر' : 'Clear filters'}
+                      {translate('common.ui_clear_filters')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -2419,13 +2338,11 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             {!hasApprovedCenterInArea && activeVerifiedInstructors.length === 0 && (
               <View style={[styles.noCentersBox, rtlRow(isRtl)]}>
                 <Text style={styles.noCentersText}>
-                  {isRtl
-                    ? `المنطقة الحالية: ${studentProfile.areaAr || studentProfile.area}`
-                    : `Current area: ${studentProfile.area}`}
+                  {translate('common.ui_current_area_value0', { value0: (isRtl) ? String(studentProfile.areaAr || studentProfile.area) : String(studentProfile.area) })}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => setShowOnboardingModal(true)}>
                   <Text style={styles.changeAreaLink}>
-                    {isRtl ? 'تغيير المنطقة' : 'Change area'}
+                    {translate('common.ui_change_area')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2436,13 +2353,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={[styles.matchesCountRow, rtlRow(isRtl)]}>
               <Text style={[styles.matchesCountLabel, rtlText(isRtl)]}>
                 {rankedMatches.length}{' '}
-                {isRtl
-                  ? rankedMatches.length === 1
-                    ? 'مدرب معتمد'
-                    : 'مدربين معتمدين'
-                  : rankedMatches.length === 1
-                  ? 'verified coach'
-                  : 'verified coaches'}
+                {translate(rankedMatches.length === 1 ? 'common.ui_verified_coach_singular' : 'common.ui_verified_coach_plural')}
                 {browseAreas !== 'all' ? ` · ${browseAreaDisplay}` : ''}
               </Text>
               <TouchableOpacity accessibilityRole="button"
@@ -2456,12 +2367,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 <RefreshCw size={13} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.matchesUpdatingText}>
                   {loadingBrowseCoaches
-                    ? isRtl
-                      ? 'جاري التحديث...'
-                      : 'Updating...'
-                    : isRtl
-                    ? 'تحديث'
-                    : 'Refresh'}
+                    ? translate('common.ui_updating')
+                    : translate('common.ui_refresh')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -2507,7 +2414,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       <Text style={[styles.coachListAreaCar, rtlText(isRtl)]} numberOfLines={1}>
                         {isRtl ? coach.locationAreaAr || coach.locationArea : coach.locationArea} ·{' '}
                         {coach.vehicleModel}
-                        {dKm !== null ? ` · ${dKm} ${isRtl ? 'كم' : 'km'}` : ''}
+                        {dKm !== null ? ` · ${dKm} ${translate('common.ui_km')}` : ''}
                       </Text>
 
                       <View style={[styles.coachListMetaRow, rtlRow(isRtl)]}>
@@ -2523,28 +2430,22 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                               { fontVariant: ['tabular-nums'] as const },
                             ]}
                           >
-                            {coach.rating ? coach.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                            {coach.rating ? coach.rating.toFixed(1) : translate('common.ui_new')}
                           </Text>
                         </View>
                         <Text style={styles.coachListMetaMuted} numberOfLines={1}>
                           ·{' '}
-                          {isRtl
-                            ? coach.transmission === 'automatic'
-                              ? 'أوتوماتيك'
-                              : coach.transmission === 'manual'
-                              ? 'مانيوال'
-                              : 'أوتوماتيك / مانيوال'
-                            : coach.transmission === 'both'
-                            ? 'Auto / Manual'
+                          {coach.transmission === 'both'
+                            ? translate('common.ui_auto_manual_transmission')
                             : coach.transmission === 'automatic'
-                            ? 'Automatic'
-                            : 'Manual'}{' '}
+                            ? translate('common.ui_automatic_2')
+                            : translate('common.ui_manual_2')}{' '}
                           · {coach.experienceYears || 5}{' '}
-                          {isRtl ? 'سنوات خبرة' : 'years exp'}
+                          {translate('common.ui_years_exp')}
                         </Text>
                         {(coach.points?.length || 0) > 0 && (
                           <Text style={styles.coachListPointsText}>
-                            · {coach.points!.length} {isRtl ? 'نقاط تجمع' : 'pickup pts'}
+                            · {coach.points!.length} {translate('common.ui_pickup_pts')}
                           </Text>
                         )}
                       </View>
@@ -2552,21 +2453,21 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       {isCoachMine && (
                         <View style={styles.myCoachPill}>
                           <Text style={styles.myCoachPillText}>
-                            {isRtl ? 'مدربك' : 'Your coach'}
+                            {translate('common.ui_your_coach_2')}
                           </Text>
                         </View>
                       )}
                     </View>
 
                     <View style={styles.coachListPriceCol}>
-                      <Text style={styles.coachListFromLabel}>{isRtl ? 'من' : 'from'}</Text>
+                      <Text style={styles.coachListFromLabel}>{translate('common.ui_from')}</Text>
                       <Text
                         style={[
                           styles.coachListPriceVal,
                           { fontVariant: ['tabular-nums'] as const },
                         ]}
                       >
-                        {displayStartingPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                        {displayStartingPrice.toLocaleString()} {translate('common.ui_egp')}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -2582,9 +2483,12 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
   // TAB 1: HOME
   const renderHomeTab = () => {
     const currentHour = new Date().getHours();
-    const greetEn =
-      currentHour < 12 ? 'Good morning' : currentHour < 17 ? 'Good afternoon' : 'Good evening';
-    const greetAr = currentHour < 12 ? 'صباح الخير' : 'مساء الخير';
+    const greetingKey =
+      currentHour < 12
+        ? 'common.ui_greeting_morning'
+        : currentHour < 17
+        ? 'common.ui_greeting_afternoon'
+        : 'common.ui_greeting_evening';
     const displayName = studentProfile.name?.trim() || '';
     const areaDisplay = isRtl ? studentProfile.areaAr || studentProfile.area : studentProfile.area;
 
@@ -2641,13 +2545,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
     const quickActions = [
       {
         id: 'coaches',
-        label: isRtl ? 'المدربون' : 'Coaches',
+        label: translate('common.ui_coaches'),
         icon: Car,
         onPress: () => setActiveTab('coaches'),
       },
       {
         id: 'schedule',
-        label: isRtl ? 'احجز حصة' : 'Book lesson',
+        label: translate('common.ui_book_lesson'),
         icon: Calendar,
         onPress: () => {
           // A lesson needs a package first, so without one this starts at the coaches.
@@ -2659,7 +2563,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       },
       {
         id: 'videos',
-        label: isRtl ? 'فيديوهات' : 'Videos',
+        label: translate('common.ui_videos'),
         icon: PlayCircle,
         onPress: () => {
           setLearnSegment('videos');
@@ -2669,13 +2573,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       },
       {
         id: 'reels',
-        label: isRtl ? 'ريلز' : 'Reels',
+        label: translate('common.ui_reels_3'),
         icon: Film,
         onPress: () => setShowReelsFeed(true),
       },
       {
         id: 'signs',
-        label: isRtl ? 'الإشارات' : 'Signs',
+        label: translate('common.ui_signs'),
         icon: ShieldCheck,
         onPress: () => {
           setLearnSegment('signs');
@@ -2685,7 +2589,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       },
       {
         id: 'exams',
-        label: isRtl ? 'اختبارات' : 'Mock exams',
+        label: translate('common.ui_mock_exams'),
         icon: Award,
         onPress: () => {
           setLearnSegment('exams');
@@ -2695,13 +2599,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       },
       {
         id: 'progress',
-        label: isRtl ? 'التقدم' : 'Progress',
+        label: translate('common.ui_progress_2'),
         icon: TrendingUp,
         onPress: () => setShowProgressModal(true),
       },
       {
         id: 'payments',
-        label: isRtl ? 'المدفوعات' : 'Payments',
+        label: translate('common.ui_payments'),
         icon: Wallet,
         onPress: () => setShowEscrowLedger(true),
       },
@@ -2730,10 +2634,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
 
               <View style={styles.heroGreetWrap}>
                 <Text style={[styles.heroGreetLabel, rtlText(isRtl)]}>
-                  {isRtl ? greetAr : greetEn}
+                  {translate(greetingKey)}
                 </Text>
                 <Text style={[styles.heroGreetTitle, rtlText(isRtl)]}>
-                  {displayName || (isRtl ? 'أهلاً بك في دريفو' : 'Welcome to Drevo')}
+                  {displayName || (translate('common.ui_welcome_to_drevo'))}
                 </Text>
                 {!!areaDisplay && (
                   <View style={[styles.heroAreaRow, rtlRow(isRtl)]}>
@@ -2748,7 +2652,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               <TouchableOpacity accessibilityRole="button"
                 activeOpacity={0.85}
                 onPress={() => setShowNotificationsDrawer(true)}
-                accessibilityLabel={isRtl ? 'الإشعارات' : 'Notifications'}
+                accessibilityLabel={translate('common.ui_notifications')}
                 style={styles.heroBellBtn}
               >
                 <Bell size={22} color="#FFFFFF" />
@@ -2767,7 +2671,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 const nextPassSess = upcomingPassSessionsList[0] || null;
                 const sessNum = activeSession?.sessionNumber || nextPassSess?.sessionNumber || 1;
                 const dateVal =
-                  activeSession?.date || nextPassSess?.scheduledDate || (isRtl ? 'غداً' : 'Tomorrow');
+                  activeSession?.date || nextPassSess?.scheduledDate || (translate('common.ui_tomorrow'));
                 const timeVal =
                   activeSession?.timeSlot ||
                   activeSession?.time ||
@@ -2777,13 +2681,13 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   (isRtl
                     ? activeSession?.instructorNameAr || packagePass?.instructorNameAr
                     : activeSession?.instructorName || packagePass?.instructorName) ||
-                  (isRtl ? 'مدرب دريفو' : 'Coach');
+                  (translate('common.ui_coach_5'));
                 const coachFirst = coachDisplay.split(' ')[0] || coachDisplay;
                 const topicText =
                   (isRtl
                     ? nextPassSess?.targetFocusAr || activeSession?.targetSkillsAr?.[0]
                     : nextPassSess?.targetFocus || activeSession?.targetSkills?.[0]) ||
-                  (isRtl ? 'تدريب عملي على الطريق' : 'Practical road training');
+                  (translate('common.ui_practical_road_training'));
                 const isAwaiting =
                   (activeSession?.status === 'requested' || nextPassSess?.status === 'requested') &&
                   isActiveSessionUpcoming;
@@ -2817,12 +2721,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                           ]}
                         >
                           {isAwaiting
-                            ? isRtl
-                              ? 'بانتظار تأكيد المدرب'
-                              : 'Awaiting coach'
-                            : isRtl
-                            ? 'حصتك القادمة'
-                            : 'Next lesson'}
+                            ? translate('common.ui_awaiting_coach')
+                            : translate('common.ui_next_lesson')}
                         </Text>
                       </View>
 
@@ -2832,7 +2732,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         style={[styles.heroAllLinkRow, rtlRow(isRtl)]}
                       >
                         <Text style={styles.heroAllLinkText}>
-                          {isRtl ? 'كل الحصص' : 'All lessons'}
+                          {translate('common.ui_all_lessons')}
                         </Text>
                         <ChevronRight size={14} color={DREVO_COLORS.cobalt} style={rtlFlip(isRtl)} />
                       </TouchableOpacity>
@@ -2843,9 +2743,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     </Text>
 
                     <Text style={[styles.heroCardSubtext, rtlText(isRtl)]}>
-                      {isRtl
-                        ? `الحصة ${sessNum} مع ${coachFirst} · ${topicText}`
-                        : `Lesson ${sessNum} with ${coachFirst} · ${topicText}`}
+                      {translate('common.ui_lesson_value0_with_value1_value2', { value0: String(sessNum), value1: String(coachFirst), value2: String(topicText) })}
                     </Text>
 
                     <View style={[styles.heroBtnPair, rtlRow(isRtl)]}>
@@ -2860,7 +2758,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         style={styles.heroPrimaryBtn}
                       >
                         <Text style={styles.heroPrimaryBtnText} numberOfLines={1}>
-                          {isRtl ? 'عرض الحصة' : 'View lesson'}
+                          {translate('common.ui_view_lesson')}
                         </Text>
                       </TouchableOpacity>
 
@@ -2871,7 +2769,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       >
                         <MessageCircle size={20} color={DREVO_COLORS.ink} />
                         <Text style={styles.heroChatBtnText}>
-                          {isRtl ? 'محادثة' : 'Chat'}
+                          {translate('common.ui_chat_2')}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -2893,7 +2791,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       >
                         <Clock size={14} color={DREVO_COLORS.cobalt} />
                         <Text style={[styles.heroStatusPillText, { color: DREVO_COLORS.cobalt }]}>
-                          {isRtl ? 'الخطوة التالية' : 'Next step'}
+                          {translate('common.ui_next_step_2')}
                         </Text>
                       </View>
                       <TouchableOpacity accessibilityRole="button"
@@ -2902,19 +2800,17 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         style={[styles.heroAllLinkRow, rtlRow(isRtl)]}
                       >
                         <Text style={styles.heroAllLinkText}>
-                          {isRtl ? 'كل الحصص' : 'All lessons'}
+                          {translate('common.ui_all_lessons')}
                         </Text>
                         <ChevronRight size={14} color={DREVO_COLORS.cobalt} style={rtlFlip(isRtl)} />
                       </TouchableOpacity>
                     </View>
 
                     <Text style={[styles.heroCardHeading, rtlText(isRtl)]}>
-                      {isRtl ? 'احجز موعد حصتك التالية' : 'Book your next slot'}
+                      {translate('common.ui_book_your_next_slot')}
                     </Text>
                     <Text style={[styles.heroCardSubtext, rtlText(isRtl)]}>
-                      {isRtl
-                        ? `متبقي ${remainingSessionsCount} حصص في باقتك. اختر الموعد والمدرب يؤكده لك.`
-                        : `${remainingSessionsCount} lessons left in your pass. Pick a time and your coach confirms it.`}
+                      {translate('common.ui_value0_lessons_left_in_your_pass_pick_a_time_and', { value0: String(remainingSessionsCount) })}
                     </Text>
 
                     <TouchableOpacity accessibilityRole="button"
@@ -2923,7 +2819,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       style={styles.heroFullPrimaryBtn}
                     >
                       <Text style={styles.heroPrimaryBtnText}>
-                        {isRtl ? 'اختر الموعد' : 'Choose a time'}
+                        {translate('common.ui_choose_a_time')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -2943,17 +2839,15 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     >
                       <Award size={14} color={DREVO_COLORS.emerald} />
                       <Text style={[styles.heroStatusPillText, { color: DREVO_COLORS.emerald }]}>
-                        {isRtl ? 'اكتملت الباقة' : 'All done'}
+                        {translate('common.ui_all_done')}
                       </Text>
                     </View>
 
                     <Text style={[styles.heroCardHeading, rtlText(isRtl)]}>
-                      {isRtl ? 'أتممت جميع حصصك!' : 'Course completed'}
+                      {translate('common.ui_course_completed')}
                     </Text>
                     <Text style={[styles.heroCardSubtext, rtlText(isRtl)]}>
-                      {isRtl
-                        ? 'يمكنك مراجعة سجل مهاراتك وجاهزيتك لاختبار المرور في أي وقت.'
-                        : 'Review your skill passport and Moroor readiness anytime.'}
+                      {translate('common.ui_review_your_skill_passport_and_moroor_readiness')}
                     </Text>
 
                     <TouchableOpacity accessibilityRole="button"
@@ -2962,7 +2856,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       style={styles.heroFullPrimaryBtn}
                     >
                       <Text style={styles.heroPrimaryBtnText}>
-                        {isRtl ? 'عرض التقدم' : 'View progress'}
+                        {translate('common.ui_view_progress')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -3006,33 +2900,21 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         ]}
                       >
                         {hasProposedDriversActive
-                          ? isRtl
-                            ? 'تم قبول الطلب ✓'
-                            : 'Coach accepted ✓'
-                          : isRtl
-                          ? 'تم إرسال الطلب'
-                          : 'Request sent'}
+                          ? translate('common.ui_coach_accepted')
+                          : translate('common.ui_request_sent')}
                       </Text>
                     </View>
 
                     <Text style={[styles.heroCardHeading, rtlText(isRtl)]}>
                       {hasProposedDriversActive && firstDrv
-                        ? isRtl
-                          ? `أول قبول: ${firstDrv.driverNameAr || firstDrv.driverName}`
-                          : `Matched: ${firstDrv.driverName}`
-                        : isRtl
-                        ? 'بانتظار أول مدرب'
-                        : 'Waiting for first coach'}
+                        ? translate('common.ui_matched_value0', { value0: (isRtl) ? String(firstDrv.driverNameAr || firstDrv.driverName) : String(firstDrv.driverName) })
+                        : translate('common.ui_waiting_for_first_coach')}
                     </Text>
 
                     <Text style={[styles.heroCardSubtext, rtlText(isRtl)]}>
                       {hasProposedDriversActive
-                        ? isRtl
-                          ? 'قبل المدرب طلبك! اضغط عرض الطلب لإتمام الحجز والدفع.'
-                          : 'A coach accepted your request! Tap View request to confirm and book.'
-                        : isRtl
-                        ? `تم إشعار المدربين في ${areaDisplay} — أول من يقبل سيظهر هنا.`
-                        : `Coaches in ${areaDisplay} were notified — first to accept appears here.`}
+                        ? translate('common.ui_a_coach_accepted_your_request_tap_view_request_t')
+                        : translate('common.ui_coaches_in_value0_were_notified_first_to_accept', { value0: String(areaDisplay) })}
                     </Text>
 
                     <TouchableOpacity accessibilityRole="button"
@@ -3041,7 +2923,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       style={styles.heroFullPrimaryBtn}
                     >
                       <Text style={styles.heroPrimaryBtnText}>
-                        {isRtl ? 'عرض حالة الطلب' : 'View request'}
+                        {translate('common.ui_view_request_2')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -3060,21 +2942,17 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   >
                     <Search size={14} color={DREVO_COLORS.cobalt} />
                     <Text style={[styles.heroStatusPillText, { color: DREVO_COLORS.cobalt }]}>
-                      {isRtl ? 'ابدأ رحلتك' : 'Get started'}
+                      {translate('common.ui_get_started')}
                     </Text>
                   </View>
 
                   <Text style={[styles.heroCardHeading, rtlText(isRtl)]}>
-                    {isRtl ? 'اختر مدربك' : 'Find your coach'}
+                    {translate('common.ui_find_your_coach')}
                   </Text>
                   <Text style={[styles.heroCardSubtext, rtlText(isRtl)]} numberOfLines={2}>
                     {hasNoDriversInArea
-                      ? isRtl
-                        ? `لا يوجد مدربون متصلون في ${areaDisplay}. استكشف أو أرسل طلباً.`
-                        : `No coaches online in ${areaDisplay}. Explore or send a request.`
-                      : isRtl
-                      ? `مدربون معتمدون في ${areaDisplay} حسب مواعيدك.`
-                      : `Verified coaches in ${areaDisplay}, matched to your schedule.`}
+                      ? translate('common.ui_no_coaches_online_in_value0_explore_or_send_a_re', { value0: String(areaDisplay) })
+                      : translate('common.ui_verified_coaches_in_value0_matched_to_your_sched', { value0: String(areaDisplay) })}
                   </Text>
 
                   <TouchableOpacity accessibilityRole="button"
@@ -3083,7 +2961,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     style={styles.heroFullPrimaryBtn}
                   >
                     <Text style={styles.heroPrimaryBtnText}>
-                      {isRtl ? 'استكشف المدربين' : 'Explore coaches'}
+                      {translate('common.ui_explore_coaches')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -3125,10 +3003,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={styles.stripSection}>
               <View style={[styles.stripHeaderRow, rtlRow(isRtl)]}>
                 <Text style={[styles.stripTitle, { flex: 1 }, rtlText(isRtl)]} numberOfLines={1}>
-                  {isRtl ? 'المدربون' : 'Coaches'}
+                  {translate('common.ui_coaches')}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => setActiveTab('coaches')}>
-                  <Text style={styles.stripSeeAll}>{isRtl ? 'الكل' : 'All'}</Text>
+                  <Text style={styles.stripSeeAll}>{translate('common.ui_all')}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -3186,29 +3064,27 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                             { fontVariant: ['tabular-nums'] as const },
                           ]}
                         >
-                          {coach.rating ? coach.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                          {coach.rating ? coach.rating.toFixed(1) : translate('common.ui_new')}
                         </Text>
                         <Text style={styles.coachTeaserMeta}>
                           ·{' '}
                           {dKm !== null
-                            ? `${dKm} ${isRtl ? 'كم' : 'km'}`
+                            ? `${dKm} ${translate('common.ui_km')}`
                             : scopedRecommendedIds.has(coach.id)
-                            ? isRtl
-                              ? 'ترشيح لك'
-                              : 'Top pick'
+                            ? translate('common.ui_top_pick')
                             : `${coach.reviewsCount || 0}`}
                         </Text>
                       </View>
 
                       <View style={[styles.coachTeaserPriceFooter, rtlRow(isRtl)]}>
-                        <Text style={styles.coachTeaserFrom}>{isRtl ? 'تبدأ من' : 'From'}</Text>
+                        <Text style={styles.coachTeaserFrom}>{translate('common.ui_from_2')}</Text>
                         <Text
                           style={[
                             styles.coachTeaserPrice,
                             { fontVariant: ['tabular-nums'] as const },
                           ]}
                         >
-                          {startingPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                          {startingPrice.toLocaleString()} {translate('common.ui_egp')}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -3220,17 +3096,15 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={styles.stripSection}>
               <View style={[styles.stripHeaderRow, rtlRow(isRtl)]}>
                 <Text style={[styles.stripTitle, { flex: 1 }, rtlText(isRtl)]} numberOfLines={1}>
-                  {isRtl ? 'المدربون' : 'Coaches'}
+                  {translate('common.ui_coaches')}
                 </Text>
                 <TouchableOpacity accessibilityRole="button" onPress={() => setActiveTab('coaches')}>
-                  <Text style={styles.stripSeeAll}>{isRtl ? 'الكل' : 'All'}</Text>
+                  <Text style={styles.stripSeeAll}>{translate('common.ui_all')}</Text>
                 </TouchableOpacity>
               </View>
               <View style={[styles.noCoachesCard, { padding: 16 }]}>
                 <Text style={[styles.noCoachesSub, rtlText(isRtl), { textAlign: isRtl ? 'right' : 'left' }]}>
-                  {isRtl
-                    ? `لا يوجد مدربون معينون في ${selectedAreaDisplay} حالياً. أرسل طلباً وسنخطرك فور قبول أول مدرب.`
-                    : `No coaches are assigned to ${selectedAreaDisplay} yet. Send a request and we will notify you as soon as one accepts.`}
+                  {translate('common.ui_no_coaches_are_assigned_to_value0_yet_send_a_req', { value0: String(selectedAreaDisplay) })}
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
                   activeOpacity={0.86}
@@ -3243,7 +3117,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 >
                   <Send size={16} color="#FFFFFF" />
                   <Text style={styles.requestCoachBtnText}>
-                    {isRtl ? 'طلب مدرب' : 'Request a coach'}
+                    {translate('common.ui_request_a_coach_2')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -3254,7 +3128,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           <View style={styles.stripSection}>
             <View style={[styles.stripHeaderRow, rtlRow(isRtl)]}>
               <Text style={styles.stripTitle}>
-                {isRtl ? 'ابدأ بهذه الفيديوهات' : 'Start with these videos'}
+                {translate('common.ui_start_with_these_videos')}
               </Text>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => {
@@ -3263,7 +3137,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   setActiveTab('learn');
                 }}
               >
-                <Text style={styles.stripSeeAll}>{isRtl ? 'عرض الكل' : 'See all'}</Text>
+                <Text style={styles.stripSeeAll}>{translate('common.ui_see_all')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -3354,7 +3228,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         <View style={[styles.coachesHeader, { paddingTop: safeTop }, rtlRow(isRtl)]}>
           <View style={styles.coachesHeaderLeft}>
             <Text style={[styles.coachesHeaderTitle, rtlText(isRtl)]}>
-              {isRtl ? 'المدربون' : 'Coaches'}
+              {translate('common.ui_coaches')}
             </Text>
             <View style={[styles.coachesAreaRow, rtlRow(isRtl)]}>
               <MapPin size={14} color={DREVO_COLORS.cobalt} />
@@ -3367,7 +3241,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   onPress={() => setBrowseAreas(savedAreaList)}
                 >
                   <Text style={styles.coachesResetAreaText}>
-                    · {isRtl ? 'منطقتي' : 'My area'}
+                    · {translate('common.ui_my_area')}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -3378,7 +3252,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     { fontVariant: ['tabular-nums'] as const },
                   ]}
                 >
-                  · {scopedRecommendedIds.size} {isRtl ? 'مطابقة ذكية' : 'smart picks'}
+                  · {scopedRecommendedIds.size} {translate('common.ui_smart_picks')}
                 </Text>
               )}
             </View>
@@ -3428,7 +3302,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 <TextInput
                   value={coachesSearchQuery}
                   onChangeText={setCoachesSearchQuery}
-                  placeholder={isRtl ? 'الاسم، السيارة أو المنطقة' : 'Name, car or area'}
+                  placeholder={translate('common.ui_name_car_or_area')}
                   placeholderTextColor={DREVO_COLORS.inkMuted}
                   style={[styles.coachesSearchInput, rtlText(isRtl)]}
                 />
@@ -3480,7 +3354,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   coachListView === 'list' ? styles.segmentedBtnTextActive : undefined,
                 ]}
               >
-                {isRtl ? 'القائمة' : 'List'}
+                {translate('common.ui_list_2')}
               </Text>
             </TouchableOpacity>
 
@@ -3503,7 +3377,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   coachListView === 'map' ? styles.segmentedBtnTextActive : undefined,
                 ]}
               >
-                {isRtl ? 'الخريطة' : 'Map'}
+                {translate('common.ui_map')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -3572,22 +3446,18 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 style={[styles.calendarChipBtn, rtlRow(isRtl)]}
               >
                 <Calendar size={14} color={DREVO_COLORS.cobalt} />
-                <Text style={styles.calendarChipBtnText}>{isRtl ? 'الجدول' : 'Calendar'}</Text>
+                <Text style={styles.calendarChipBtnText}>{translate('common.ui_calendar')}</Text>
               </TouchableOpacity>
             </View>
 
             <View>
               <Text style={[styles.waveTitleH1, rtlText(isRtl)]}>
-                {isRtl ? 'الحصص' : 'Lessons'}
+                {translate('common.ui_lessons_4')}
               </Text>
               <Text style={[styles.waveSubtitle, rtlText(isRtl)]}>
                 {packagePass
-                  ? isRtl
-                    ? `${completedSessionsCount} مكتملة من ${totalSessionsCount} حصص`
-                    : `${completedSessionsCount} of ${totalSessionsCount} sessions completed`
-                  : isRtl
-                  ? 'إدارة مواعيدك ونقاط اللقاء'
-                  : 'Track your bookings and schedule'}
+                  ? translate('common.ui_value0_of_value1_sessions_completed', { value0: String(completedSessionsCount), value1: String(totalSessionsCount) })
+                  : translate('common.ui_track_your_bookings_and_schedule')}
               </Text>
             </View>
           </View>
@@ -3602,12 +3472,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 <Calendar size={28} color={DREVO_COLORS.cobalt} />
               </View>
               <Text style={styles.noLessonsTitle}>
-                {isRtl ? 'لا توجد حصص محجوزة بعد' : 'No Active Lessons Yet'}
+                {translate('common.ui_no_active_lessons_yet')}
               </Text>
               <Text style={styles.noLessonsSub}>
-                {isRtl
-                  ? 'اختر مدرباً معتمداً وباقة تدريب في منطقتك لحجز أول حصة عملية.'
-                  : 'Choose a verified coach and training package in your area to schedule your first lesson.'}
+                {translate('common.ui_choose_a_verified_coach_and_training_package_in')}
               </Text>
 
               <View style={[styles.noLessonsBtns, rtlRow(isRtl)]}>
@@ -3617,7 +3485,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   style={[styles.noLessonsPrimaryBtn, DREVO_SHADOWS.button]}
                 >
                   <Text style={styles.noLessonsPrimaryBtnText}>
-                    {isRtl ? 'ابحث عن مدرب الآن' : 'Find a Coach'}
+                    {translate('common.ui_find_a_coach_2')}
                   </Text>
                 </TouchableOpacity>
 
@@ -3627,7 +3495,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   style={styles.noLessonsOutlineBtn}
                 >
                   <Text style={styles.noLessonsOutlineBtnText}>
-                    {isRtl ? 'استعراض المواعيد' : 'View Calendar'}
+                    {translate('common.ui_view_calendar')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -3653,7 +3521,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={[styles.lessonsTopBar, rtlRow(isRtl)]}>
               <DrevoLogo variant="light" size="xs" />
             </View>
-            <Text style={[styles.waveTitleH1, rtlText(isRtl)]}>{isRtl ? 'تعلّم' : 'Learn'}</Text>
+            <Text style={[styles.waveTitleH1, rtlText(isRtl)]}>{translate('common.learn')}</Text>
           </View>
         </CobaltWaveHeader>
 
@@ -3686,7 +3554,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
       activeSession?.instructorName ||
       packagePass?.instructorName ||
       activeVerifiedInstructors[0]?.name ||
-      (isRtl ? 'المدرب' : 'Instructor'),
+      (translate('common.ui_instructor')),
     partnerAvatar:
       activeSession?.instructorAvatar ||
       packagePass?.instructorAvatar ||
@@ -3707,35 +3575,21 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
   // Spotlight guide steps
   const spotlightSteps = [
     {
-      titleEn: 'Start with a verified coach',
-      titleAr: 'ابدأ مع مدرب معتمد',
-      bodyEn:
-        'Tap Explore coaches to compare dual-control vehicles, ratings, and packages in your zone.',
-      bodyAr:
-        'اضغط استكشف المدربين لمقارنة السيارات المجهزة، التقييمات والباقات المحمية بحماية الدفع.',
-      ctaEn: 'Next',
-      ctaAr: 'التالي',
+      titleKey: 'learning.guideStep1Title',
+      bodyKey: 'learning.guideStep1Body',
+      ctaKey: 'learning.guideNext',
     },
     {
-      titleEn: 'Watch theory videos & signs',
-      titleAr: 'شاهد شروحات النظري والإشارات',
-      bodyEn:
-        'Prepare for the Moroor exam with engine-bay walkthroughs, warning lights guides, and timed mock exams.',
-      bodyAr: 'جهّز لاختبار المرور بفيديوهات الأعطال، علامات الطريق والاختبارات التجريبية.',
-      ctaEn: 'Next',
-      ctaAr: 'التالي',
+      titleKey: 'learning.guideStep2Title',
+      bodyKey: 'learning.guideStep2Body',
+      ctaKey: 'learning.guideNext',
     },
     {
-      titleEn: 'Track your lessons',
-      titleAr: 'تابع حصصك',
-      bodyEn:
-        'Every lesson opens in Lessons, with pickup chat and location sharing.',
-      bodyAr:
-        'كل حصة تُدار من تبويب الحصص بمحادثة نقطة اللقاء ورادار التحقق وصرف آمن للمستحقات.',
-      ctaEn: 'Finish tour',
-      ctaAr: 'إنهاء الجولة',
+      titleKey: 'learning.guideStep3Title',
+      bodyKey: 'learning.guideStep3Body',
+      ctaKey: 'learning.guideFinish',
     },
-  ];
+  ] as const;
   const currentGuide = spotlightSteps[guideStep] || spotlightSteps[0];
   const isLastGuide = guideStep >= spotlightSteps.length - 1;
 
@@ -3809,7 +3663,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           await refreshCenterEcosystem();
           if (statusRes.success && statusRes.isDriverProposed) {
             setShowBookingSuccessToast(
-              isRtl ? 'تم قبول الطلب وتحديد المدرب المتاح الآن!' : 'Coach matched for your request!'
+              translate('common.ui_coach_matched_for_your_request')
             );
           }
         }}
@@ -3870,7 +3724,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             lessonScenarioTarget?.passSession?.status === 'completed' ||
             activeSession?.status === 'completed';
           if (!alreadyDone) {
-            setShowBookingSuccessToast(isRtl ? 'يمكنك التقييم بعد أن ينهي المدرب الحصة.' : 'You can rate this lesson after your coach completes it.');
+            setShowBookingSuccessToast(translate('common.ui_you_can_rate_this_lesson_after_your_coach_comple'));
             return false;
           }
           const res = await ApiService.submitInstructorRating(coachId, {
@@ -3878,7 +3732,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             sessionNumber: sessNum,
             packagePassId: packagePass?.id,
             studentId: studentProfile.id || '',
-            studentName: studentProfile.name || (isRtl ? 'متدرب دريفو' : 'Drevo Learner'),
+            studentName: studentProfile.name || (translate('common.ui_drevo_learner')),
             rating: stars,
             tags,
             comment,
@@ -3934,7 +3788,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         }}
         bookingId={resolvedChatTarget.bookingId}
         currentRole="student"
-        currentUserName={studentProfile.name || (isRtl ? 'المتدرب' : 'Student')}
+        currentUserName={studentProfile.name || (translate('common.ui_student'))}
         partnerName={resolvedChatTarget.partnerName}
         partnerAvatar={resolvedChatTarget.partnerAvatar}
         pickupLocation={resolvedChatTarget.pickupLocation}
@@ -3968,7 +3822,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             : activeSession?.instructorName ||
               packagePass?.instructorName ||
               activeVerifiedInstructors[0]?.name ||
-              (isRtl ? 'المدرب' : 'Instructor')
+              (translate('common.ui_instructor'))
         }
         instructorAvatar={
           selectedRatingCoach?.avatar ||
@@ -3980,7 +3834,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         sessionNumber={selectedRatingSessionNum}
         packagePassId={packagePass?.id}
         studentId={studentProfile.id || ''}
-        studentName={studentProfile.name || (isRtl ? 'المتدرب' : 'Student')}
+        studentName={studentProfile.name || (translate('common.ui_student'))}
         isRtl={isRtl}
         onRatingSubmitted={(newRating, count) => {
           const coachId =
@@ -3995,9 +3849,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           );
           void refreshAllDataFromDb();
           setShowBookingSuccessToast(
-            isRtl
-              ? `تم اعتماد تقييمك (${newRating} ★) بنجاح وحفظه في سجل الكابتن!`
-              : `Rating submitted successfully (${newRating} ★)!`
+            translate('common.ui_rating_submitted_successfully_value0', { value0: String(newRating) })
           );
         }}
       />
@@ -4056,7 +3908,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           visible={true}
           onClose={() => setPackagePickerCoach(null)}
           isRtl={isRtl}
-          title={isRtl ? 'اختر باقة التدريب مع الكابتن' : 'Choose Your Package with Coach'}
+          title={translate('common.ui_choose_your_package_with_coach')}
           subtitle={`${isRtl ? packagePickerCoach.nameAr : packagePickerCoach.name} · ${
             packagePickerCoach.vehicleModel
           }`}
@@ -4067,7 +3919,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 onPress={() => setPackagePickerCoach(null)}
                 style={styles.pickerCancelBtn}
               >
-                <Text style={styles.pickerCancelText}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+                <Text style={styles.pickerCancelText}>{translate('common.ui_cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 activeOpacity={0.85}
@@ -4114,9 +3966,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       coach: packagePickerCoach,
                       mode: pricingDisplayMode,
                     });
-                    return isRtl
-                      ? `متابعة السداد (${displayEgp.toLocaleString()} ج.م)`
-                      : `Continue to Checkout (${displayEgp.toLocaleString()} EGP)`;
+                    return translate('common.ui_continue_to_checkout_value0_egp', { value0: String(displayEgp.toLocaleString()) });
                   })()}
                 </Text>
               </TouchableOpacity>
@@ -4147,7 +3997,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       </Text>
                       {pkg.isRecommended && (
                         <Text style={styles.pickerPopularText}>
-                          ★ {isRtl ? 'الأكثر طلباً' : 'Popular'}
+                          ★ {translate('common.ui_popular')}
                         </Text>
                       )}
                     </View>
@@ -4158,8 +4008,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                         { fontVariant: ['tabular-nums'] as const },
                       ]}
                     >
-                      {pkg.hours} {isRtl ? 'ساعة عملية' : 'hrs'} · {pickerLessons}{' '}
-                      {isRtl ? 'حصص' : 'lessons'} ·{' '}
+                      {pkg.hours} {translate('common.ui_hrs')} · {pickerLessons}{' '}
+                      {translate('common.ui_lessons_5')} ·{' '}
                       {formatSessionDurationLabel(pickerDur, isRtl, true)}
                     </Text>
                   </View>
@@ -4170,7 +4020,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                       { fontVariant: ['tabular-nums'] as const },
                     ]}
                   >
-                    {priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                    {priceEgp.toLocaleString()} {translate('common.ui_egp')}
                   </Text>
                 </TouchableOpacity>
               );
@@ -4234,9 +4084,9 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         visible={showSkillPassportModal}
         onClose={() => setShowSkillPassportModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'جواز المهارات الرقمي المعتمد' : 'Certified Driving Skill Passport'}
+        title={translate('common.ui_certified_driving_skill_passport')}
         subtitle={
-          isRtl ? 'شهادة تقدم وتقييم المهارات الموثقة' : 'Verified practical skill assessment record'
+          translate('common.ui_verified_practical_skill_assessment_record')
         }
       >
         <SkillPassportView />
@@ -4248,11 +4098,9 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         onClose={() => setShowProgressModal(false)}
         isRtl={isRtl}
         fullHeight
-        title={isRtl ? 'تقدمي وخريطة التعلم' : 'Progress & Roadmap'}
+        title={translate('common.ui_progress_roadmap')}
         subtitle={
-          isRtl
-            ? 'سجل الساعات العملية والمهارات المتقنة'
-            : 'Practical hours, roadmap & Moroor readiness'
+          translate('common.ui_practical_hours_roadmap_moroor_readiness')
         }
       >
         <StudentProgressDashboard
@@ -4420,7 +4268,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
         visible={showFiltersSheet}
         onClose={() => setShowFiltersSheet(false)}
         isRtl={isRtl}
-        title={isRtl ? 'تصفية المدربين' : 'Filters'}
+        title={translate('common.ui_filters')}
         footer={
           <View style={styles.filterFooterStack}>
             <TouchableOpacity accessibilityRole="button"
@@ -4429,7 +4277,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={[styles.applyFiltersBtn, DREVO_SHADOWS.button]}
             >
               <Text style={styles.applyFiltersBtnText}>
-                {isRtl ? `عرض ${rankedMatches.length} مدرب` : `Show ${rankedMatches.length} coaches`}
+                {translate('common.ui_show_value0_coaches', { value0: String(rankedMatches.length) })}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
@@ -4442,7 +4290,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
               style={styles.resetFiltersBtn}
             >
               <Text style={styles.resetFiltersBtnText}>
-                {isRtl ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
+                {translate('common.ui_reset_filters_2')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -4452,7 +4300,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           {/* Training Areas (Browse Filter — does not overwrite saved learning area) */}
           <View style={styles.filterGroup}>
             <Text style={[styles.filterGroupTitle, rtlText(isRtl)]}>
-              {isRtl ? 'تصفية حسب المنطقة' : 'Filter by area'}
+              {translate('common.ui_filter_by_area')}
             </Text>
             <View style={[styles.filterWrapRow, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -4466,7 +4314,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     browseAreas === 'all' ? styles.chipPillTextActive : undefined,
                   ]}
                 >
-                  {isRtl ? 'كل الأماكن' : 'All areas'}
+                  {translate('common.ui_all_areas')}
                 </Text>
               </TouchableOpacity>
               {orderedBrowseRegions.map((reg) => {
@@ -4495,7 +4343,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           {/* Preferred Day */}
           <View style={styles.filterGroup}>
             <Text style={[styles.filterGroupTitle, rtlText(isRtl)]}>
-              {isRtl ? 'اليوم المفضل' : 'Preferred day'}
+              {translate('common.ui_preferred_day')}
             </Text>
             <ScrollView
               horizontal
@@ -4513,7 +4361,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                     selectedDateIso === 'all' ? styles.chipPillTextActive : undefined,
                   ]}
                 >
-                  {isRtl ? 'أي يوم' : 'Any day'}
+                  {translate('common.ui_any_day')}
                 </Text>
               </TouchableOpacity>
               {upcomingDates.slice(0, 7).map((d) => {
@@ -4537,7 +4385,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           {/* Preferred Time */}
           <View style={styles.filterGroup}>
             <Text style={[styles.filterGroupTitle, rtlText(isRtl)]}>
-              {isRtl ? 'الوقت المفضل' : 'Preferred time'}
+              {translate('common.ui_preferred_time')}
             </Text>
             <View style={[styles.filterWrapRow, rtlRow(isRtl)]}>
               {(
@@ -4568,7 +4416,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           {/* Transmission (Gear) */}
           <View style={styles.filterGroup}>
             <Text style={[styles.filterGroupTitle, rtlText(isRtl)]}>
-              {isRtl ? 'ناقل الحركة' : 'Gear'}
+              {translate('common.ui_gear')}
             </Text>
             <View style={[styles.filterWrapRow, rtlRow(isRtl)]}>
               {(['automatic', 'manual'] as const).map((tr) => {
@@ -4589,12 +4437,8 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   >
                     <Text style={[styles.chipPillText, active ? styles.chipPillTextActive : undefined]}>
                       {tr === 'automatic'
-                        ? isRtl
-                          ? 'أوتوماتيك'
-                          : 'Automatic'
-                        : isRtl
-                        ? 'مانيوال'
-                        : 'Manual'}
+                        ? translate('common.ui_automatic_2')
+                        : translate('common.ui_manual_2')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -4605,7 +4449,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
           {/* Coach Gender Preference */}
           <View style={styles.filterGroup}>
             <Text style={[styles.filterGroupTitle, rtlText(isRtl)]}>
-              {isRtl ? 'تفضيل نوع المدرب' : 'Coach gender'}
+              {translate('common.ui_coach_gender_2')}
             </Text>
             <View style={[styles.filterWrapRow, rtlRow(isRtl)]}>
               {(['all', 'female', 'male'] as const).map((g) => {
@@ -4619,16 +4463,10 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                   >
                     <Text style={[styles.chipPillText, active ? styles.chipPillTextActive : undefined]}>
                       {g === 'all'
-                        ? isRtl
-                          ? 'الكل'
-                          : 'All'
+                        ? translate('common.ui_all')
                         : g === 'female'
-                        ? isRtl
-                          ? 'مدربة سيدة'
-                          : 'Female'
-                        : isRtl
-                        ? 'مدرب رجل'
-                        : 'Male'}
+                        ? translate('common.ui_female_2')
+                        : translate('common.ui_male_2')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -4650,22 +4488,20 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
             <View style={[styles.guideTopRow, rtlRow(isRtl)]}>
               <View style={styles.guideStepPill}>
                 <Text style={styles.guideStepText}>
-                  {isRtl
-                    ? `خطوة ${guideStep + 1} من ${spotlightSteps.length}`
-                    : `Step ${guideStep + 1} of ${spotlightSteps.length}`}
+                  {translate('common.ui_step_value0_of_value1', { value0: String(guideStep + 1), value1: String(spotlightSteps.length) })}
                 </Text>
               </View>
               <TouchableOpacity accessibilityRole="button" onPress={() => setShowSpotlightGuide(false)}>
-                <Text style={styles.guideSkipText}>{isRtl ? 'تخطي' : 'Skip'}</Text>
+                <Text style={styles.guideSkipText}>{translate('common.ui_skip')}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.guideTextBlock}>
               <Text style={[styles.guideTitle, rtlText(isRtl)]}>
-                {isRtl ? currentGuide.titleAr : currentGuide.titleEn}
+                {translate(currentGuide.titleKey)}
               </Text>
               <Text style={[styles.guideBody, rtlText(isRtl)]}>
-                {isRtl ? currentGuide.bodyAr : currentGuide.bodyEn}
+                {translate(currentGuide.bodyKey)}
               </Text>
             </View>
 
@@ -4696,7 +4532,7 @@ export const StudentLearnHomeScreen: React.FC<StudentLearnHomeScreenProps> = ({
                 style={styles.guideCtaBtn}
               >
                 <Text style={styles.guideCtaBtnText}>
-                  {isRtl ? currentGuide.ctaAr : currentGuide.ctaEn}
+                  {translate(currentGuide.ctaKey)}
                 </Text>
               </TouchableOpacity>
             </View>

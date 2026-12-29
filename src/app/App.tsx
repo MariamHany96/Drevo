@@ -8,6 +8,7 @@ import { PREVIEW_FEATURES } from '@core/config';
 import { GlobalLoader } from '@components/index';
 import { SkeletonList } from '@shared/ui';
 import { OfflineIndicator } from '@platform/pwa/PWAInstallButton';
+import { translate } from '@helpers/translate';
 
 // The portals are large, so visitors download them only when they open them.
 const AdminWebPortal = lazy(() => import('@features/admin/AdminWebPortal').then((m) => ({ default: m.AdminWebPortal })));
@@ -80,33 +81,20 @@ function QuotaBanner() {
       dir={isRtl ? 'rtl' : 'ltr'}
       className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm"
     >
-      {isRtl ? (
-        <span>
-          تم الوصول إلى الحد الأقصى لحصة خرائط جوجل. إذا كنت مالك التطبيق، قم بزيارة{' '}
-          <a
-            href="https://developers.google.com/maps/documentation/javascript/get-api-key"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline font-semibold text-amber-950 hover:text-amber-800"
-          >
-            موقع مطوري الخرائط
-          </a>{' '}
-          لتحديث حسابك.
-        </span>
-      ) : (
-        <span>
-          Google Maps Platform quota reached. If you are the app owner, visit{' '}
-          <a
-            href="https://developers.google.com/maps/documentation/javascript/get-api-key"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline font-semibold text-amber-950 hover:text-amber-800"
-          >
-            maps developer site
-          </a>{' '}
-          for instructions to update your account.
-        </span>
-      )}
+      <span>
+        {translate('common.quotaReachedBeforeLink')}
+        {' '}
+        <a
+          href="https://developers.google.com/maps/documentation/javascript/get-api-key"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline font-semibold text-amber-950 hover:text-amber-800"
+        >
+          {translate('common.quotaDeveloperLink')}
+        </a>
+        {' '}
+        {translate('common.quotaReachedAfterLink')}
+      </span>
     </div>
   );
 }

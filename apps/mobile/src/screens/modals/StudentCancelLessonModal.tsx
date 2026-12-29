@@ -26,6 +26,7 @@ import {
 import { DrevoModal } from '../../components/DrevoModal';
 import { triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface StudentCancelLessonModalProps {
   isOpen: boolean;
@@ -177,7 +178,7 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
       visible={isOpen}
       onClose={onClose}
       isRtl={isRtl}
-      title={isRtl ? 'إلغاء الحصة التدريبية' : 'Cancel Driving Lesson'}
+      title={translate('common.ui_cancel_driving_lesson')}
       subtitle={isRtl ? policy.countdownAr : policy.countdownEn}
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
@@ -187,7 +188,7 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
             style={styles.keepBtn}
           >
             <Text style={styles.keepBtnText}>
-              {isRtl ? 'الاحتفاظ بالموعد' : 'Keep Lesson'}
+              {translate('common.ui_keep_lesson')}
             </Text>
           </TouchableOpacity>
           {policy.canCancel && (
@@ -204,12 +205,8 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
               )}
               <Text style={styles.confirmCancelText} numberOfLines={1}>
                 {policy.cancelTier === 'late_fee'
-                  ? isRtl
-                    ? `تأكيد الإلغاء (استرداد ${policy.cancelWalletRefundEgp} ج.م)`
-                    : `Cancel (${policy.cancelWalletRefundEgp} EGP Refund)`
-                  : isRtl
-                  ? 'تأكيد إلغاء الحصة'
-                  : 'Confirm Cancellation'}
+                  ? translate('common.ui_cancel_value0_egp_refund', { value0: String(policy.cancelWalletRefundEgp) })
+                  : translate('common.ui_confirm_cancellation_2')}
               </Text>
             </TouchableOpacity>
           )}
@@ -233,7 +230,7 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
           <View style={[styles.coachMetaRow, rtlRow(isRtl)]}>
             <Car size={14} color={DREVO_COLORS.inkMuted} />
             <Text style={[styles.coachLabel, rtlText(isRtl)]}>
-              {isRtl ? 'المدرب:' : 'Coach:'}{' '}
+              {translate('common.ui_coach_3')}{' '}
               <Text style={{ fontWeight: '800', color: DREVO_COLORS.ink }}>{coachName}</Text>
             </Text>
           </View>
@@ -258,14 +255,10 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
             {policy.cancelTier === 'late_fee' && (
               <View style={[styles.refundSplitRow, rtlRow(isRtl)]}>
                 <Text style={styles.refundGreen}>
-                  {isRtl
-                    ? `+${policy.cancelWalletRefundEgp} ج.م لمحفظتك`
-                    : `+${policy.cancelWalletRefundEgp} EGP to wallet`}
+                  {translate('common.ui_value0_egp_to_wallet', { value0: String(policy.cancelWalletRefundEgp) })}
                 </Text>
                 <Text style={styles.refundAmber}>
-                  {isRtl
-                    ? `${policy.coachCompensationEgp} ج.م تعويض المدرب`
-                    : `${policy.coachCompensationEgp} EGP coach fee`}
+                  {translate('common.ui_value0_egp_coach_fee', { value0: String(policy.coachCompensationEgp) })}
                 </Text>
               </View>
             )}
@@ -276,7 +269,7 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
         {policy.canCancel && (
           <View style={{ gap: 8 }}>
             <Text style={[styles.reasonHeader, rtlText(isRtl)]}>
-              {isRtl ? 'سبب الإلغاء:' : 'Reason for cancellation:'}
+              {translate('common.ui_reason_for_cancellation')}
             </Text>
             <View style={{ gap: 6 }}>
               {CANCELLATION_REASONS.map((reason) => {
@@ -318,7 +311,7 @@ export const StudentCancelLessonModal: React.FC<StudentCancelLessonModalProps> =
                 numberOfLines={2}
                 value={customNotes}
                 onChangeText={setCustomNotes}
-                placeholder={isRtl ? 'اكتب السبب باختصار...' : 'Optional brief note...'}
+                placeholder={translate('common.ui_optional_brief_note')}
                 placeholderTextColor="#6B7189"
                 style={[styles.notesInput, rtlText(isRtl)]}
               />

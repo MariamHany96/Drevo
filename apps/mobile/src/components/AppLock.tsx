@@ -5,6 +5,7 @@ import { useApp } from '../context/MobileAppContext';
 import { authenticateWithBiometrics } from '../services/biometrics';
 import { DREVO_COLORS, rtlText } from '../theme/drevoTheme';
 import { DrevoButton } from './UiControls';
+import { translate } from '../helpers/translate';
 
 const RELOCK_AFTER_MS = 5 * 60_000;
 
@@ -21,7 +22,7 @@ export const AppLock: React.FC<{ children: React.ReactNode }> = ({ children }) =
     if (asking.current) return;
     asking.current = true;
     setFailed(false);
-    const r = await authenticateWithBiometrics(isRtl ? 'افتح تطبيق دريفو' : 'Unlock Drevo');
+    const r = await authenticateWithBiometrics(translate('common.unlockDrevo'));
     asking.current = false;
     if (r.success) setUnlocked(true);
     else setFailed(true);
@@ -43,10 +44,10 @@ export const AppLock: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return (
     <View style={styles.root}>
       <ScanFace size={56} color={DREVO_COLORS.cobalt} />
-      <Text style={[styles.title, rtlText(isRtl)]}>{isRtl ? 'التطبيق مقفل' : 'Drevo is locked'}</Text>
-      {failed ? <Text style={[styles.sub, rtlText(isRtl)]}>{isRtl ? 'لم يتم التحقق. حاول مرة أخرى.' : 'We could not verify you. Try again.'}</Text> : null}
-      <DrevoButton fullWidth isRtl={isRtl} onPress={() => void unlock()}>{isRtl ? 'فتح التطبيق' : 'Unlock'}</DrevoButton>
-      <DrevoButton fullWidth variant="ghost" isRtl={isRtl} onPress={() => void signOutUser()}>{isRtl ? 'تسجيل الخروج' : 'Sign out'}</DrevoButton>
+      <Text style={[styles.title, rtlText(isRtl)]}>{translate('common.appLocked')}</Text>
+      {failed ? <Text style={[styles.sub, rtlText(isRtl)]}>{translate('common.lockVerificationFailed')}</Text> : null}
+      <DrevoButton fullWidth isRtl={isRtl} onPress={() => void unlock()}>{translate('common.unlock')}</DrevoButton>
+      <DrevoButton fullWidth variant="ghost" isRtl={isRtl} onPress={() => void signOutUser()}>{translate('common.signOut')}</DrevoButton>
     </View>
   );
 };

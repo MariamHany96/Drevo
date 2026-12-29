@@ -8,6 +8,7 @@ import {
   type UpcomingDateOption,
 } from '../../core/booking/shiftSchedule';
 import { DREVO_COLORS, DREVO_TYPE, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface NoAvailabilityAlternativesCardProps {
   isRtl: boolean;
@@ -36,18 +37,14 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
     ? isRtl
       ? selectedDateOption.displayLabelAr
       : selectedDateOption.displayLabelEn
-    : isRtl
-    ? 'أي يوم'
-    : 'any date';
+    : translate('common.ui_any_date');
 
   const shiftLabel =
     selectedShift !== 'all'
       ? isRtl
         ? SHIFT_MAP[selectedShift].labelAr
         : SHIFT_MAP[selectedShift].labelEn
-      : isRtl
-      ? 'أي فترة'
-      : 'any time block';
+      : translate('common.ui_any_time_block');
 
   const summaryMessage = isRtl
     ? fallbackMessageAr ||
@@ -63,7 +60,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
         </View>
         <View style={styles.headerText}>
           <Text style={[styles.title, rtlText(isRtl)]}>
-            {isRtl ? 'لا يوجد سائقون متاحون في هذا التوقيت' : 'No Drivers Available in This Time Block'}
+            {translate('common.ui_no_drivers_available_in_this_time_block')}
           </Text>
           <Text style={[styles.summary, rtlText(isRtl)]}>{summaryMessage}</Text>
         </View>
@@ -72,9 +69,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
       {sameDateOtherShifts.length > 0 && (
         <View style={styles.section}>
           <Text style={[styles.sectionLabel, rtlText(isRtl)]}>
-            {isRtl
-              ? `متاح في نفس اليوم (${dateLabel}) في هذه الفترات:`
-              : `Available on ${dateLabel} in alternative time blocks:`}
+            {translate('common.ui_available_on_value0_in_alternative_time_blocks', { value0: String(dateLabel) })}
           </Text>
           <View style={[styles.pillWrap, rtlRow(isRtl)]}>
             {sameDateOtherShifts.map((alt) => {
@@ -88,7 +83,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
                 >
                   <Text style={styles.altBtnGreenText}>{isRtl ? def.labelAr : def.labelEn}</Text>
                   <Text style={[styles.altCountGreen, { fontVariant: ['tabular-nums'] as const }]}>
-                    · {alt.count} {isRtl ? 'متاح' : 'open'}
+                    · {alt.count} {translate('common.ui_open')}
                   </Text>
                 </TouchableOpacity>
               );
@@ -100,9 +95,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
       {otherDatesSameShift.length > 0 && (
         <View style={styles.section}>
           <Text style={[styles.sectionLabel, rtlText(isRtl)]}>
-            {isRtl
-              ? `نفس الفترة (${shiftLabel}) متاحة في الأيام التالية:`
-              : `${shiftLabel} is open on these upcoming dates:`}
+            {translate('common.ui_value0_is_open_on_these_upcoming_dates', { value0: String(shiftLabel) })}
           </Text>
           <View style={[styles.pillWrap, rtlRow(isRtl)]}>
             {otherDatesSameShift.map((alt) => (
@@ -116,7 +109,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
                   {isRtl ? alt.dateOption.displayLabelAr : alt.dateOption.displayLabelEn}
                 </Text>
                 <Text style={[styles.altCountBlue, DREVO_TYPE.tabular]}>
-                  · {alt.count} {isRtl ? 'متاح' : 'open'}
+                  · {alt.count} {translate('common.ui_open')}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -129,9 +122,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
         nearestOpenOptions.length > 0 && (
           <View style={styles.section}>
             <Text style={[styles.sectionLabel, rtlText(isRtl)]}>
-              {isRtl
-                ? 'أقرب مواعيد متاحة مع السائقين المسجلين:'
-                : 'Suggested alternative time blocks with registered drivers:'}
+              {translate('common.ui_suggested_alternative_time_blocks_with_registere')}
             </Text>
             <View style={[styles.pillWrap, rtlRow(isRtl)]}>
               {nearestOpenOptions.map((alt) => {
@@ -148,7 +139,7 @@ export const NoAvailabilityAlternativesCard: React.FC<NoAvailabilityAlternatives
                       {isRtl ? def.shortLabelAr : def.shortLabelEn}
                     </Text>
                     <Text style={[styles.altCountBlue, DREVO_TYPE.tabular]}>
-                      · {alt.count} {isRtl ? 'متاح' : 'open'}
+                      · {alt.count} {translate('common.ui_open')}
                     </Text>
                   </TouchableOpacity>
                 );

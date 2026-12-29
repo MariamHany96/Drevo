@@ -25,6 +25,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export const CarsMarketplaceScreen: React.FC<{
   onOpenInspection: (car: MarketplaceCar) => void;
@@ -57,9 +58,7 @@ export const CarsMarketplaceScreen: React.FC<{
 
   const handleContactShowroom = (car: MarketplaceCar) => {
     setShowBookingSuccessToast(
-      isRtl
-        ? `تم طلب حجز موعد معاينة وتجربة قيادة لسيارة ${car.make} ${car.model} مع معرض ${car.showroomNameAr}!`
-        : `Test drive & viewing request sent to ${car.showroomName} for ${car.make} ${car.model}!`
+      translate('common.ui_test_drive_viewing_request_sent_to_value0_for_va', { value0: (isRtl) ? String(car.make) : String(car.showroomName), value1: (isRtl) ? String(car.model) : String(car.make), value2: (isRtl) ? String(car.showroomNameAr) : String(car.model) })
     );
   };
 
@@ -76,17 +75,15 @@ export const CarsMarketplaceScreen: React.FC<{
           <DrevoLogo variant="light" size="xs" />
           <View style={[styles.badgeWrap, rtlRow(isRtl)]}>
             <ShieldCheck size={14} color={DREVO_COLORS.amber} />
-            <Text style={styles.badgeText}>{isRtl ? 'سيارات معتمدة' : 'Drevo Cars'}</Text>
+            <Text style={styles.badgeText}>{translate('common.ui_drevo_cars')}</Text>
           </View>
         </View>
 
         <Text style={[styles.heroTitle, rtlText(isRtl)]}>
-          {isRtl ? 'سيارات مفحوصة ١٥٠ نقطة من كبرى المعارض' : 'Certified Pre-Owned & Showrooms'}
+          {translate('common.ui_certified_pre_owned_showrooms')}
         </Text>
         <Text style={[styles.heroSubtitle, rtlText(isRtl)]}>
-          {isRtl
-            ? 'شراء مضمون بدون مفاجآت: فحص فني هندسي مستقل، أوراق مرورية سليمة، وفابريكا بالكامل.'
-            : 'Buy with absolute peace of mind: mandatory 150-point technical report and verified Moroor titles.'}
+          {translate('common.ui_buy_with_absolute_peace_of_mind_mandatory_150_po')}
         </Text>
 
         <View style={styles.searchWrap}>
@@ -94,9 +91,7 @@ export const CarsMarketplaceScreen: React.FC<{
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={
-              isRtl
-                ? 'ابحث بالماركة أو الموديل (تويوتا، هيونداي، إم جي)...'
-                : 'Search make or model (Toyota, Tucson, MG)...'
+              translate('common.ui_search_make_or_model_toyota_tucson_mg')
             }
             isRtl={isRtl}
           />
@@ -110,9 +105,7 @@ export const CarsMarketplaceScreen: React.FC<{
             <View style={[styles.compareBarLeft, rtlRow(isRtl)]}>
               <Scale size={18} color="#FFFFFF" />
               <Text style={styles.compareBarText}>
-                {isRtl
-                  ? `تم تحديد (${comparedCarIds.length}/2) سيارة للمقارنة`
-                  : `${comparedCarIds.length}/2 Cars Selected to Compare`}
+                {translate('common.ui_value0_2_cars_selected_to_compare', { value0: String(comparedCarIds.length) })}
               </Text>
             </View>
 
@@ -122,7 +115,7 @@ export const CarsMarketplaceScreen: React.FC<{
               onPress={onOpenComparison}
               disabled={comparedCarIds.length < 2}
             >
-              {isRtl ? 'قارن الآن' : 'Compare Now'}
+              {translate('common.ui_compare_now')}
             </DrevoButton>
           </View>
         )}
@@ -134,10 +127,10 @@ export const CarsMarketplaceScreen: React.FC<{
           contentContainerStyle={[styles.filtersScroll, rtlRow(isRtl)]}
         >
           {[
-            { id: 'all', label: isRtl ? 'كل الماركات' : 'All Makes' },
-            { id: 'toyota', label: isRtl ? 'تويوتا' : 'Toyota' },
-            { id: 'hyundai', label: isRtl ? 'هيونداي' : 'Hyundai' },
-            { id: 'mg', label: isRtl ? 'إم جي' : 'MG' },
+            { id: 'all', label: translate('common.ui_all_makes') },
+            { id: 'toyota', label: translate('common.ui_toyota') },
+            { id: 'hyundai', label: translate('common.ui_hyundai') },
+            { id: 'mg', label: translate('common.ui_mg') },
           ].map((m) => {
             const isSelected = selectedMake === m.id;
             return (
@@ -168,12 +161,10 @@ export const CarsMarketplaceScreen: React.FC<{
           <View style={styles.emptyCard}>
             <Car size={32} color={DREVO_COLORS.inkMuted} />
             <Text style={styles.emptyTitle}>
-              {isRtl ? 'لا توجد سيارات مطابقة لبحثك' : 'No Matching Vehicles Found'}
+              {translate('common.ui_no_matching_vehicles_found')}
             </Text>
             <Text style={styles.emptyDesc}>
-              {isRtl
-                ? 'جرب تغيير الماركة المختارة أو مسح كلمة البحث لعرض جميع السيارات المفحوصة.'
-                : 'Try clearing your search or selecting All Makes to view all inspected cars.'}
+              {translate('common.ui_try_clearing_your_search_or_selecting_all_makes')}
             </Text>
             <DrevoButton
               size="sm"
@@ -183,7 +174,7 @@ export const CarsMarketplaceScreen: React.FC<{
                 setSelectedMake('all');
               }}
             >
-              {isRtl ? 'عرض كل السيارات' : 'Show All Cars'}
+              {translate('common.ui_show_all_cars')}
             </DrevoButton>
           </View>
         ) : (
@@ -207,7 +198,7 @@ export const CarsMarketplaceScreen: React.FC<{
                       <ShieldCheck size={14} color={DREVO_COLORS.emerald} />
                       <Text style={styles.scoreNum}>{car.inspectionScore}/100</Text>
                       <Text style={styles.scoreGrade}>
-                        {isRtl ? 'فحص معتمد' : 'Grade A'}
+                        {translate('common.ui_grade_a')}
                       </Text>
                     </View>
 
@@ -228,14 +219,14 @@ export const CarsMarketplaceScreen: React.FC<{
                         </Text>
                         <Text style={[styles.carDetails, rtlText(isRtl)]}>
                           {car.trim} ·{' '}
-                          {isRtl
-                            ? car.transmission.toLowerCase() === 'automatic'
-                              ? 'أوتوماتيك'
-                              : car.transmission.toLowerCase() === 'manual'
-                              ? 'مانيوال'
-                              : car.transmission
+                          {car.transmission.toLowerCase() === 'automatic'
+                            ? translate('common.ui_automatic_2')
+                            : car.transmission.toLowerCase() === 'manual'
+                            ? translate('common.ui_manual_2')
+                            : isRtl
+                            ? car.transmission
                             : car.transmission.toUpperCase()}{' '}
-                          · {car.mileageKm.toLocaleString()} {isRtl ? 'كم' : 'KM'}
+                          · {car.mileageKm.toLocaleString()} {translate('common.ui_km_2')}
                         </Text>
                       </View>
 
@@ -244,7 +235,7 @@ export const CarsMarketplaceScreen: React.FC<{
                           {car.priceEgp.toLocaleString()}
                         </Text>
                         <Text style={styles.priceSub}>
-                          {isRtl ? 'ج.م كاش / تقسيط' : 'EGP Cash'}
+                          {translate('common.ui_egp_cash')}
                         </Text>
                       </View>
                     </View>
@@ -272,7 +263,7 @@ export const CarsMarketplaceScreen: React.FC<{
                       leftIcon={<ShieldCheck size={14} color={DREVO_COLORS.emeraldBright} />}
                       isRtl={isRtl}
                     >
-                      {isRtl ? 'تقرير الفحص (١٥٠ نقطة)' : '150-Point Report'}
+                      {translate('common.ui_150_point_report')}
                     </DrevoButton>
 
                     <DrevoButton
@@ -282,7 +273,7 @@ export const CarsMarketplaceScreen: React.FC<{
                       leftIcon={<Scale size={14} color={isComparing ? '#FFFFFF' : DREVO_COLORS.cobalt} />}
                       isRtl={isRtl}
                     >
-                      {isComparing ? (isRtl ? 'محدد' : 'Added') : isRtl ? 'مقارنة' : 'Compare'}
+                      {isComparing ? (translate('common.ui_added')) : translate('common.ui_compare')}
                     </DrevoButton>
 
                     <TouchableOpacity accessibilityRole="button"

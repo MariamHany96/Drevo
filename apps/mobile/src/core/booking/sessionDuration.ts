@@ -1,4 +1,5 @@
 import type { ShiftId } from '../types';
+import { translate } from '../../helpers/translate';
 
 export const SESSION_DURATION_PRESETS = [30, 45, 60, 90, 120] as const;
 
@@ -55,28 +56,28 @@ export function formatSessionDurationLabel(
 ): string {
   const dur = normalizeSessionDurationMinutes(durationMinutes, 120);
   if (dur === 30) {
-    return isRtl ? '٣٠ دقيقة' : '30 min';
+    return translate('common.ui_30_min');
   }
   if (dur === 45) {
-    return isRtl ? '٤٥ دقيقة' : '45 min';
+    return translate('common.ui_45_min');
   }
   if (dur === 60) {
-    if (compact) return isRtl ? 'ساعة' : '1 hr';
-    return isRtl ? 'ساعة واحدة (٦٠ د)' : '1 hour (60m)';
+    if (compact) return translate('common.ui_1_hr');
+    return translate('common.ui_1_hour_60m');
   }
   if (dur === 90) {
-    if (compact) return isRtl ? 'ساعة ونصف' : '1.5 hrs';
-    return isRtl ? 'ساعة ونصف (٩٠ د)' : '1.5 hours (90m)';
+    if (compact) return translate('common.ui_1_5_hrs');
+    return translate('common.ui_1_5_hours_90m');
   }
   if (dur === 120) {
-    if (compact) return isRtl ? 'ساعتان' : '2 hrs';
-    return isRtl ? 'ساعتان (١٢٠ د)' : '2 hours (120m)';
+    if (compact) return translate('common.ui_2_hrs');
+    return translate('common.ui_2_hours_120m');
   }
   if (dur % 60 === 0) {
     const hrs = dur / 60;
-    return isRtl ? `${hrs} ساعات` : `${hrs} hours`;
+    return translate('common.ui_value0_hours', { value0: String(hrs) });
   }
-  return isRtl ? `${dur} دقيقة` : `${dur} min`;
+  return translate('common.ui_value0_min_2', { value0: String(dur) });
 }
 
 export function formatMinutesTo12h(totalMins: number): string {

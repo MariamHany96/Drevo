@@ -18,6 +18,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   car: MarketplaceCar | null;
@@ -39,9 +40,7 @@ export const InspectionCertificateModal: React.FC<Props> = ({
 
   const handleDownloadReport = () => {
     setShowBookingSuccessToast(
-      isRtl
-        ? `تم تحميل شهادة الفحص الفني المعتمدة لسيارة ${car.make} ${car.model} بنجاح!`
-        : `Downloaded certified 150-Point Inspection PDF for ${car.make} ${car.model}!`
+      translate('common.ui_downloaded_certified_150_point_inspection_pdf_fo', { value0: String(car.make), value1: String(car.model) })
     );
   };
 
@@ -50,7 +49,7 @@ export const InspectionCertificateModal: React.FC<Props> = ({
       visible={visible}
       onClose={onClose}
       title={`${car.year} ${car.make} ${car.model} · ${car.trim}`}
-      subtitle={`${isRtl ? car.showroomNameAr : car.showroomName} · ${car.mileageKm.toLocaleString()} ${isRtl ? 'كم' : 'KM'}`}
+      subtitle={`${isRtl ? car.showroomNameAr : car.showroomName} · ${car.mileageKm.toLocaleString()} ${translate('common.ui_km_2')}`}
       isRtl={isRtl}
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
@@ -61,10 +60,10 @@ export const InspectionCertificateModal: React.FC<Props> = ({
             leftIcon={<Download size={14} color={DREVO_COLORS.cobalt} />}
             isRtl={isRtl}
           >
-            {isRtl ? 'تحميل التقرير الكامل' : 'Download Full PDF'}
+            {translate('common.ui_download_full_pdf')}
           </DrevoButton>
           <DrevoButton variant="primary" onPress={onClose} isRtl={isRtl}>
-            {isRtl ? 'إغلاق' : 'Done'}
+            {translate('common.ui_done')}
           </DrevoButton>
         </View>
       }
@@ -74,7 +73,7 @@ export const InspectionCertificateModal: React.FC<Props> = ({
         <View style={[styles.heroBanner, rtlRow(isRtl)]}>
           <View style={styles.heroLeft}>
             <Text style={[styles.heroScoreLabel, rtlText(isRtl)]}>
-              {isRtl ? 'نتيجة اجتياز الفحص' : 'INSPECTION PASS SCORE'}
+              {translate('common.ui_inspection_pass_score')}
             </Text>
             <View style={[styles.scoreValueRow, rtlRow(isRtl)]}>
               <Text style={styles.heroScoreNum}>{car.inspectionScore}</Text>
@@ -83,18 +82,16 @@ export const InspectionCertificateModal: React.FC<Props> = ({
             <View style={[styles.passCheckRow, rtlRow(isRtl)]}>
               <CheckCircle2 size={13} color={DREVO_COLORS.emeraldBright} />
               <Text style={styles.passCheckText}>
-                {isRtl
-                  ? 'اجتازت الفحص الفني المعتمد بدون ملاحظات جوهرية'
-                  : 'Certified Grade A · Zero Defects'}
+                {translate('common.ui_certified_grade_a_zero_defects')}
               </Text>
             </View>
           </View>
 
           <View style={styles.heroRight}>
-            <Text style={styles.reportIdLabel}>{isRtl ? 'رقم التقرير' : 'REPORT ID'}</Text>
+            <Text style={styles.reportIdLabel}>{translate('common.ui_report_id')}</Text>
             <Text style={styles.reportIdVal}>#EGY-TECH-9821</Text>
             <Text style={styles.auditDate}>
-              {isRtl ? 'فحص أكتوبر ٢٠٢٦' : 'Oct 2026 Audit'}
+              {translate('common.ui_oct_2026_audit')}
             </Text>
           </View>
         </View>
@@ -107,19 +104,15 @@ export const InspectionCertificateModal: React.FC<Props> = ({
               <View style={[styles.pillarTitleRow, rtlRow(isRtl)]}>
                 <Activity size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.pillarTitle}>
-                  {isRtl
-                    ? '١. كفاءة المحرك وناقل الحركة'
-                    : '1. Engine Compression & Powertrain'}
+                  {translate('common.ui_1_engine_compression_powertrain')}
                 </Text>
               </View>
               <Text style={styles.pillarValEmerald}>
-                {s.engineCompressionPercent}% {isRtl ? 'كفاءة' : 'Comp.'}
+                {s.engineCompressionPercent}% {translate('common.ui_comp')}
               </Text>
             </View>
             <Text style={[styles.pillarBody, rtlText(isRtl)]}>
-              {isRtl
-                ? 'تم قياس ضغط البساتم الأربعة بجهاز الضغط الرقمي. لا يوجد أي تسريب زيت أو دخان عادم. الفتيس ينقل بسلاسة بدون نتعة.'
-                : 'All cylinder pressures balanced within 2% variance. Dry seals, zero oil burning or catalytic deterioration.'}
+              {translate('common.ui_all_cylinder_pressures_balanced_within_2_varianc')}
             </Text>
           </View>
 
@@ -129,13 +122,11 @@ export const InspectionCertificateModal: React.FC<Props> = ({
               <View style={[styles.pillarTitleRow, rtlRow(isRtl)]}>
                 <ShieldCheck size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.pillarTitle}>
-                  {isRtl
-                    ? '٢. الشاسيه والقوايم وسلامة الهيكل'
-                    : '2. Chassis & Structural Integrity'}
+                  {translate('common.ui_2_chassis_structural_integrity')}
                 </Text>
               </View>
               <Text style={styles.pillarValEmerald}>
-                {isRtl ? 'سليم ١٠٠٪ فابريكا' : '100% Factory Welds'}
+                {translate('common.ui_100_factory_welds')}
               </Text>
             </View>
             <Text style={[styles.pillarBody, rtlText(isRtl)]}>
@@ -149,9 +140,7 @@ export const InspectionCertificateModal: React.FC<Props> = ({
               <View style={[styles.pillarTitleRow, rtlRow(isRtl)]}>
                 <Award size={16} color={DREVO_COLORS.amberIcon} />
                 <Text style={styles.pillarTitle}>
-                  {isRtl
-                    ? '٣. فحص سماكة الطلاء والمعادن'
-                    : '3. Paint Thickness & Metal Inspection'}
+                  {translate('common.ui_3_paint_thickness_metal_inspection')}
                 </Text>
               </View>
               <Text style={styles.pillarValMono}>85 - 110 µm</Text>
@@ -167,13 +156,11 @@ export const InspectionCertificateModal: React.FC<Props> = ({
               <View style={[styles.pillarTitleRow, rtlRow(isRtl)]}>
                 <Cpu size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.pillarTitle}>
-                  {isRtl
-                    ? '٤. فحص كمبيوتر السيارة الشامل'
-                    : '4. OBD-II Full ECU Module Scan'}
+                  {translate('common.ui_4_obd_ii_full_ecu_module_scan')}
                 </Text>
               </View>
               <Text style={styles.pillarValEmerald}>
-                {isRtl ? 'صفر أعطال' : '0 Faults'}
+                {translate('common.ui_0_faults')}
               </Text>
             </View>
             <Text style={[styles.pillarBody, rtlText(isRtl)]}>
@@ -187,32 +174,28 @@ export const InspectionCertificateModal: React.FC<Props> = ({
               <View style={[styles.pillarTitleRow, rtlRow(isRtl)]}>
                 <FileText size={16} color={DREVO_COLORS.emeraldBright} />
                 <Text style={styles.pillarTitle}>
-                  {isRtl
-                    ? '٥. تدقيق أوراق المرور والترخيص'
-                    : '5. Legal Documents & Traffic Clearance'}
+                  {translate('common.ui_5_legal_documents_traffic_clearance')}
                 </Text>
               </View>
               <Text style={styles.pillarValEmerald}>
-                {isRtl ? 'شهادة مخالفات نظيفة' : 'Mokhalafat Cleared'}
+                {translate('common.ui_mokhalafat_cleared')}
               </Text>
             </View>
             <View style={styles.moroorRows}>
               <View style={[styles.moroorRow, rtlRow(isRtl)]}>
                 <Text style={styles.moroorLabel}>
-                  {isRtl ? 'صلاحية رخصة التسيير:' : 'Rokhsa Validity:'}
+                  {translate('common.ui_rokhsa_validity')}
                 </Text>
                 <Text style={styles.moroorVal}>
-                  {car.rokhsaValidMonths} {isRtl ? 'شهراً متبقية' : 'months'}
+                  {car.rokhsaValidMonths} {translate('common.ui_months_2')}
                 </Text>
               </View>
               <View style={[styles.moroorRow, rtlRow(isRtl)]}>
                 <Text style={styles.moroorLabel}>
-                  {isRtl ? 'تاريخ الشهادة الإلكترونية:' : 'Traffic Audit Date:'}
+                  {translate('common.ui_traffic_audit_date')}
                 </Text>
                 <Text style={styles.moroorVal}>
-                  {isRtl
-                    ? '٢٠٢٦-١٠-١٨ (موثق إلكترونياً بالنيابة)'
-                    : '2026-10-18 (Online Niyaba Verified)'}
+                  {translate('common.ui_2026_10_18_online_niyaba_verified')}
                 </Text>
               </View>
             </View>

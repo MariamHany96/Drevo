@@ -4,7 +4,7 @@ import { AppText, Chip, Divider, ErrorState, LocationPointsEditor, TextInput } f
 import { CANONICAL_EGYPT_REGIONS } from '../../core/booking/areaMatcher';
 import { ORDERED_WEEK_DAYS } from '../../core/booking/shiftSchedule';
 import { colors } from '../../core/utils/designTokens';
-import { translate } from '../../helpers/translate';
+import { translate, type TextKey } from '../../helpers/translate';
 import { useDirection } from '../../hooks/useDirection';
 import { AreaPicker } from './components/AreaPicker';
 import { ShiftChoice, TransmissionChoice } from './components/ChoiceCards';
@@ -15,6 +15,15 @@ import { useCoachFlow, type CoachFlowProps } from './hooks/useCoachFlow';
 
 type Flow = ReturnType<typeof useCoachFlow>;
 const FIELD = { look: 'coach', labelSize: 'bodyLarge' } as const;
+const WEEKDAY_LABELS: Record<string, TextKey> = {
+  Saturday: 'common.ui_weekday_saturday',
+  Sunday: 'common.ui_weekday_sunday',
+  Monday: 'common.ui_weekday_monday',
+  Tuesday: 'common.ui_weekday_tuesday',
+  Wednesday: 'common.ui_weekday_wednesday',
+  Thursday: 'common.ui_weekday_thursday',
+  Friday: 'common.ui_weekday_friday',
+};
 
 function ProfileStep({ flow: { profile } }: { flow: Flow }) {
   const { row } = useDirection();
@@ -50,7 +59,7 @@ function VehicleStep({ flow: { vehicle, person, isRtl } }: { flow: Flow }) {
       <StepSection title={translate('register.shifts')}><ShiftChoice chosen={vehicle.shifts} onToggle={vehicle.toggleShift} /></StepSection>
       <StepSection title={translate('register.days')}>
         <View style={[row, styles.chips]}>
-          {ORDERED_WEEK_DAYS.map((d) => <Chip key={d.dayEn} size="medium" text={isRtl ? d.dayAr : d.dayEn.slice(0, 3)} selected={vehicle.days.includes(d.dayEn)} onPress={() => vehicle.toggleDay(d.dayEn)} />)}
+          {ORDERED_WEEK_DAYS.map((d) => <Chip key={d.dayEn} size="medium" text={translate(WEEKDAY_LABELS[d.dayEn])} selected={vehicle.days.includes(d.dayEn)} onPress={() => vehicle.toggleDay(d.dayEn)} />)}
         </View>
       </StepSection>
       <LocationPointsEditor

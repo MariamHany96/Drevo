@@ -5,6 +5,7 @@ import { EMERGENCY_NUMBERS, sosShareText, sosStateText, useSosAlert } from '../.
 import { getNativeLocation, openExternalUrl } from '../../services/nativeBridge';
 import { DrevoButton } from '../../components/UiControls';
 import { DREVO_COLORS, DREVO_SHADOWS, DREVO_TYPE, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface EmergencySosModalProps {
   isOpen: boolean;
@@ -34,35 +35,35 @@ export const EmergencySosModal: React.FC<EmergencySosModalProps> = ({ isOpen, on
           <View style={[styles.sosHeader, rtlRow(isRtl)]}>
             <View style={[styles.sosHeaderLeft, rtlRow(isRtl)]}>
               <View style={styles.sosIconBox}><AlertOctagon size={24} color="#FFFFFF" /></View>
-              <Text style={[styles.sosTitle, rtlText(isRtl)]}>{isRtl ? 'هل تحتاج إلى مساعدة؟' : 'Do you need help?'}</Text>
+              <Text style={[styles.sosTitle, rtlText(isRtl)]}>{translate('common.ui_do_you_need_help')}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel={isRtl ? 'إغلاق' : 'Close'} style={styles.headerActionBtn}><X size={16} color="#FFFFFF" /></TouchableOpacity>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel={translate('common.close')} style={styles.headerActionBtn}><X size={16} color="#FFFFFF" /></TouchableOpacity>
           </View>
           <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.bodyContent}>
             <View style={[{ gap: 8 }, rtlRow(isRtl)]}>
               {EMERGENCY_NUMBERS.map((n) => (
                 <TouchableOpacity key={n.id} accessibilityRole="button" onPress={() => call(n.phone)} style={[styles.serviceCallPill, { flex: 1, minHeight: 60, justifyContent: 'center' }]}>
                   <PhoneCall size={16} color="#FFFFFF" />
-                  <Text style={styles.servicePhoneText}>{`${isRtl ? n.nameAr : n.nameEn} ${n.phone}`}</Text>
+                  <Text style={styles.servicePhoneText}>{`${translate(n.nameKey)} ${n.phone}`}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             <View style={styles.broadcastCard} accessibilityLiveRegion="polite">
               <View style={[styles.broadcastStatusRow, rtlRow(isRtl)]}>
                 <ShieldCheck size={16} color={DREVO_COLORS.crimson} />
-                <Text style={[styles.broadcastStatusText, { flex: 1 }, rtlText(isRtl)]}>{sosStateText(state, isRtl)}</Text>
+                <Text style={[styles.broadcastStatusText, { flex: 1 }, rtlText(isRtl)]}>{sosStateText(state)}</Text>
               </View>
-              {state === 'failed' ? <DrevoButton size="sm" variant="outline" isRtl={isRtl} onPress={retry}>{isRtl ? 'إعادة الإرسال' : 'Send again'}</DrevoButton> : null}
+              {state === 'failed' ? <DrevoButton size="sm" variant="outline" isRtl={isRtl} onPress={retry}>{translate('common.ui_send_again')}</DrevoButton> : null}
             </View>
             {instructorName && instructorPhone ? (
               <View style={[styles.coachEmergencyCard, rtlRow(isRtl)]}>
                 <View style={[styles.coachEmergencyLeft, rtlRow(isRtl)]}>
                   <Car size={16} color={DREVO_COLORS.cobalt} />
-                  <Text style={[styles.coachNameText, rtlText(isRtl)]}>{`${isRtl ? 'الكابتن: ' : 'Coach: '}${instructorName}`}</Text>
+                  <Text style={[styles.coachNameText, rtlText(isRtl)]}>{`${translate('common.ui_coach_2')}${instructorName}`}</Text>
                 </View>
                 <TouchableOpacity accessibilityRole="button" onPress={() => call(instructorPhone)} style={[styles.callCoachBtn, { minHeight: 44 }, rtlRow(isRtl)]}>
                   <PhoneCall size={12} color="#FFFFFF" />
-                  <Text style={styles.callCoachText}>{isRtl ? 'اتصال' : 'Call'}</Text>
+                  <Text style={styles.callCoachText}>{translate('common.ui_call')}</Text>
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -70,19 +71,19 @@ export const EmergencySosModal: React.FC<EmergencySosModalProps> = ({ isOpen, on
               <View style={[styles.gpsLabelRow, rtlRow(isRtl)]}>
                 <MapPin size={15} color={DREVO_COLORS.crimson} />
                 <Text style={styles.gpsLabelText}>
-                  {position ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}` : state === 'sending' ? (isRtl ? 'جارٍ تحديد موقعك...' : 'Finding your location...') : isRtl ? 'لم نتمكن من تحديد موقعك.' : 'We could not find your location.'}
+                  {position ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}` : state === 'sending' ? (translate('common.ui_finding_your_location')) : translate('common.ui_we_could_not_find_your_location')}
                 </Text>
               </View>
               {position ? (
-                <DrevoButton size="sm" variant="outline" isRtl={isRtl} onPress={() => void Share.share({ message: sosShareText(position, isRtl) }).catch(() => undefined)} leftIcon={<Share2 size={13} color={DREVO_COLORS.cobalt} />}>
-                  {isRtl ? 'مشاركة الموقع' : 'Share location'}
+                <DrevoButton size="sm" variant="outline" isRtl={isRtl} onPress={() => void Share.share({ message: sosShareText(position) }).catch(() => undefined)} leftIcon={<Share2 size={13} color={DREVO_COLORS.cobalt} />}>
+                  {translate('common.ui_share_location')}
                 </DrevoButton>
               ) : null}
             </View>
           </ScrollView>
           <View style={[styles.footer, rtlRow(isRtl)]}>
             <DrevoButton variant="secondary" loading={closing} isRtl={isRtl} onPress={() => void finish()} leftIcon={<CheckCircle2 size={16} color={DREVO_COLORS.emeraldBright} />} style={{ flex: 1 }}>
-              {isRtl ? 'أنا بخير، إغلاق البلاغ' : 'I am safe, close the alert'}
+              {translate('common.ui_i_am_safe_close_the_alert')}
             </DrevoButton>
           </View>
         </View>

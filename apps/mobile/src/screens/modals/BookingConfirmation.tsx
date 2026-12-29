@@ -43,6 +43,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface BookingConfirmationProps {
   isOpen: boolean;
@@ -159,16 +160,14 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
       visible={isOpen}
       onClose={onClose}
       isRtl={isRtl}
-      title={isRtl ? 'مراجعة وتأكيد الحجز' : 'Review & Confirm Booking'}
+      title={translate('common.ui_review_confirm_booking')}
       subtitle={
-        isRtl
-          ? 'راجع المدرب والموعد ونقطة الالتقاء قبل الدفع'
-          : 'Review coach, time slot, and pickup spot before payment'
+        translate('common.ui_review_coach_time_slot_and_pickup_spot_before_pa')
       }
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onClose} style={styles.cancelBtn}>
-            <Text style={styles.cancelBtnText}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+            <Text style={styles.cancelBtnText}>{translate('common.ui_cancel')}</Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.85}
@@ -188,7 +187,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
           >
             <CheckCircle2 size={16} color="#FFFFFF" />
             <Text style={styles.confirmBtnText}>
-              {isRtl ? 'تأكيد الحجز' : 'Confirm Booking'}
+              {translate('common.ui_confirm_booking')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -209,7 +208,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             </Text>
             <View style={[styles.verifiedTag, rtlRow(isRtl)]}>
               <ShieldCheck size={13} color={DREVO_COLORS.emerald} />
-              <Text style={styles.verifiedTagText}>{isRtl ? 'معتمد' : 'Verified'}</Text>
+              <Text style={styles.verifiedTagText}>{translate('common.ui_verified_2')}</Text>
             </View>
           </View>
 
@@ -217,14 +216,14 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             <View style={[styles.statItem, rtlRow(isRtl)]}>
               <Star size={13} color={DREVO_COLORS.amber} fill={DREVO_COLORS.amber} />
               <Text style={[styles.statVal, styles.tabular]}>
-                {instructor.rating ? instructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                {instructor.rating ? instructor.rating.toFixed(1) : translate('common.ui_new')}
               </Text>
             </View>
             <Text style={styles.dotSep}>·</Text>
             <View style={[styles.statItem, rtlRow(isRtl)]}>
               <Award size={13} color={DREVO_COLORS.cobalt} />
               <Text style={styles.statExp}>
-                {isRtl ? `${experienceYears} سنوات خبرة` : `${experienceYears} yrs exp`}
+                {translate('common.ui_value0_yrs_exp', { value0: String(experienceYears) })}
               </Text>
             </View>
           </View>
@@ -240,13 +239,13 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
       <View style={styles.sectionCard}>
         <View style={[styles.sectionTopRow, rtlRow(isRtl)]}>
           <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-            {isRtl ? 'تفاصيل الموعد ونقطة الالتقاء' : 'Schedule & Pickup Details'}
+            {translate('common.ui_schedule_pickup_details')}
           </Text>
           {distanceKm !== null ? (
             <View style={[styles.distBadge, rtlRow(isRtl)]}>
               <Navigation size={12} color={DREVO_COLORS.cobalt} />
               <Text style={[styles.distText, styles.tabular]}>
-                {distanceKm} {isRtl ? 'كم' : 'km'}
+                {distanceKm} {translate('common.ui_km')}
               </Text>
             </View>
           ) : null}
@@ -257,7 +256,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             <Calendar size={16} color={DREVO_COLORS.cobalt} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.dateSlotLabel, rtlText(isRtl)]}>
-                {isRtl ? 'التاريخ' : 'Start Date'}
+                {translate('common.ui_start_date')}
               </Text>
               <Text style={[styles.dateSlotValue, rtlText(isRtl)]} numberOfLines={1}>
                 {selectedDate}
@@ -269,7 +268,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             <Clock size={16} color={DREVO_COLORS.cobalt} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.dateSlotLabel, rtlText(isRtl)]}>
-                {isRtl ? 'الفترة الزمنية' : 'Time Slot'}
+                {translate('common.ui_time_slot')}
               </Text>
               <Text
                 style={[styles.dateSlotValue, styles.tabular, rtlText(isRtl)]}
@@ -284,9 +283,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         {shiftSubSlots.length > 0 ? (
           <View style={{ gap: 6, paddingTop: 4 }}>
             <Text style={[styles.subSlotTitle, rtlText(isRtl)]}>
-              {isRtl
-                ? `اختر توقيت البدء المفضل (${formatSessionDurationLabel(sessionDurationMinutes, true)}):`
-                : `Preferred ${formatSessionDurationLabel(sessionDurationMinutes, false)} window:`}
+              {translate('common.ui_preferred_value0_window', { value0: (isRtl) ? String(formatSessionDurationLabel(sessionDurationMinutes, true)) : String(formatSessionDurationLabel(sessionDurationMinutes, false)) })}
             </Text>
             <View style={[styles.subSlotWrap, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -339,7 +336,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         <View style={[styles.pickupSpotFooter, rtlRow(isRtl)]}>
           <MapPin size={14} color={DREVO_COLORS.cobalt} />
           <Text style={[styles.pickupSpotText, rtlText(isRtl)]} numberOfLines={1}>
-            {isRtl ? 'نقطة التدريب: ' : 'Pickup spot: '}
+            {translate('common.ui_pickup_spot')}
             <Text style={{ fontWeight: '800', color: DREVO_COLORS.ink }}>
               {(isRtl
                 ? chosenPoint?.nameAr || chosenPoint?.nameEn
@@ -363,12 +360,8 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             <MapPin size={15} color={DREVO_COLORS.cobalt} />
             <Text style={styles.sectionHeading}>
               {instructorPoints.length > 0
-                ? isRtl
-                  ? 'موقع التدريب ونقاط التجمع المتاحة'
-                  : 'Location & Pickup Points'
-                : isRtl
-                ? 'موقع المدرب على الخريطة'
-                : 'Coach Location on Map'}
+                ? translate('common.ui_location_pickup_points')
+                : translate('common.ui_coach_location_on_map')}
             </Text>
           </View>
           <MapViewCard
@@ -392,7 +385,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
       {/* Package Selector */}
       <View style={{ gap: 8 }}>
         <Text style={[styles.sectionHeading, rtlText(isRtl)]}>
-          {isRtl ? 'باقة التدريب' : 'Course Package'}
+          {translate('common.ui_course_package')}
         </Text>
         <View style={{ gap: 8 }}>
           {packages.map((pkg) => {
@@ -428,14 +421,14 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                     {isRtl ? pkg.titleAr : pkg.title}
                   </Text>
                   <Text style={[styles.pkgMeta, styles.tabular, rtlText(isRtl)]}>
-                    {pkg.hours} {isRtl ? 'ساعة عملية' : 'hrs'} ·{' '}
+                    {pkg.hours} {translate('common.ui_hrs')} ·{' '}
                     {calculatePackageSessionsCount(pkg.hours, sessionDurationMinutes)}{' '}
-                    {isRtl ? 'حصص' : 'sessions'} ·{' '}
+                    {translate('common.ui_sessions')} ·{' '}
                     {formatSessionDurationLabel(sessionDurationMinutes, isRtl, true)}
                   </Text>
                 </View>
                 <Text style={[styles.pkgPrice, styles.tabular]}>
-                  {pkgPrice.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                  {pkgPrice.toLocaleString()} {translate('common.ui_egp')}
                 </Text>
               </TouchableOpacity>
             );
@@ -447,16 +440,16 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
       <View style={styles.sectionCard}>
         <View style={[styles.totalRow, rtlRow(isRtl)]}>
           <Text style={[styles.totalLabel, rtlText(isRtl)]}>
-            {isRtl ? 'الإجمالي المستحق:' : 'Total Summary:'}
+            {translate('common.ui_total_summary')}
           </Text>
           <View style={{ alignItems: isRtl ? 'flex-start' : 'flex-end' }}>
             {resolvedTotalPriceEgp !== activePackage.priceEgp ? (
               <Text style={[styles.strikePrice, styles.tabular]}>
-                {activePackage.priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                {activePackage.priceEgp.toLocaleString()} {translate('common.ui_egp')}
               </Text>
             ) : null}
             <Text style={[styles.totalValue, styles.tabular]}>
-              {resolvedTotalPriceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {resolvedTotalPriceEgp.toLocaleString()} {translate('common.ui_egp')}
             </Text>
           </View>
         </View>
@@ -484,12 +477,8 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
               ]}
             >
               {resolvedTotalPriceEgp < activePackage.priceEgp
-                ? isRtl
-                  ? `سعر المركز المعتمد أقل بـ ${(activePackage.priceEgp - resolvedTotalPriceEgp).toLocaleString()} ج.م عن السعر الإقليمي المرجعي.`
-                  : `Confirmed center rate saves ${(activePackage.priceEgp - resolvedTotalPriceEgp).toLocaleString()} EGP compared to the regional benchmark.`
-                : isRtl
-                ? `سعر المركز المعتمد يزيد بـ ${(resolvedTotalPriceEgp - activePackage.priceEgp).toLocaleString()} ج.م عن السعر الإقليمي المرجعي شاملاً رسوم المنصة.`
-                : `Confirmed center rate is +${(resolvedTotalPriceEgp - activePackage.priceEgp).toLocaleString()} EGP above the regional benchmark (commission included).`}
+                ? translate('common.ui_confirmed_center_rate_saves_value0_egp_compared', { value0: String((activePackage.priceEgp - resolvedTotalPriceEgp).toLocaleString()) })
+                : translate('common.ui_confirmed_center_rate_is_value0_egp_above_the_re', { value0: String((resolvedTotalPriceEgp - activePackage.priceEgp).toLocaleString()) })}
             </Text>
           </View>
         ) : null}
@@ -516,7 +505,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                 },
               ]}
             >
-              {isRtl ? 'جدولة مرنة حصة بحصة' : 'Flexible Rolling'}
+              {translate('common.ui_flexible_rolling')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button"
@@ -540,7 +529,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
                 },
               ]}
             >
-              {isRtl ? 'تثبيت كافة الحصص' : 'Lock Full Schedule'}
+              {translate('common.ui_lock_full_schedule')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -548,9 +537,7 @@ export const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         <View style={[styles.escrowBar, rtlRow(isRtl)]}>
           <Lock size={15} color={DREVO_COLORS.cobalt} />
           <Text style={[styles.escrowBarText, rtlText(isRtl)]}>
-            {isRtl
-              ? 'يتم حفظ المبلغ في حماية الدفع ولا يُصرف للمدرب إلا بعد إتمام كل حصة.'
-              : 'Protected — the coach earns each lesson only after it is completed.'}
+            {translate('common.ui_protected_the_coach_earns_each_lesson_only_after')}
           </Text>
         </View>
       </View>

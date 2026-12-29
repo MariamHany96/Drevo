@@ -58,6 +58,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface InteractiveBookingCalendarModalProps {
   isOpen: boolean;
@@ -434,7 +435,7 @@ export const InteractiveBookingCalendarModal: React.FC<
   ]);
 
   const openTimes = useOpenTimes(coach?.id, formatDateToIsoDay(selectedDate), durationMinutes, isOpen);
-  const openTimesNote = openTimesMessage(openTimes, isRtl);
+  const openTimesNote = openTimesMessage(openTimes);
   const timeSlots = useMemo(() => openTimes.times.map((t, idx) => ({ ...t, id: `slot-${idx}`, timeRange: t.label, timeRangeAr: t.label, period: t.shiftId, isAvailable: t.open })), [openTimes.times]);
 
   const selectedSlot =
@@ -457,15 +458,13 @@ export const InteractiveBookingCalendarModal: React.FC<
   const handleConfirmReservation = async () => {
     if (selectedDaySameDayCheck.hasSameDay) {
       setBookingError(
-        isRtl
-          ? `لا يمكن حجز حصتين في نفس اليوم. الحصة #${selectedDaySameDayCheck.conflictingSessionNumber ?? ''} محجوزة بالفعل في هذا اليوم.`
-          : `You cannot book two lessons on the same day. Lesson #${selectedDaySameDayCheck.conflictingSessionNumber ?? ''} is already scheduled on this day.`
+        translate('common.ui_you_cannot_book_two_lessons_on_the_same_day_less', { value0: String(selectedDaySameDayCheck.conflictingSessionNumber ?? '') })
       );
       return;
     }
 
     if (!selectedSlot) {
-      setBookingError(isRtl ? 'اختر موعداً متاحاً.' : 'Choose an open time.');
+      setBookingError(translate('common.ui_choose_an_open_time'));
       return;
     }
     setIsConfirming(true);
@@ -487,9 +486,7 @@ export const InteractiveBookingCalendarModal: React.FC<
         if (!reschedRes.success) {
           setBookingError(
             (isRtl ? reschedRes.errorAr : reschedRes.error) ||
-              (isRtl
-                ? 'تعذر تعديل الموعد قبل الحصة بأقل من ٦ ساعات.'
-                : 'Rescheduling is closed within 6 hours of start.')
+              (translate('common.ui_rescheduling_is_closed_within_6_hours_of_start'))
           );
           return;
         }
@@ -518,9 +515,7 @@ export const InteractiveBookingCalendarModal: React.FC<
 
       triggerHaptic('success');
       setShowBookingSuccessToast(
-        isRtl
-          ? `تم إرسال طلب الحصة #${sessionNumber} ليوم ${formattedSelectedDateAr} (${selectedSlot.timeRangeAr}) بانتظار تأكيد الكابتن والمركز ✓`
-          : `Lesson #${sessionNumber} requested for ${formattedSelectedDateEn} (${selectedSlot.timeRange}) — awaiting coach/center confirmation ✓`
+        translate('common.ui_lesson_value0_requested_for_value1_value2_awaiti', { value0: String(sessionNumber), value1: (isRtl) ? String(formattedSelectedDateAr) : String(formattedSelectedDateEn), value2: (isRtl) ? String(selectedSlot.timeRangeAr) : String(selectedSlot.timeRange) })
       );
       onClose();
     } finally {
@@ -548,25 +543,19 @@ export const InteractiveBookingCalendarModal: React.FC<
                 <View style={[styles.headerTitleRow, rtlRow(isRtl)]}>
                   <Text style={[styles.headerTitle, rtlText(isRtl)]}>
                     {isReschedule
-                      ? isRtl
-                        ? 'طلب تغيير موعد الحصة'
-                        : 'Reschedule Lesson'
-                      : isRtl
-                      ? 'جدول حجز مواعيد الحصص'
-                      : 'Lesson Booking Calendar'}
+                      ? translate('common.ui_reschedule_lesson')
+                      : translate('common.ui_lesson_booking_calendar')}
                   </Text>
                   {isReschedule ? (
                     <View style={styles.approvalPill}>
                       <Text style={styles.approvalPillText}>
-                        {isRtl ? 'يتطلب موافقة الكابتن' : 'Coach Approval'}
+                        {translate('common.ui_coach_approval')}
                       </Text>
                     </View>
                   ) : null}
                 </View>
                 <Text style={[styles.headerSub, rtlText(isRtl)]}>
-                  {isRtl
-                    ? `تحديد اليوم والتوقيت للحصة التدريبية رقم ${sessionNumber}`
-                    : `Select Date & Time Window for Session #${sessionNumber}`}
+                  {translate('common.ui_select_date_time_window_for_session_value0', { value0: String(sessionNumber) })}
                 </Text>
               </View>
             </View>
@@ -581,12 +570,10 @@ export const InteractiveBookingCalendarModal: React.FC<
                 <Car size={24} color={DREVO_COLORS.cobalt} />
               </View>
               <Text style={styles.emptyTitle}>
-                {isRtl ? 'اختر مدرباً في منطقتك أولاً' : 'Select a Coach in Your Area First'}
+                {translate('common.ui_select_a_coach_in_your_area_first')}
               </Text>
               <Text style={styles.emptyDesc}>
-                {isRtl
-                  ? 'اختر مدرباً مستقلاً في منطقتك أو أرسل طلباً للمراكز المعتمدة ليظهر لك المدربون المتاحون.'
-                  : 'Choose an independent coach in your area or send a request to local approved centers first.'}
+                {translate('common.ui_choose_an_independent_coach_in_your_area_or_send')}
               </Text>
             </View>
           ) : (
@@ -623,7 +610,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                 <View style={[styles.prepaidBadge, rtlRow(isRtl)]}>
                   <ShieldCheck size={13} color={DREVO_COLORS.emeraldBright} />
                   <Text style={styles.prepaidBadgeText}>
-                    {isRtl ? 'رصيد مضمون' : 'Pre-paid Pass'}
+                    {translate('common.ui_pre_paid_pass')}
                   </Text>
                 </View>
               </View>
@@ -638,7 +625,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                 <View style={{ gap: 10 }}>
                   <View style={[styles.sectionTopRow, rtlRow(isRtl)]}>
                     <Text style={[styles.sectionKicker, rtlText(isRtl)]}>
-                      {isRtl ? '١. اختر يوم الحصة التدريبية' : '1. Select Training Date'}
+                      {translate('common.ui_1_select_training_date')}
                     </Text>
 
                     <View style={[styles.monthNav, rtlRow(isRtl)]}>
@@ -729,9 +716,7 @@ export const InteractiveBookingCalendarModal: React.FC<
 
                           {cell.isOccupiedDay ? (
                             <Text style={styles.dayCellTag}>
-                              {isRtl
-                                ? `ح#${cell.occupiedSessionNumber ?? ''}`
-                                : `L#${cell.occupiedSessionNumber ?? ''}`}
+                              {translate('common.ui_l_value0', { value0: String(cell.occupiedSessionNumber ?? '') })}
                             </Text>
                           ) : !isDisabled ? (
                             <View
@@ -755,15 +740,13 @@ export const InteractiveBookingCalendarModal: React.FC<
                   <View style={[styles.policyNoteBox, rtlRow(isRtl)]}>
                     <AlertCircle size={14} color={DREVO_COLORS.amberIcon} />
                     <Text style={[styles.policyNoteText, rtlText(isRtl)]}>
-                      {isRtl
-                        ? 'قاعدة اليوم الواحد: يُسمح بحجز حصة واحدة فقط في اليوم الواحد، ويتم تأكيد توفر المدرب قبل تثبيت الحصة التالية.'
-                        : 'One-lesson-per-day policy: same-day booking is locked, and every next lesson is verified with the coach/center.'}
+                      {translate('common.ui_one_lesson_per_day_policy_same_day_booking_is_lo')}
                     </Text>
                   </View>
 
                   <View style={[styles.selectedDayBanner, rtlRow(isRtl)]}>
                     <Text style={styles.selectedDayLabel}>
-                      {isRtl ? 'اليوم المحدد للتدريب:' : 'Selected Training Day:'}
+                      {translate('common.ui_selected_training_day')}
                     </Text>
                     <Text style={[styles.selectedDayVal, styles.tabular]}>
                       {isRtl ? formattedSelectedDateAr : formattedSelectedDateEn}
@@ -775,12 +758,10 @@ export const InteractiveBookingCalendarModal: React.FC<
                 <View style={styles.sectionDividerTop}>
                   <View style={[styles.sectionTopRow, rtlRow(isRtl)]}>
                     <Text style={[styles.sectionKicker, rtlText(isRtl)]}>
-                      {isRtl
-                        ? `٢. حدد الموعد المتاح (${formatSessionDurationLabel(durationMinutes, true)})`
-                        : `2. Select Available Slot (${formatSessionDurationLabel(durationMinutes, false)})`}
+                      {translate('common.ui_2_select_available_slot_value0', { value0: (isRtl) ? String(formatSessionDurationLabel(durationMinutes, true)) : String(formatSessionDurationLabel(durationMinutes, false)) })}
                     </Text>
                     <Text style={styles.syncLabel}>
-                      {isRtl ? 'مطابقة مع شفت المدرب' : 'Synced to Coach Schedule'}
+                      {translate('common.ui_synced_to_coach_schedule')}
                     </Text>
                   </View>
 
@@ -854,16 +835,10 @@ export const InteractiveBookingCalendarModal: React.FC<
                               </Text>
                               <Text style={styles.slotSubStatus}>
                                 {isBlocked
-                                  ? isRtl
-                                    ? 'محجوز / قيد التأكيد'
-                                    : 'Booked / Held'
+                                  ? translate('common.ui_booked_held')
                                   : isAvailable
-                                  ? isRtl
-                                    ? 'متاح ضمن جدول المدرب'
-                                    : 'Within coach working hours'
-                                  : isRtl
-                                  ? 'غير متاح'
-                                  : 'Unavailable'}
+                                  ? translate('common.ui_within_coach_working_hours')
+                                  : translate('common.ui_unavailable')}
                               </Text>
                             </View>
                           </View>
@@ -905,11 +880,11 @@ export const InteractiveBookingCalendarModal: React.FC<
                     <View style={[styles.kickerWithIcon, rtlRow(isRtl)]}>
                       <BookOpen size={15} color={DREVO_COLORS.cobalt} />
                       <Text style={[styles.sectionKicker, rtlText(isRtl)]}>
-                        {isRtl ? '٣. خطة التدريب المقررة من الكابتن' : '3. Trainer-Mandated Lesson Plan'}
+                        {translate('common.ui_3_trainer_mandated_lesson_plan')}
                       </Text>
                     </View>
                     <Text style={styles.trainerAssignedTag}>
-                      {isRtl ? 'محددة من المدرب' : 'Trainer Assigned'}
+                      {translate('common.ui_trainer_assigned')}
                     </Text>
                   </View>
 
@@ -917,9 +892,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                     <View style={[styles.syllabusTop, rtlRow(isRtl)]}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={[styles.syllabusKicker, styles.tabular, rtlText(isRtl)]}>
-                          {isRtl
-                            ? `المنهج التدريبي المعتمد - الحصة رقم #${sessionNumber}`
-                            : `Official Syllabus - Session #${sessionNumber}`}
+                          {translate('common.ui_official_syllabus_session_value0', { value0: String(sessionNumber) })}
                         </Text>
                         <Text style={[styles.syllabusTitle, rtlText(isRtl)]}>
                           {isRtl ? trainerPlan.titleAr : trainerPlan.titleEn}
@@ -931,9 +904,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                     </View>
 
                     <Text style={[styles.skillsPlanLabel, rtlText(isRtl)]}>
-                      {isRtl
-                        ? 'المهارات المخطط إتقانها خلال الحصة:'
-                        : 'Target Skills Prescribed by Coach:'}
+                      {translate('common.ui_target_skills_prescribed_by_coach')}
                     </Text>
 
                     <View style={{ gap: 6 }}>
@@ -961,7 +932,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                 {/* 4. Pickup Location & Map */}
                 <View style={styles.sectionDividerTop}>
                   <Text style={[styles.pickupInputLabel, rtlText(isRtl)]}>
-                    {isRtl ? 'نقطة الانطلاق ومكان لقاء الكابتن:' : 'Pickup & Meeting Point:'}
+                    {translate('common.ui_pickup_meeting_point')}
                   </Text>
                   <View style={[styles.pickupInputBox, rtlRow(isRtl)]}>
                     <MapPin size={16} color={DREVO_COLORS.cobalt} />
@@ -969,9 +940,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                       value={pickupArea}
                       onChangeText={setPickupArea}
                       placeholder={
-                        isRtl
-                          ? 'مثال: شارع التسعين الجنوبي، التجمع الخامس'
-                          : 'e.g. South 90th St, New Cairo'
+                        translate('common.ui_e_g_south_90th_st_new_cairo')
                       }
                       placeholderTextColor="#6B7189"
                       style={[styles.pickupInputField, rtlText(isRtl)]}
@@ -1011,12 +980,8 @@ export const InteractiveBookingCalendarModal: React.FC<
                   <ShieldCheck size={15} color={DREVO_COLORS.emeraldBright} />
                   <Text style={styles.footerNoteText}>
                     {isReschedule
-                      ? isRtl
-                        ? 'طلب التغيير مجاني بالكامل'
-                        : 'Free Reschedule'
-                      : isRtl
-                      ? 'يُرسل للكابتن/المركز لتأكيد التوفر'
-                      : 'Sent to coach/center to confirm'}
+                      ? translate('common.ui_free_reschedule')
+                      : translate('common.ui_sent_to_coach_center_to_confirm')}
                   </Text>
                 </View>
 
@@ -1026,7 +991,7 @@ export const InteractiveBookingCalendarModal: React.FC<
                     onPress={onClose}
                     style={styles.cancelBtn}
                   >
-                    <Text style={styles.cancelBtnText}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+                    <Text style={styles.cancelBtnText}>{translate('common.ui_cancel')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.85}
@@ -1044,23 +1009,21 @@ export const InteractiveBookingCalendarModal: React.FC<
                       <>
                         <ActivityIndicator size="small" color="#FFFFFF" />
                         <Text style={styles.confirmBtnText}>
-                          {isRtl ? 'جاري المعالجة...' : 'Processing...'}
+                          {translate('common.ui_processing')}
                         </Text>
                       </>
                     ) : isReschedule ? (
                       <>
                         <Send size={15} color="#FFFFFF" />
                         <Text style={styles.confirmBtnText}>
-                          {isRtl
-                            ? 'إرسال طلب التغيير للكابتن'
-                            : 'Send Reschedule Request to Coach'}
+                          {translate('common.ui_send_reschedule_request_to_coach')}
                         </Text>
                       </>
                     ) : (
                       <>
                         <Check size={15} color="#FFFFFF" />
                         <Text style={styles.confirmBtnText}>
-                          {isRtl ? 'طلب وتأكيد الموعد' : 'Request Lesson Slot'}
+                          {translate('common.ui_request_lesson_slot')}
                         </Text>
                       </>
                     )}

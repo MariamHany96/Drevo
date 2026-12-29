@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiService } from '../api/apiService';
+import { translate, type TextKey } from '../../helpers/translate';
 
 export interface SosPosition { lat: number; lng: number; accuracyMeters?: number }
 export type SosState = 'sending' | 'saved' | 'failed';
 /** Public emergency numbers in Egypt. They are never dialled automatically. */
 export const EMERGENCY_NUMBERS = [
-  { id: 'police', phone: '122', nameEn: 'Police', nameAr: 'شرطة النجدة' },
-  { id: 'ambulance', phone: '123', nameEn: 'Ambulance', nameAr: 'الإسعاف' },
+  { id: 'police', phone: '122', nameKey: 'common.ui_emergency_police' as const },
+  { id: 'ambulance', phone: '123', nameKey: 'common.ui_emergency_ambulance' as const },
 ] as const;
 
 /** Saves one alert each time the screen opens. It reports only what really happened. */
@@ -34,12 +35,13 @@ export function useSosAlert(isOpen: boolean, locate: () => Promise<SosPosition>)
   }, [isOpen, send]);
   return { position, state, alertId, retry: () => void send(() => true), close: async () => { if (alertId) await ApiService.resolveEmergencySos(alertId); } };
 }
-export const sosStateText = (state: SosState, ar: boolean) => ({
-  sending: ar ? 'جارٍ إرسال بلاغك إلى فريق دريفو...' : 'Sending your alert to the Drevo team...',
-  saved: ar ? 'تم حفظ بلاغك لدى فريق دريفو. إذا كنت في خطر فاتصل بالشرطة أو الإسعاف الآن.' : 'Your alert was saved for the Drevo team. If you are in danger, call the police or an ambulance now.',
-  failed: ar ? 'لم يُرسل البلاغ. اتصل بالشرطة أو الإسعاف مباشرة.' : 'The alert was not sent. Call the police or an ambulance directly.',
-}[state]);
-export const sosShareText = (p: SosPosition, ar: boolean) => {
+const SOS_STATE_TEXT: Record<SosState, TextKey> = {
+  sending: 'common.ui_sos_sending',
+  saved: 'common.ui_sos_saved',
+  failed: 'common.ui_sos_failed',
+};
+export const sosStateText = (state: SosState) => translate(SOS_STATE_TEXT[state]);
+export const sosShareText = (p: SosPosition) => {
   const url = `https://maps.google.com/?q=${p.lat},${p.lng}`;
-  return ar ? `أحتاج إلى مساعدة أثناء حصة قيادة. موقعي: ${url}` : `I need help during a driving lesson. My location: ${url}`;
+  return translate('common.ui_sos_share_text', { value0: url });
 };

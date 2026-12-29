@@ -55,6 +55,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   onClose: () => void;
@@ -177,7 +178,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
     if (!selectedInstructor) return;
     const chosenSlot = openSlots[selectedSlotIndex] || openSlots[0];
     if (!chosenSlot) {
-      setShowBookingSuccessToast(isRtl ? 'لا توجد مواعيد متاحة هذا الأسبوع.' : 'This coach has no open times this week.');
+      setShowBookingSuccessToast(translate('common.ui_this_coach_has_no_open_times_this_week'));
       return;
     }
 
@@ -209,30 +210,22 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
             <View style={[styles.headerTitleRow, rtlRow(isRtl)]}>
               <Text style={[styles.headerTitle, rtlText(isRtl)]} numberOfLines={1}>
                 {step === 'instructors'
-                  ? isRtl
-                    ? 'اختيار الكابتن المعتمد'
-                    : 'Select Verified Instructor'
+                  ? translate('common.ui_select_verified_instructor')
                   : step === 'packages'
-                  ? isRtl
-                    ? 'اختيار باقة التدريب المعتمدة'
-                    : 'Select Driving Course Package'
-                  : isRtl
-                  ? 'تحديد موعد الحصة الأولى وتأكيد الحجز'
-                  : 'First lesson and payment'}
+                  ? translate('common.ui_select_driving_course_package')
+                  : translate('common.ui_first_lesson_and_payment')}
               </Text>
               <ShieldCheck size={16} color={DREVO_COLORS.emeraldBright} />
             </View>
             <Text style={[styles.headerSubtitle, rtlText(isRtl)]}>
-              {isRtl
-                ? 'فحص أمني جنائي معتمد، سيارات بدواسات مزدوجة، ضمان بنكي كامل'
-                : 'Documents reviewed, dual-pedal cars, payment protected per lesson'}
+              {translate('common.ui_documents_reviewed_dual_pedal_cars_payment_prote')}
             </Text>
           </View>
 
           <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={onClose}
-            accessibilityLabel={isRtl ? 'إغلاق' : 'Close'}
+            accessibilityLabel={translate('common.close')}
             style={styles.closeBtn}
           >
             <X size={20} color={DREVO_COLORS.inkMuted} />
@@ -267,7 +260,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 step === 'instructors' ? styles.stepLabelActive : undefined,
               ]}
             >
-              {isRtl ? '١. الكابتن' : '1. Instructor'}
+              {translate('common.ui_1_instructor')}
             </Text>
           </TouchableOpacity>
 
@@ -301,7 +294,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 step === 'packages' ? styles.stepLabelActive : undefined,
               ]}
             >
-              {isRtl ? '٢. الباقة' : '2. Package'}
+              {translate('common.ui_2_package')}
             </Text>
           </TouchableOpacity>
 
@@ -335,7 +328,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 step === 'strategy_slot' ? styles.stepLabelActive : undefined,
               ]}
             >
-              {isRtl ? '٣. الموعد والدفع' : '3. Slot & Pay'}
+              {translate('common.ui_3_slot_pay')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -359,7 +352,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                     onPress={() => setViewMode('list')}
                     style={styles.switchBtn}
                   >
-                    <Text style={styles.switchBtnText}>{isRtl ? 'قائمة' : 'List'}</Text>
+                    <Text style={styles.switchBtnText}>{translate('common.ui_list')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.85}
@@ -368,7 +361,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                   >
                     <Navigation size={12} color={DREVO_COLORS.cobalt} />
                     <Text style={[styles.switchBtnText, styles.switchBtnTextActive]}>
-                      {isRtl ? 'الخريطة' : 'Map'}
+                      {translate('common.ui_map')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -407,9 +400,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                     placeholder={
-                      isRtl
-                        ? 'ابحث باسم المدرب، الموديل، أو المنطقة...'
-                        : 'Search by name, car model, or area...'
+                      translate('common.ui_search_by_name_car_model_or_area')
                     }
                     placeholderTextColor={DREVO_COLORS.inkMuted}
                     style={[styles.searchInput, rtlText(isRtl)]}
@@ -424,7 +415,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 {/* Filter Toolbar */}
                 <View style={[styles.filterRow, rtlRow(isRtl)]}>
                   <View style={[styles.gearRow, rtlRow(isRtl)]}>
-                    <Text style={styles.gearLabel}>{isRtl ? 'الناقل:' : 'Gear:'}</Text>
+                    <Text style={styles.gearLabel}>{translate('common.ui_gear_2')}</Text>
                     {(['all', 'automatic', 'manual'] as const).map((trans) => {
                       const active = transmissionFilter === trans;
                       return (
@@ -441,16 +432,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                             ]}
                           >
                             {trans === 'all'
-                              ? isRtl
-                                ? 'الكل'
-                                : 'All'
+                              ? translate('common.ui_all')
                               : trans === 'automatic'
-                              ? isRtl
-                                ? 'أوتوماتيك'
-                                : 'Auto'
-                              : isRtl
-                              ? 'مانيوال'
-                              : 'Manual'}
+                              ? translate('common.ui_auto')
+                              : translate('common.ui_manual_2')}
                           </Text>
                         </TouchableOpacity>
                       );
@@ -479,7 +464,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                           viewMode === 'list' ? styles.switchBtnTextActive : undefined,
                         ]}
                       >
-                        {isRtl ? 'قائمة' : 'List'}
+                        {translate('common.ui_list')}
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity accessibilityRole="button"
@@ -488,14 +473,14 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                       style={[styles.switchBtn, rtlRow(isRtl)]}
                     >
                       <Navigation size={12} color={DREVO_COLORS.inkMuted} />
-                      <Text style={styles.switchBtnText}>{isRtl ? 'الخريطة' : 'Map'}</Text>
+                      <Text style={styles.switchBtnText}>{translate('common.ui_map')}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
 
                 {/* Gender Filter Row */}
                 <View style={[styles.genderFilterRow, rtlRow(isRtl)]}>
-                  <Text style={styles.gearLabel}>{isRtl ? 'المدرب:' : 'Coach:'}</Text>
+                  <Text style={styles.gearLabel}>{translate('common.ui_coach_3')}</Text>
                   {(
                     [
                       { id: 'all', en: 'All', ar: 'الكل' },
@@ -531,14 +516,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                       <Car size={24} color={DREVO_COLORS.cobalt} />
                     </View>
                     <Text style={styles.emptyTitle}>
-                      {isRtl
-                        ? 'لا يوجد مدربون يطابقون معايير البحث الحالية'
-                        : 'No instructors match your current filters'}
+                      {translate('common.ui_no_instructors_match_your_current_filters')}
                     </Text>
                     <Text style={styles.emptyDesc}>
-                      {isRtl
-                        ? 'جرّب تغيير المنطقة أو نوع ناقل الحركة.'
-                        : 'Try widening your area or gear type selection.'}
+                      {translate('common.ui_try_widening_your_area_or_gear_type_selection')}
                     </Text>
                   </View>
                 ) : (
@@ -590,14 +571,14 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                         ]}
                       >
                         {selectedInstructor?.vehicleModel} ·{' '}
-                        {selectedPkg.priceEgp.toLocaleString()} {isRtl ? 'ج.م للباقة' : 'EGP pkg'}
+                        {selectedPkg.priceEgp.toLocaleString()} {translate('common.ui_egp_pkg')}
                       </Text>
                     </View>
                   </View>
 
                   <TouchableOpacity accessibilityRole="button" onPress={() => setStep('instructors')}>
                     <Text style={styles.changeCoachLink}>
-                      {isRtl ? 'تغيير الكابتن' : 'Change Coach'}
+                      {translate('common.ui_change_coach')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -625,7 +606,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                               {pkg.isRecommended && (
                                 <View style={styles.popularBadge}>
                                   <Text style={styles.popularBadgeText}>
-                                    {isRtl ? 'الأكثر طلباً' : 'Popular'}
+                                    {translate('common.ui_popular')}
                                   </Text>
                                 </View>
                               )}
@@ -637,8 +618,8 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                                 { fontVariant: ['tabular-nums'] as const },
                               ]}
                             >
-                              {pkg.hours} {isRtl ? 'ساعة تدريب عملي' : 'Practical Hours'} (
-                              {discLessons} {isRtl ? 'حصص' : 'sessions'} ·{' '}
+                              {pkg.hours} {translate('common.ui_practical_hours')} (
+                              {discLessons} {translate('common.ui_sessions')} ·{' '}
                               {formatSessionDurationLabel(selectedInstructorDuration, isRtl, true)})
                             </Text>
                             <Text style={[styles.pkgDesc, rtlText(isRtl)]}>
@@ -654,10 +635,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                               ]}
                             >
                               {pkg.priceEgp.toLocaleString()}{' '}
-                              <Text style={styles.pkgCurr}>{isRtl ? 'ج.م' : 'EGP'}</Text>
+                              <Text style={styles.pkgCurr}>{translate('common.ui_egp')}</Text>
                             </Text>
                             <Text style={styles.pkgEscrow}>
-                              {isRtl ? 'دفع محمي' : 'Payment protected'}
+                              {translate('common.ui_payment_protected')}
                             </Text>
                           </View>
                         </View>
@@ -673,12 +654,12 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
               <View style={styles.stepSection}>
                 <View style={styles.summaryBox}>
                   <Text style={[styles.summaryEyebrow, rtlText(isRtl)]}>
-                    {isRtl ? 'ملخص حجز باقة التدريب' : 'BOOKING ORDER SUMMARY'}
+                    {translate('common.ui_booking_order_summary')}
                   </Text>
 
                   <View style={[styles.summaryRowBorder, rtlRow(isRtl)]}>
                     <Text style={styles.summaryKey}>
-                      {isRtl ? 'الكابتن المعتمد:' : 'Certified Coach:'}
+                      {translate('common.ui_certified_coach')}
                     </Text>
                     <Text style={styles.summaryVal}>
                       {isRtl ? selectedInstructor?.nameAr : selectedInstructor?.name} (
@@ -688,17 +669,17 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
 
                   <View style={[styles.summaryRow, rtlRow(isRtl)]}>
                     <Text style={styles.summaryKey}>
-                      {isRtl ? 'باقة التدريب:' : 'Course Package:'}
+                      {translate('common.ui_course_package_2')}
                     </Text>
                     <Text style={styles.summaryVal}>
                       {isRtl ? selectedPkg.titleAr : selectedPkg.title} ({selectedPkg.hours}{' '}
-                      {isRtl ? 'ساعة' : 'hrs'})
+                      {translate('common.ui_hrs_2')})
                     </Text>
                   </View>
 
                   <View style={[styles.summaryRow, rtlRow(isRtl)]}>
                     <Text style={styles.summaryKey}>
-                      {isRtl ? 'المبلغ الإجمالي المستحق:' : 'Total to pay:'}
+                      {translate('common.ui_total_to_pay')}
                     </Text>
                     <Text
                       style={[
@@ -706,16 +687,14 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                         { fontVariant: ['tabular-nums'] as const },
                       ]}
                     >
-                      {selectedPkg.priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                      {selectedPkg.priceEgp.toLocaleString()} {translate('common.ui_egp')}
                     </Text>
                   </View>
 
                   <View style={[styles.escrowGuaranteeRow, rtlRow(isRtl)]}>
                     <Lock size={14} color={DREVO_COLORS.emeraldBright} />
                     <Text style={[styles.escrowGuaranteeText, rtlText(isRtl)]}>
-                      {isRtl
-                        ? 'لا يتم تحويل مقابل أي حصة للمدرب إلا بعد إنهائها بنجاح وتأكيد الموقع الجغرافي'
-                        : 'The coach is paid lesson by lesson, after each lesson is completed'}
+                      {translate('common.ui_the_coach_is_paid_lesson_by_lesson_after_each_le')}
                     </Text>
                   </View>
                 </View>
@@ -723,7 +702,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 {/* Booking Strategy Selector */}
                 <View style={styles.strategyBlock}>
                   <Text style={[styles.blockLabel, rtlText(isRtl)]}>
-                    {isRtl ? 'طريقة جدولة حصص الباقة:' : 'Package Scheduling Strategy:'}
+                    {translate('common.ui_package_scheduling_strategy')}
                   </Text>
                   <View style={[styles.twoColRow, rtlRow(isRtl)]}>
                     <TouchableOpacity accessibilityRole="button"
@@ -737,12 +716,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                       ]}
                     >
                       <Text style={[styles.strategyTitle, rtlText(isRtl)]}>
-                        {isRtl ? 'جدولة مرنة (حصة بحصة)' : 'Rolling Flexible'}
+                        {translate('common.ui_rolling_flexible')}
                       </Text>
                       <Text style={[styles.strategySub, rtlText(isRtl)]}>
-                        {isRtl
-                          ? 'احجز الحصة الأولى الآن وجدول باقي الحصص لاحقاً وفق جدولك'
-                          : 'Book kickoff now, pick future slots anytime'}
+                        {translate('common.ui_book_kickoff_now_pick_future_slots_anytime')}
                       </Text>
                     </TouchableOpacity>
 
@@ -757,12 +734,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                       ]}
                     >
                       <Text style={[styles.strategyTitle, rtlText(isRtl)]}>
-                        {isRtl ? 'مواعيد مثبتة مقدماً' : 'Locked Schedule'}
+                        {translate('common.ui_locked_schedule')}
                       </Text>
                       <Text style={[styles.strategySub, rtlText(isRtl)]}>
-                        {isRtl
-                          ? 'تثبيت أيام وساعات أسبوعية مكررة حتى التخرج'
-                          : 'Lock recurring weekly slots until Moroor test'}
+                        {translate('common.ui_lock_recurring_weekly_slots_until_moroor_test')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -771,10 +746,10 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 {/* Kickoff Slot Picker */}
                 <View style={styles.strategyBlock}>
                   <Text style={[styles.blockLabel, rtlText(isRtl)]}>
-                    {isRtl ? 'اختر موعد الحصة التدريبية الافتتاحية:' : 'Select Kickoff Lesson Slot:'}
+                    {translate('common.ui_select_kickoff_lesson_slot')}
                   </Text>
                   <View style={styles.slotsList}>
-                    {openSlots.length === 0 && (<Text style={{ fontSize: 12, color: DREVO_COLORS.muted }}>{isRtl ? 'لا توجد مواعيد متاحة هذا الأسبوع.' : 'No open times this week.'}</Text>)}
+                    {openSlots.length === 0 && (<Text style={{ fontSize: 12, color: DREVO_COLORS.muted }}>{translate('common.ui_no_open_times_this_week')}</Text>)}
                   {openSlots.map((slot, idx) => {
                       const active = selectedSlotIndex === idx;
                       return (
@@ -836,7 +811,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
               onPress={() => setStep(step === 'strategy_slot' ? 'packages' : 'instructors')}
               style={styles.backBtn}
             >
-              <Text style={styles.backBtnText}>{isRtl ? 'رجوع' : 'Back'}</Text>
+              <Text style={styles.backBtnText}>{translate('common.back')}</Text>
             </TouchableOpacity>
           )}
 
@@ -858,7 +833,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                     !selectedInstructor ? { color: DREVO_COLORS.inkMuted } : undefined,
                   ]}
                 >
-                  {isRtl ? 'متابعة لاختيار الباقة' : 'Proceed to Packages'}
+                  {translate('common.ui_proceed_to_packages')}
                 </Text>
                 <ChevronRight
                   size={16}
@@ -875,7 +850,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
                 style={[styles.primaryFooterBtn, DREVO_SHADOWS.button, rtlRow(isRtl)]}
               >
                 <Text style={styles.primaryFooterBtnText}>
-                  {isRtl ? 'متابعة لتحديد الموعد' : 'Proceed to Schedule'}
+                  {translate('common.ui_proceed_to_schedule')}
                 </Text>
                 <ChevronRight size={16} color="#FFFFFF" style={rtlFlip(isRtl)} />
               </TouchableOpacity>
@@ -894,9 +869,7 @@ export const InstructorDiscoveryModal: React.FC<Props> = ({ onClose }) => {
               >
                 <CreditCard size={16} color="#FFFFFF" />
                 <Text style={[styles.primaryFooterBtnText, { fontVariant: ['tabular-nums'] as const }]}>
-                  {isRtl
-                    ? `مراجعة وتأكيد الحجز (${selectedPkg.priceEgp.toLocaleString()} ج.م)`
-                    : `Review & Confirm (${selectedPkg.priceEgp.toLocaleString()} EGP)`}
+                  {translate('common.ui_review_confirm_value0_egp', { value0: String(selectedPkg.priceEgp.toLocaleString()) })}
                 </Text>
               </TouchableOpacity>
             )}

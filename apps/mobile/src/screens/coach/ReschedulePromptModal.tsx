@@ -5,6 +5,7 @@ import { useApp } from '../../context/MobileAppContext';
 import type { ReschedulePromptNotification } from '../../core/types';
 import { Avatar, DrevoButton, DrevoModal, TextInputField } from '../../components';
 import { DREVO_COLORS, DREVO_TYPE, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface ReschedulePromptModalProps {
   notification: ReschedulePromptNotification | null;
@@ -61,11 +62,9 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
       visible={isOpen}
       onClose={onClose}
       isRtl={isRtl}
-      title={isRtl ? 'طلب إعادة جدولة موعد حصة' : 'Lesson Reschedule Request'}
+      title={translate('common.ui_lesson_reschedule_request')}
       subtitle={
-        isRtl
-          ? 'المتدرب يطلب تغيير موعد الحصة القادمة'
-          : 'Student submitted a new proposed time slot'
+        translate('common.ui_student_submitted_a_new_proposed_time_slot')
       }
     >
       {/* Slot Hold Warning */}
@@ -75,12 +74,10 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
         </View>
         <View style={styles.flex1}>
           <Text style={[styles.holdTitle, rtlText(isRtl)]}>
-            {isRtl ? 'الموعد محجوز مؤقتاً ومعلق في النظام' : 'Proposed Slot Temporarily Blocked'}
+            {translate('common.ui_proposed_slot_temporarily_blocked')}
           </Text>
           <Text style={[styles.holdDesc, rtlText(isRtl)]}>
-            {isRtl
-              ? `تم حظر موعد (${notification.proposedDate} · ${notification.proposedTime}) تلقائياً حتى توافق أو تعتذر عن الطلب.`
-              : `The slot (${notification.proposedDate} · ${notification.proposedTime}) is actively blocked across student apps until you accept or decline.`}
+            {translate('common.ui_the_slot_value0_value1_is_actively_blocked_acros', { value0: String(notification.proposedDate), value1: String(notification.proposedTime) })}
           </Text>
         </View>
       </View>
@@ -98,7 +95,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
           </View>
         </View>
         <View style={styles.sessionIdCol}>
-          <Text style={styles.sessionIdLabel}>{isRtl ? 'رقم الحصة' : 'Session ID'}</Text>
+          <Text style={styles.sessionIdLabel}>{translate('common.ui_session_id')}</Text>
           <Text style={styles.sessionIdVal}>#{notification.sessionId.replace('session-', '')}</Text>
         </View>
       </View>
@@ -107,7 +104,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
       <View style={[styles.compareRow, rtlRow(isRtl)]}>
         <View style={styles.oldSlotBox}>
           <Text style={[styles.slotCapMuted, rtlText(isRtl)]}>
-            {isRtl ? 'الموعد القديم' : 'Original Slot'}
+            {translate('common.ui_original_slot')}
           </Text>
           <Text style={[styles.oldDate, rtlText(isRtl)]}>{notification.originalDate}</Text>
           <Text style={[styles.oldTime, rtlText(isRtl)]}>{notification.originalTime}</Text>
@@ -117,7 +114,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
           <View style={[styles.newSlotHead, rtlRow(isRtl)]}>
             <Clock size={12} color={DREVO_COLORS.emeraldBright} />
             <Text style={styles.slotCapGreen}>
-              {isRtl ? 'الموعد الجديد المطلوب' : 'Proposed Slot'}
+              {translate('common.ui_proposed_slot')}
             </Text>
           </View>
           <Text style={[styles.newDate, rtlText(isRtl)]}>{notification.proposedDate}</Text>
@@ -130,7 +127,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
           <Info size={14} color={DREVO_COLORS.cobalt} />
           <Text style={[styles.reasonText, rtlText(isRtl)]}>
             <Text style={{ fontWeight: '800', color: DREVO_COLORS.ink }}>
-              {isRtl ? 'ملاحظة المتدرب: ' : 'Student note: '}
+              {translate('common.ui_student_note')}
             </Text>
             {notification.reason}
           </Text>
@@ -143,11 +140,11 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
             <View style={[styles.declineTitleRow, rtlRow(isRtl)]}>
               <AlertTriangle size={14} color={DREVO_COLORS.crimson} />
               <Text style={styles.declineTitle}>
-                {isRtl ? 'سبب الاعتذار عن الموعد الجديد:' : 'Mandatory Decline Reason:'}
+                {translate('common.ui_mandatory_decline_reason')}
               </Text>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={() => setShowDeclineReasonPicker(false)}>
-              <Text style={styles.cancelLink}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+              <Text style={styles.cancelLink}>{translate('common.ui_cancel')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -176,7 +173,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
             onChangeText={setCustomDeclineNote}
             isRtl={isRtl}
             placeholder={
-              isRtl ? 'ملاحظة إضافية للمتدرب (اختياري)...' : 'Optional note for student...'
+              translate('common.ui_optional_note_for_student')
             }
           />
 
@@ -188,7 +185,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
             isRtl={isRtl}
             leftIcon={<X size={15} color="#FFFFFF" />}
           >
-            {isRtl ? 'تأكيد الاعتذار وتحرير الموعد المعلق' : 'Confirm Decline & Release Slot'}
+            {translate('common.ui_confirm_decline_release_slot')}
           </DrevoButton>
         </View>
       ) : (
@@ -202,7 +199,7 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
               style={styles.flex1}
               leftIcon={<Check size={15} color="#FFFFFF" />}
             >
-              {isRtl ? 'الموافقة وتثبيت الموعد' : 'Accept & Lock Slot'}
+              {translate('common.ui_accept_lock_slot')}
             </DrevoButton>
             <DrevoButton
               variant="outline"
@@ -212,14 +209,12 @@ export const ReschedulePromptModal: React.FC<ReschedulePromptModalProps> = ({
               style={{ borderColor: DREVO_COLORS.crimsonBorder }}
               leftIcon={<X size={15} color={DREVO_COLORS.crimson} />}
             >
-              {isRtl ? 'اعتذار' : 'Decline'}
+              {translate('common.ui_decline_2')}
             </DrevoButton>
           </View>
           <TouchableOpacity accessibilityRole="button" onPress={onClose} style={styles.laterBtn}>
             <Text style={styles.laterText}>
-              {isRtl
-                ? 'اتخاذ القرار لاحقاً (سيظل الموعد محجوزاً ومحمياً)'
-                : 'Decide later (Slot remains held until resolved)'}
+              {translate('common.ui_decide_later_slot_remains_held_until_resolved')}
             </Text>
           </TouchableOpacity>
         </View>

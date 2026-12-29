@@ -23,6 +23,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
   onOpenAddRecord,
@@ -47,9 +48,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
       updateMileage(val);
       setIsEditingKm(false);
       setShowBookingSuccessToast(
-        isRtl
-          ? `تم تحديث قراءة العداد إلى ${val.toLocaleString()} كم.`
-          : `Odometer updated to ${val.toLocaleString()} KM.`
+        translate('common.ui_odometer_updated_to_value0_km', { value0: String(val.toLocaleString()) })
       );
     }
   };
@@ -72,7 +71,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
             leftIcon={<Plus size={14} color={DREVO_COLORS.cobalt} />}
             isRtl={isRtl}
           >
-            {isRtl ? 'تسجيل صيانة' : 'Add Log'}
+            {translate('common.ui_add_log')}
           </DrevoButton>
         </View>
 
@@ -82,7 +81,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
           </View>
           <View style={styles.vehicleHeroInfo}>
             <Text style={[styles.heroSubLabel, rtlText(isRtl)]}>
-              {isRtl ? 'كراج دريفو الرقمي للسيارة' : 'DREVO DIGITAL GARAGE LOGBOOK'}
+              {translate('common.ui_drevo_digital_garage_logbook')}
             </Text>
             <Text style={[styles.heroCarName, rtlText(isRtl)]}>
               {garageVehicle.year}{' '}
@@ -99,7 +98,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
         <View style={[styles.statsBar, rtlRow(isRtl)]}>
           <View style={styles.statItem}>
             <Text style={[styles.statLabel, rtlText(isRtl)]}>
-              {isRtl ? 'العداد الكلي الحالي:' : 'Current Odometer:'}
+              {translate('common.ui_current_odometer')}
             </Text>
             {isEditingKm ? (
               <View style={[styles.editKmRow, rtlRow(isRtl)]}>
@@ -110,7 +109,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
                   style={styles.kmInput}
                 />
                 <DrevoButton size="xs" variant="secondary" onPress={handleSaveKm}>
-                  {isRtl ? 'حفظ' : 'OK'}
+                  {translate('common.ui_ok')}
                 </DrevoButton>
               </View>
             ) : (
@@ -118,12 +117,12 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
                 <Text style={styles.kmNum}>
                   {garageVehicle.currentMileageKm.toLocaleString()}
                 </Text>
-                <Text style={styles.kmUnit}>{isRtl ? 'كم' : 'KM'}</Text>
+                <Text style={styles.kmUnit}>{translate('common.ui_km_2')}</Text>
                 <TouchableOpacity accessibilityRole="button"
                   onPress={() => setIsEditingKm(true)}
                   style={styles.editBtn}
                 >
-                  <Text style={styles.editText}>{isRtl ? 'تعديل' : 'Edit'}</Text>
+                  <Text style={styles.editText}>{translate('common.ui_edit')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -131,7 +130,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
 
           <View style={[styles.statItem, { alignItems: isRtl ? 'flex-start' : 'flex-end' }]}>
             <Text style={[styles.statLabel, rtlText(isRtl)]}>
-              {isRtl ? 'وحدة المرور التابع لها:' : 'Moroor Traffic Unit:'}
+              {translate('common.ui_moroor_traffic_unit')}
             </Text>
             <Text style={styles.trafficUnitText}>
               {isRtl ? garageVehicle.trafficUnitMoroorAr : garageVehicle.trafficUnitMoroor}
@@ -144,7 +143,7 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
         {/* Proactive Smart Reminders */}
         <View style={styles.remindersWrap}>
           <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-            {isRtl ? 'التنبيهات الذكية للصيانة والتراخيص:' : 'Proactive Smart Automotive Reminders:'}
+            {translate('common.ui_proactive_smart_automotive_reminders')}
           </Text>
 
           {/* 1. Engine Oil Change Alert */}
@@ -161,20 +160,16 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
                 </View>
                 <View style={styles.reminderInfo}>
                   <Text style={[styles.reminderTitle, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'موعد تغيير زيت المحرك والفلتر'
-                      : 'Engine Oil & Filter Service Due'}
+                    {translate('common.ui_engine_oil_filter_service_due')}
                   </Text>
                   <Text style={[styles.reminderSub, rtlText(isRtl)]}>
-                    {isRtl
-                      ? `متبقي ${kmRemainingOil.toLocaleString()} كم فقط على صيانة الـ ٥,٠٠٠ كم`
-                      : `${kmRemainingOil.toLocaleString()} KM remaining before 5,000 KM threshold`}
+                    {translate('common.ui_value0_km_remaining_before_5_000_km_threshold', { value0: String(kmRemainingOil.toLocaleString()) })}
                   </Text>
                 </View>
               </View>
 
               <Text style={styles.percentText}>
-                {oilPercentUsed}% {isRtl ? 'مستهلك' : 'used'}
+                {oilPercentUsed}% {translate('common.ui_used')}
               </Text>
             </View>
 
@@ -201,12 +196,10 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
                 </View>
                 <View style={styles.reminderInfo}>
                   <Text style={[styles.reminderTitle, rtlText(isRtl)]}>
-                    {isRtl ? 'تجديد رخصة تسيير السيارة والتأمين' : 'Moroor Registration & Insurance'}
+                    {translate('common.ui_moroor_registration_insurance')}
                   </Text>
                   <Text style={[styles.reminderSub, rtlText(isRtl)]}>
-                    {isRtl
-                      ? 'سارية حتى ١٥ أبريل ٢٠٢٧ · تأمين أليانز شامل'
-                      : 'Valid until April 15, 2027 · Allianz Comprehensive'}
+                    {translate('common.ui_valid_until_april_15_2027_allianz_comprehensive')}
                   </Text>
                 </View>
               </View>
@@ -217,12 +210,8 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
               >
                 <Text style={styles.guideToggleText}>
                   {showMoroorGuide
-                    ? isRtl
-                      ? 'إخفاء الدليل'
-                      : 'Hide'
-                    : isRtl
-                    ? 'دليل الفحص'
-                    : 'Checklist'}
+                    ? translate('common.ui_hide')
+                    : translate('common.ui_checklist')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -230,22 +219,14 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
             {showMoroorGuide && (
               <View style={styles.guideBox}>
                 <Text style={[styles.guideBoxTitle, rtlText(isRtl)]}>
-                  {isRtl ? 'متطلبات تجديد رخصة السيارة بوحدة المرور:' : 'Moroor Inspection Checklist:'}
+                  {translate('common.ui_moroor_inspection_checklist')}
                 </Text>
                 <View style={styles.guideItemsList}>
                   {[
-                    isRtl
-                      ? 'شهادة براءة الذمة (شهادة المخالفات من نيابة المرور)'
-                      : 'Electronic traffic violation clearance (Mokhalafat)',
-                    isRtl
-                      ? 'طفاية حريق سارية الإنتاج (تاريخ أقل من ٥ سنوات ومعبأة)'
-                      : 'Valid certified fire extinguisher (under 5 years)',
-                    isRtl
-                      ? 'المثلث العاكس وشنطة الإسعافات الأولية'
-                      : 'Reflective hazard triangle & first aid kit',
-                    isRtl
-                      ? 'الملصق الإلكتروني وسداد رسوم التطوير'
-                      : 'Electronic RFID windshield sticker',
+                    translate('common.ui_electronic_traffic_violation_clearance_mokhalafa'),
+                    translate('common.ui_valid_certified_fire_extinguisher_under_5_years'),
+                    translate('common.ui_reflective_hazard_triangle_first_aid_kit'),
+                    translate('common.ui_electronic_rfid_windshield_sticker'),
                   ].map((line, idx) => (
                     <View key={idx} style={[styles.guideItemRow, rtlRow(isRtl)]}>
                       <Check size={14} color={DREVO_COLORS.cobalt} />
@@ -262,10 +243,10 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
         <View style={styles.historyCard}>
           <View style={[styles.historyHeader, rtlRow(isRtl)]}>
             <Text style={styles.historyTitle}>
-              {isRtl ? 'سجل الصيانات والفواتير الموثقة:' : 'Itemized Maintenance History:'}
+              {translate('common.ui_itemized_maintenance_history')}
             </Text>
             <Text style={styles.historyCount}>
-              {garageVehicle.serviceLogs.length} {isRtl ? 'سجلات' : 'records'}
+              {garageVehicle.serviceLogs.length} {translate('common.ui_records')}
             </Text>
           </View>
 
@@ -273,15 +254,13 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
             <View style={styles.emptyWrap}>
               <Wrench size={28} color={DREVO_COLORS.inkMuted} />
               <Text style={styles.emptyTitle}>
-                {isRtl ? 'لا توجد سجلات صيانة بعد' : 'No Maintenance Logs Yet'}
+                {translate('common.ui_no_maintenance_logs_yet')}
               </Text>
               <Text style={styles.emptySub}>
-                {isRtl
-                  ? 'ابدأ بتوثيق صيانات سيارتك للحفاظ على قيمتها عند إعادة البيع.'
-                  : 'Log your first oil change or service invoice to track vehicle resale value.'}
+                {translate('common.ui_log_your_first_oil_change_or_service_invoice_to')}
               </Text>
               <DrevoButton size="sm" variant="secondary" onPress={onOpenAddRecord}>
-                {isRtl ? 'إضافة أول سجل' : 'Add First Record'}
+                {translate('common.ui_add_first_record')}
               </DrevoButton>
             </View>
           ) : (
@@ -294,12 +273,12 @@ export const GarageLogbookScreen: React.FC<{ onOpenAddRecord: () => void }> = ({
                         {isRtl ? log.titleAr : log.title}
                       </Text>
                       <Text style={[styles.logMeta, rtlText(isRtl)]}>
-                        {log.date} · {log.mileageKm.toLocaleString()} {isRtl ? 'كم' : 'KM'} ·{' '}
+                        {log.date} · {log.mileageKm.toLocaleString()} {translate('common.ui_km_2')} ·{' '}
                         {isRtl ? log.serviceCenterAr || log.serviceCenter : log.serviceCenter}
                       </Text>
                     </View>
                     <Text style={styles.logCost}>
-                      {log.costEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                      {log.costEgp.toLocaleString()} {translate('common.ui_egp')}
                     </Text>
                   </View>
 

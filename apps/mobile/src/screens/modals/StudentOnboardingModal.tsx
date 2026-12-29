@@ -30,6 +30,7 @@ import { DrevoModal } from '../../components/DrevoModal';
 import { DrevoButton, TextInputField } from '../../components/UiControls';
 import { triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, DREVO_RADII, rtlFlip, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   onClose: () => void;
@@ -78,30 +79,31 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
       const nameCheck = validateEgyptianPersonName(fullName, 'student');
       if (!nameCheck.valid) {
         setStepError(
-          isRtl ? nameCheck.errorAr || 'الاسم غير صحيح' : nameCheck.errorEn || 'Invalid full name'
+          (isRtl ? nameCheck.errorAr : nameCheck.errorEn) ||
+            translate('common.ui_invalid_full_name')
         );
         return;
       }
       const phoneCheck = normalizeEgyptianMobile(phone);
       if (!phoneCheck.valid) {
         setStepError(
-          isRtl
-            ? phoneCheck.errorAr || 'رقم الهاتف غير صحيح'
-            : phoneCheck.errorEn || 'Invalid mobile number'
+          (isRtl ? phoneCheck.errorAr : phoneCheck.errorEn) ||
+            translate('common.ui_invalid_egyptian_mobile_number')
         );
         return;
       }
       const genderCheck = validateGenderValue(gender || studentProfile.gender || '', true);
       if (!genderCheck.valid) {
         setStepError(
-          isRtl ? genderCheck.errorAr || 'يرجى تحديد النوع' : genderCheck.errorEn || 'Please select gender'
+          (isRtl ? genderCheck.errorAr : genderCheck.errorEn) ||
+            translate('common.ui_please_select_gender')
         );
         return;
       }
       const otpJoined = toAsciiDigits(otpDigits.join('')).replace(/\D/g, '');
       if (otpJoined.length < 4) {
         setStepError(
-          isRtl ? 'يرجى إدخال رمز التحقق كاملاً' : 'Please enter the SMS verification code'
+          translate('common.ui_please_enter_the_sms_verification_code')
         );
         return;
       }
@@ -117,14 +119,15 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
         !CANONICAL_EGYPT_REGIONS.some((loc) => doesAreaMatch([loc.en, loc.ar], [selectedArea]))
       ) {
         setStepError(
-          isRtl ? 'يرجى اختيار منطقة تدريب صحيحة' : 'Please select a valid training area'
+          translate('common.ui_please_select_a_valid_training_area')
         );
         return;
       }
       const transCheck = validateTransmissionValue(transmission, false);
       if (!transCheck.valid) {
         setStepError(
-          isRtl ? transCheck.errorAr || 'اختر ناقل الحركة' : transCheck.errorEn || 'Invalid transmission'
+          (isRtl ? transCheck.errorAr : transCheck.errorEn) ||
+            translate('common.ui_invalid_transmission')
         );
         return;
       }
@@ -137,23 +140,24 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
     const nameCheck = validateEgyptianPersonName(fullName, 'student');
     if (!nameCheck.valid) {
       setStepError(
-        isRtl ? nameCheck.errorAr || 'الاسم غير صحيح' : nameCheck.errorEn || 'Invalid full name'
+        (isRtl ? nameCheck.errorAr : nameCheck.errorEn) ||
+          translate('common.ui_invalid_full_name')
       );
       return;
     }
     const phoneCheck = normalizeEgyptianMobile(phone);
     if (!phoneCheck.valid) {
       setStepError(
-        isRtl
-          ? phoneCheck.errorAr || 'رقم الهاتف غير صحيح'
-          : phoneCheck.errorEn || 'Invalid mobile number'
+        (isRtl ? phoneCheck.errorAr : phoneCheck.errorEn) ||
+          translate('common.ui_invalid_egyptian_mobile_number')
       );
       return;
     }
     const genderCheck = validateGenderValue(gender || studentProfile.gender || '', true);
     if (!genderCheck.valid) {
       setStepError(
-        isRtl ? genderCheck.errorAr || 'يرجى تحديد النوع' : genderCheck.errorEn || 'Please select gender'
+        (isRtl ? genderCheck.errorAr : genderCheck.errorEn) ||
+          translate('common.ui_please_select_gender')
       );
       return;
     }
@@ -164,7 +168,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
 
     if (safeGoals.length === 0) {
       setStepError(
-        isRtl ? 'اختر هدفاً تدريبياً واحداً على الأقل' : 'Select at least one driving goal'
+        translate('common.ui_select_at_least_one_driving_goal')
       );
       return;
     }
@@ -198,9 +202,8 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
       const saveRes = await ApiService.saveStudentWithResult(updatedPayload);
       if (!saveRes.success) {
         setStepError(
-          isRtl
-            ? saveRes.errorAr || saveRes.error || 'تعذر حفظ بيانات المتدرب'
-            : saveRes.error || 'Could not save student profile'
+          (isRtl ? saveRes.errorAr || saveRes.error : saveRes.error) ||
+            translate('common.ui_could_not_save_student_profile')
         );
         return;
       }
@@ -215,9 +218,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
       updateStudentGender(resolvedGender);
       triggerHaptic('success');
       setShowBookingSuccessToast(
-        isRtl
-          ? 'تم تحديث بيانات ملفك الشخصي وتوثيق رقم الهاتف بنجاح!'
-          : 'Profile and phone verification updated successfully!'
+        translate('common.ui_profile_and_phone_verification_updated_successfu')
       );
       onClose();
     } finally {
@@ -225,20 +226,23 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
     }
   };
 
-  const stepSubtitle = isRtl
-    ? `الخطوة ${step} من ٣: ${
-        step === 1 ? 'الاسم ورقم الهاتف' : step === 2 ? 'المنطقة وناقل الحركة' : 'أهداف التدريب'
-      }`
-    : `Step ${step} of 3: ${
-        step === 1 ? 'Name & Phone OTP' : step === 2 ? 'Location & Transmission' : 'Training Goals'
-      }`;
+  const stepSubtitle = translate('common.ui_step_value0_of_3_value1', {
+    value0: String(step),
+    value1: translate(
+      step === 1
+        ? 'common.ui_onboarding_step_name_phone'
+        : step === 2
+          ? 'common.ui_onboarding_step_location_transmission'
+          : 'common.ui_onboarding_step_training_goals'
+    ),
+  });
 
   return (
     <DrevoModal
       visible={true}
       onClose={onClose}
       isRtl={isRtl}
-      title={isRtl ? 'إعداد حساب المتدرب والملف الشخصي' : 'Student Profile & Preferences'}
+      title={translate('common.ui_student_profile_preferences')}
       subtitle={stepSubtitle}
       footer={
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
@@ -250,11 +254,11 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
               onPress={() => setStep((prev) => (prev - 1) as 1 | 2 | 3)}
               leftIcon={<ArrowLeft size={16} color={DREVO_COLORS.cobalt} style={rtlFlip(isRtl)} />}
             >
-              {isRtl ? 'السابق' : 'Back'}
+              {translate('common.ui_back')}
             </DrevoButton>
           ) : (
             <DrevoButton variant="ghost" size="sm" isRtl={isRtl} onPress={onClose}>
-              {isRtl ? 'إلغاء' : 'Cancel'}
+              {translate('common.ui_cancel')}
             </DrevoButton>
           )}
 
@@ -266,7 +270,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
               onPress={handleNextStep}
               rightIcon={<ArrowRight size={16} color="#FFFFFF" style={rtlFlip(isRtl)} />}
             >
-              {isRtl ? 'التالي' : 'Next Step'}
+              {translate('common.ui_next_step')}
             </DrevoButton>
           ) : (
             <DrevoButton
@@ -277,7 +281,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
               onPress={() => void handleComplete()}
               leftIcon={<Sparkles size={16} color="#FFFFFF" />}
             >
-              {isRtl ? 'حفظ وتفعيل الملف الشخصي' : 'Complete & Activate'}
+              {translate('common.ui_complete_activate')}
             </DrevoButton>
           )}
         </View>
@@ -292,7 +296,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
       {/* Step Progress Bar */}
       <View style={styles.progressSection}>
         <View style={[styles.progressMeta, rtlRow(isRtl)]}>
-          <Text style={styles.progressLabel}>{isRtl ? 'اكتمال الإعداد' : 'Setup progress'}</Text>
+          <Text style={styles.progressLabel}>{translate('common.ui_setup_progress')}</Text>
           <Text style={[styles.progressPct, { fontVariant: ['tabular-nums'] as const }]}>
             {Math.round((step / 3) * 100)}%
           </Text>
@@ -306,18 +310,18 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
       {step === 1 && (
         <View style={styles.stepBody}>
           <TextInputField
-            label={isRtl ? 'الاسم الكامل' : 'Full Name'}
+            label={translate('common.ui_full_name')}
             value={fullName}
             onChangeText={(t) => {
               setFullName(t);
               if (stepError) setStepError(null);
             }}
             isRtl={isRtl}
-            placeholder={isRtl ? 'أدخل اسمك الكامل' : 'Enter your full name'}
+            placeholder={translate('common.ui_enter_your_full_name')}
           />
 
           <TextInputField
-            label={isRtl ? 'رقم الهاتف المحمول (مصر)' : 'Egyptian Mobile Phone'}
+            label={translate('common.ui_egyptian_mobile_phone')}
             value={phone}
             onChangeText={(t) => {
               setPhone(t);
@@ -331,7 +335,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
 
           <View style={styles.fieldGroup}>
             <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-              {isRtl ? 'النوع (لتخصيص قائمة المدربين)' : 'Your Gender (Personalizes Instructor List)'}
+              {translate('common.ui_your_gender_personalizes_instructor_list')}
             </Text>
             <View style={[styles.twoColRow, rtlRow(isRtl)]}>
               {[
@@ -393,13 +397,13 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
               <View style={[styles.otpTitleRow, rtlRow(isRtl)]}>
                 <Smartphone size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={styles.otpTitle}>
-                  {isRtl ? 'رمز التحقق عبر رسالة نصية' : 'SMS OTP Verification Code'}
+                  {translate('common.ui_sms_otp_verification_code')}
                 </Text>
               </View>
               <View style={[styles.otpVerifiedRow, rtlRow(isRtl)]}>
                 <Check size={14} color={DREVO_COLORS.emeraldBright} />
                 <Text style={styles.otpVerifiedText}>
-                  {isRtl ? 'تم التحقق' : 'Verified'}
+                  {translate('common.ui_verified_3')}
                 </Text>
               </View>
             </View>
@@ -423,7 +427,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
             </View>
 
             <Text style={styles.otpHint}>
-              {isRtl ? 'تم إرسال كود التحقق لرقم هاتفك المسجل' : 'Code sent to your verified mobile number'}
+              {translate('common.ui_code_sent_to_your_verified_mobile_number')}
             </Text>
           </View>
         </View>
@@ -436,7 +440,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
             <View style={[styles.iconLabelRow, rtlRow(isRtl)]}>
               <MapPin size={16} color={DREVO_COLORS.crimson} />
               <Text style={styles.fieldLabel}>
-                {isRtl ? 'اختر منطقة التدريب الأساسية:' : 'Primary Training Zone:'}
+                {translate('common.ui_primary_training_zone')}
               </Text>
             </View>
             <View style={styles.areaGrid}>
@@ -471,7 +475,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
             <View style={[styles.iconLabelRow, rtlRow(isRtl)]}>
               <Car size={16} color={DREVO_COLORS.cobalt} />
               <Text style={styles.fieldLabel}>
-                {isRtl ? 'نوع ناقل الحركة المفضل:' : 'Transmission Preference:'}
+                {translate('common.ui_transmission_preference')}
               </Text>
             </View>
             <View style={[styles.twoColRow, rtlRow(isRtl)]}>
@@ -489,7 +493,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
                     transmission === 'automatic' ? { color: DREVO_COLORS.cobalt } : undefined,
                   ]}
                 >
-                  {isRtl ? 'أوتوماتيك' : 'Automatic'}
+                  {translate('common.ui_automatic_2')}
                 </Text>
                 <Text
                   style={[
@@ -497,7 +501,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
                     transmission === 'automatic' ? { color: DREVO_COLORS.cobalt } : undefined,
                   ]}
                 >
-                  {isRtl ? 'الأكثر راحة في زحام القاهرة' : 'Easiest for Cairo city commute'}
+                  {translate('common.ui_easiest_for_cairo_city_commute')}
                 </Text>
               </TouchableOpacity>
 
@@ -515,7 +519,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
                     transmission === 'manual' ? { color: DREVO_COLORS.cobalt } : undefined,
                   ]}
                 >
-                  {isRtl ? 'مانيوال' : 'Manual (Stick)'}
+                  {translate('common.ui_manual_stick')}
                 </Text>
                 <Text
                   style={[
@@ -523,7 +527,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
                     transmission === 'manual' ? { color: DREVO_COLORS.cobalt } : undefined,
                   ]}
                 >
-                  {isRtl ? 'شامل لجميع أنواع السيارات' : 'Full mechanical clutch control'}
+                  {translate('common.ui_full_mechanical_clutch_control')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -537,7 +541,7 @@ export const StudentOnboardingModal: React.FC<Props> = ({ onClose }) => {
           <View style={[styles.iconLabelRow, rtlRow(isRtl)]}>
             <Target size={16} color={DREVO_COLORS.cobalt} />
             <Text style={styles.fieldLabel}>
-              {isRtl ? 'حدد أهدافك الأساسية من الكورس التدريبي:' : 'Select Your Main Driving Goals:'}
+              {translate('common.ui_select_your_main_driving_goals')}
             </Text>
           </View>
 

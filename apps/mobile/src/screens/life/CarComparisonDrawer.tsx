@@ -14,6 +14,7 @@ import {
   DREVO_COLORS,
   DREVO_TYPE,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   cars: MarketplaceCar[];
@@ -58,8 +59,8 @@ export const CarComparisonDrawer: React.FC<Props> = ({
     {
       labelEn: 'Showroom Price',
       labelAr: 'السعر بالمعرض',
-      valA: `${carA.priceEgp.toLocaleString()} ${isRtl ? 'ج.م' : 'EGP'}`,
-      valB: `${carB.priceEgp.toLocaleString()} ${isRtl ? 'ج.م' : 'EGP'}`,
+      valA: `${carA.priceEgp.toLocaleString()} ${translate('common.ui_egp')}`,
+      valB: `${carB.priceEgp.toLocaleString()} ${translate('common.ui_egp')}`,
       highlight: true,
     },
     {
@@ -71,21 +72,21 @@ export const CarComparisonDrawer: React.FC<Props> = ({
     {
       labelEn: 'Odometer Mileage',
       labelAr: 'قراءة العداد',
-      valA: `${carA.mileageKm.toLocaleString()} ${isRtl ? 'كم' : 'KM'}`,
-      valB: `${carB.mileageKm.toLocaleString()} ${isRtl ? 'كم' : 'KM'}`,
+      valA: `${carA.mileageKm.toLocaleString()} ${translate('common.ui_km_2')}`,
+      valB: `${carB.mileageKm.toLocaleString()} ${translate('common.ui_km_2')}`,
     },
     {
       labelEn: 'Technical Inspection Score',
       labelAr: 'نتيجة الفحص الفني',
-      valA: `${carA.inspectionScore}/100 ${isRtl ? 'فحص معتمد' : 'Grade A'}`,
-      valB: `${carB.inspectionScore}/100 ${isRtl ? 'فحص معتمد' : 'Grade A'}`,
+      valA: `${carA.inspectionScore}/100 ${translate('common.ui_grade_a')}`,
+      valB: `${carB.inspectionScore}/100 ${translate('common.ui_grade_a')}`,
       highlight: true,
     },
     {
       labelEn: 'Engine Displacement',
       labelAr: 'سعة المحرك',
-      valA: `${carA.engineCc} ${isRtl ? 'سي سي' : 'CC'} (${formatFuel(carA.fuelType)})`,
-      valB: `${carB.engineCc} ${isRtl ? 'سي سي' : 'CC'} (${formatFuel(carB.fuelType)})`,
+      valA: `${carA.engineCc} ${translate('common.ui_cc')} (${formatFuel(carA.fuelType)})`,
+      valB: `${carB.engineCc} ${translate('common.ui_cc')} (${formatFuel(carB.fuelType)})`,
     },
     {
       labelEn: 'Transmission',
@@ -102,26 +103,18 @@ export const CarComparisonDrawer: React.FC<Props> = ({
     {
       labelEn: 'Moroor License Validity',
       labelAr: 'صلاحية الرخصة',
-      valA: `${carA.rokhsaValidMonths} ${isRtl ? 'شهراً' : 'months'}`,
-      valB: `${carB.rokhsaValidMonths} ${isRtl ? 'شهراً' : 'months'}`,
+      valA: `${carA.rokhsaValidMonths} ${translate('common.ui_months')}`,
+      valB: `${carB.rokhsaValidMonths} ${translate('common.ui_months')}`,
     },
     {
       labelEn: 'Owner History',
       labelAr: 'عدد الملاك السابقين',
       valA: carA.singleOwner
-        ? isRtl
-          ? 'مالك أول من الزيرو'
-          : 'Single Owner'
-        : isRtl
-        ? 'مالك ثاني'
-        : '2nd Owner',
+        ? translate('common.ui_single_owner')
+        : translate('common.ui_2nd_owner'),
       valB: carB.singleOwner
-        ? isRtl
-          ? 'مالك أول من الزيرو'
-          : 'Single Owner'
-        : isRtl
-        ? 'مالك ثاني'
-        : '2nd Owner',
+        ? translate('common.ui_single_owner')
+        : translate('common.ui_2nd_owner'),
     },
   ];
 
@@ -129,12 +122,12 @@ export const CarComparisonDrawer: React.FC<Props> = ({
     <DrevoModal
       visible={visible}
       onClose={onClose}
-      title={isRtl ? 'مقارنة فنية جنب إلى جنب' : 'Side-by-Side Model Comparison'}
-      subtitle={isRtl ? 'مقارنة المواصفات والفحص الفني ١٥٠ نقطة' : 'Technical & 150-point audit comparison'}
+      title={translate('common.ui_side_by_side_model_comparison')}
+      subtitle={translate('common.ui_technical_150_point_audit_comparison')}
       isRtl={isRtl}
       footer={
         <DrevoButton fullWidth variant="primary" onPress={onClose} isRtl={isRtl}>
-          {isRtl ? 'إغلاق المقارنة' : 'Close Comparison'}
+          {translate('common.ui_close_comparison')}
         </DrevoButton>
       }
     >
@@ -154,7 +147,7 @@ export const CarComparisonDrawer: React.FC<Props> = ({
                   {car.make} {car.model}
                 </Text>
                 <Text style={styles.carHeaderPrice}>
-                  {car.priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                  {car.priceEgp.toLocaleString()} {translate('common.ui_egp')}
                 </Text>
                 <TouchableOpacity accessibilityRole="button"
                   onPress={() => onOpenInspection(car)}
@@ -162,7 +155,7 @@ export const CarComparisonDrawer: React.FC<Props> = ({
                   style={styles.reportLinkBtn}
                 >
                   <Text style={styles.reportLinkText}>
-                    {isRtl ? 'عرض تقرير الفحص' : 'View 150-Pt Report'}
+                    {translate('common.ui_view_150_pt_report')}
                   </Text>
                 </TouchableOpacity>
               </View>

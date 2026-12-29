@@ -68,6 +68,7 @@ import {
 import { authenticateWithBiometrics } from '../services/biometrics';
 import { getDeviceToken, onPushActivity, registerForPush } from '../services/notifications';
 import { setTextLanguage, translate } from '@helpers/translate';
+import { isRtlLanguage, normalizeLanguage, LANGUAGE_STORAGE_KEY } from '../i18n';
 
 export interface BookingPreferences {
   selectedDateIso: string | 'all';
@@ -386,12 +387,12 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
   const [device, setDevice] = useState<DeviceType>('iphone');
   const [language, setLanguageState] = useState<Language>('en');
-  const isRtl = language === 'ar';
+  const isRtl = isRtlLanguage(language);
   setTextLanguage(language); // before the screens below draw, so translate() always matches them
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    void storageSet('drivemate_lang', lang);
+    void storageSet(LANGUAGE_STORAGE_KEY, lang);
   };
 
   const [authScreen, setAuthScreen] = useState<AuthScreenType>('splash');
@@ -484,9 +485,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const ok = await ApiService.updatePackage(pkg.id, pkg);
       if (!ok) {
         setShowBookingSuccessToast(
-          language === 'ar'
-            ? 'تعذر تحديث الباقة على الخادم. تحقق من الاتصال.'
-            : 'Failed to update package on the server.'
+          translate('common.ui_failed_to_update_package_on_the_server')
         );
         return false;
       }
@@ -494,16 +493,14 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         prev.map((p) => (p.id === pkg.id ? ({ ...p, ...pkg } as CoursePackage) : p))
       );
       setShowBookingSuccessToast(
-        language === 'ar' ? 'تم تحديث الباقة وتعديل السعر بنجاح' : 'Package & pricing updated successfully'
+        translate('common.packageUpdated')
       );
       return true;
     }
     const res = await ApiService.savePackage(pkg);
     if (!res.success) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر حفظ الباقة في قاعدة البيانات. تحقق من الاتصال.'
-          : 'Failed to save package to the database.'
+        translate('common.ui_failed_to_save_package_to_the_database')
       );
       return false;
     }
@@ -526,7 +523,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
     setPackages((prev) => [...prev, newPkg]);
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم إنشاء الباقة الجديدة وإضافتها للمنظومة' : 'New package created successfully'
+      translate('common.packageCreated')
     );
     return true;
   };
@@ -535,15 +532,13 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const ok = await ApiService.deletePackage(id);
     if (!ok) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر حذف الباقة من قاعدة البيانات.'
-          : 'Failed to delete package from the database.'
+        translate('common.ui_failed_to_delete_package_from_the_database')
       );
       return false;
     }
     setPackages((prev) => prev.filter((p) => p.id !== id));
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم حذف الباقة بنجاح' : 'Package removed successfully'
+      translate('common.packageDeleted')
     );
     return true;
   };
@@ -1000,9 +995,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       centerSlaSeconds: res.centerSlaSeconds || partial.centerSlaSeconds || prev.centerSlaSeconds,
     }));
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? 'تم تحديث إعدادات عرض الأسعار والتصعيد التلقائي بنجاح'
-        : 'Pricing display & SLA escalation settings updated'
+      translate('common.ui_pricing_display_sla_escalation_settings_updated')
     );
     return true;
   };
@@ -1014,7 +1007,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   /** Turns on the app lock for this phone. The owner must pass the check first. */
   const turnOnAppLock = async (): Promise<boolean> => {
-    const r = await authenticateWithBiometrics(language === 'ar' ? 'تأكيد تفعيل قفل التطبيق' : 'Confirm to turn on the app lock');
+    const r = await authenticateWithBiometrics(translate('common.biometricEnableAppLock'));
     if (!r.success || !studentProfile.phone) return false;
     await storageSet(APP_LOCK_KEY, '1');
     setIsAppLockOn(true);
@@ -1061,15 +1054,13 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
   useEffect(() => onSessionEnded(() => {
     showWelcome();
-    setShowBookingSuccessToast(languageRef.current === 'ar' ? 'انتهت الجلسة. سجّل الدخول مرة أخرى.' : 'Your session ended. Please sign in again.');
+    setShowBookingSuccessToast(translate('common.sessionEnded'));
   }), []);
 
 
   useEffect(() => {
     storageGet('drivemate_lang').then((savedLang) => {
-      if (savedLang === 'ar' || savedLang === 'en') {
-        setLanguageState(savedLang);
-      }
+      setLanguageState(normalizeLanguage(savedLang));
     });
     storageGet(APP_LOCK_KEY).then((saved) => {
       if (!saved?.trim()) return;
@@ -1160,18 +1151,18 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       id: `resc-${Date.now().toString().slice(-4)}`,
       serviceType,
       status: 'en_route',
-      requesterName: studentProfile.name || (language === 'ar' ? 'متدرب' : 'Student Learner'),
+      requesterName: studentProfile.name || translate('common.learner'),
       requesterPhone: studentProfile.phone,
       locationAddress: customLocation || 'Ring Road Near Cairo Festival City (New Cairo Exit)',
       locationAddressAr: customLocation || 'الطريق الدائري بالقرب من كايرو فستيفال سيتي (مخرج التجمع)',
-      driverName: language === 'ar' ? 'محمد «أبو علي» الجزار' : 'Mohamed "Abu Ali" El-Gazzar',
+      driverName: translate('common.rescueDriverName'),
       driverPhone: '+20 102 994 4892',
       driverRating: 4.98,
       truckPlate: 'ط ر ق ٥٨٩٢',
-      truckModel: language === 'ar' ? 'إيسوزو ونش إنقاذ هيدروليك ٢٠٢٤' : 'Isuzu NPR Hydraulic Flatbed 2024',
+      truckModel: translate('common.rescueTruckModel'),
       etaMinutes: 14,
       costEgp: costMap[serviceType] || 350,
-      createdAt: language === 'ar' ? 'الآن' : 'Just now',
+      createdAt: translate('common.justNow'),
       lat: gpsInfo?.lat || 30.0195,
       lng: gpsInfo?.lng || 31.4285,
       accuracyMeters: gpsInfo?.accuracyMeters || 12,
@@ -1180,32 +1171,26 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     setActiveRescue(newRescue);
     void sendNativeLocalNotification({
-      title: language === 'ar' ? 'تم إرسال ونش الإنقاذ' : 'Drevo Rescue Dispatched',
+      title: translate('common.rescueNow'),
       body:
-        language === 'ar'
-          ? 'فريق الإنقاذ في الطريق إلى موقعك الآن.'
-          : 'Patrol is en route to your GPS pin (ETA ~14 mins).',
+        translate('common.ui_patrol_is_en_route_to_your_gps_pin_eta_14_mins'),
     });
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? 'تم إرسال ونش الإنقاذ بنجاح! السائق في الطريق وموقعه مباشر على الخريطة.'
-        : 'Rescue patrol dispatched! Help is en route with live GPS vehicle tracker.'
+      translate('common.ui_rescue_patrol_dispatched_help_is_en_route_with_l')
     );
   };
 
   const cancelRescue = () => {
     setActiveRescue(null);
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم إلغاء طلب الإنقاذ.' : 'Emergency rescue request cancelled.'
+      translate('common.rescueCancelled')
     );
   };
 
   const completeRescue = () => {
     setActiveRescue(null);
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? 'تم الانتهاء من خدمة الإنقاذ بنجاح. نتمنى لك قيادة آمنة!'
-        : 'Rescue assistance completed safely. Drive safely!'
+      translate('common.ui_rescue_assistance_completed_safely_drive_safely')
     );
   };
 
@@ -1234,9 +1219,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
 
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? 'تمت إضافة سجل الصيانة إلى كراجك الرقمي بنجاح!'
-        : 'Maintenance record logged to your digital garage!'
+      translate('common.ui_maintenance_record_logged_to_your_digital_garage')
     );
   };
 
@@ -1256,9 +1239,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const ok = await ApiService.resolveDispute(disputeId, action);
     if (!ok) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر تحديث النزاع في قاعدة البيانات.'
-          : 'Failed to update dispute in the database.'
+        translate('common.ui_failed_to_update_dispute_in_the_database')
       );
       return false;
     }
@@ -1271,12 +1252,8 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     );
     setShowBookingSuccessToast(
       action === 'refund'
-        ? language === 'ar'
-          ? 'تم اعتماد استرداد المبلغ للطالب وإغلاق النزاع.'
-          : 'Dispute resolved: Refund processed to student wallet.'
-        : language === 'ar'
-        ? 'تم رفض النزاع بناءً على سجلات تحديد المواقع.'
-        : 'Dispute dismissed based on GPS telemetry evidence.'
+        ? translate('common.ui_dispute_resolved_refund_processed_to_student_wal')
+        : translate('common.ui_dispute_dismissed_based_on_gps_telemetry_evidenc')
     );
     return true;
   };
@@ -1289,9 +1266,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const ok = await ApiService.updateInstructorStatus(instructorId, 'active', true);
     if (!ok) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر اعتماد المدرب في قاعدة البيانات. تحقق من الاتصال بالخادم.'
-          : 'Failed to approve instructor in the database.'
+        translate('common.ui_failed_to_approve_instructor_in_the_database')
       );
       return false;
     }
@@ -1302,9 +1277,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setInstructorProfile(approvedCoach);
     }
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? `تم اعتماد وتفعيل كابتن ${instructor.nameAr || instructor.name} بنجاح! أصبح متاحاً الآن لجميع الطلاب.`
-        : `Instructor ${instructor.name} approved & activated! Profile is now live for students.`
+      translate('common.ui_instructor_value0_approved_activated_profile_is', { value0: (language === 'ar') ? String(instructor.nameAr || instructor.name) : String(instructor.name) })
     );
     return true;
   };
@@ -1316,15 +1289,11 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!instructor) return false;
     const adminNote =
       note ||
-      (language === 'ar'
-        ? 'مطلوب استكمال مستندات: يرجى رفع صورة واضحة لشهادة فحص الدواسات المزدوجة أو الفيش الجنائي.'
-        : 'Documents requested: Please upload dual-control pedal inspection certificate or criminal check.');
+      (translate('common.ui_documents_requested_please_upload_dual_control_p'));
     const ok = await ApiService.updateInstructorStatus(instructorId, 'docs_requested', false, adminNote);
     if (!ok) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر إرسال طلب استكمال الأوراق للخادم.'
-          : 'Failed to update instructor status in the database.'
+        translate('common.ui_failed_to_update_instructor_status_in_the_databa')
       );
       return false;
     }
@@ -1334,9 +1303,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setInstructorProfile(updated);
     }
     setShowBookingSuccessToast(
-      language === 'ar'
-        ? `تم إرجاع الطلب للكابتن مع إشعار استكمال الأوراق: ${adminNote}`
-        : 'Returned application to instructor with missing documents notice.'
+      translate('common.ui_returned_application_to_instructor_with_missing', { value0: (language === 'ar') ? String(adminNote) : '' })
     );
     return true;
   };
@@ -1345,16 +1312,14 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const ok = await ApiService.updateInstructorStatus(instructorId, 'suspended', false);
     if (!ok) {
       setShowBookingSuccessToast(
-        language === 'ar'
-          ? 'تعذر رفض الطلب في قاعدة البيانات.'
-          : 'Failed to reject instructor in the database.'
+        translate('common.ui_failed_to_reject_instructor_in_the_database')
       );
       return false;
     }
     setPendingInstructors((prev) => prev.filter((i) => i.id !== instructorId));
     setInstructors((prev) => prev.filter((i) => i.id !== instructorId));
     setShowBookingSuccessToast(
-      language === 'ar' ? 'تم رفض طلب الانضمام وتحديث السجل بقاعدة البيانات.' : 'Instructor application rejected.'
+      translate('common.applicationRejected')
     );
     return true;
   };

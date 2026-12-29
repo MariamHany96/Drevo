@@ -47,6 +47,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface MobileLearnItemsEditorProps {
   items: PackageLearnItem[];
@@ -126,7 +127,7 @@ const MobileLearnItemsEditor: React.FC<MobileLearnItemsEditorProps> = ({
           style={[styles.catChip, cat === 'all' && styles.catChipActive]}
         >
           <Text style={[styles.catChipText, cat === 'all' && styles.catChipTextActive]}>
-            {isRtl ? 'الكل' : 'All'}
+            {translate('common.ui_all')}
           </Text>
         </TouchableOpacity>
         {LEARN_ITEM_CATEGORIES.map((c) => (
@@ -136,7 +137,7 @@ const MobileLearnItemsEditor: React.FC<MobileLearnItemsEditorProps> = ({
             style={[styles.catChip, cat === c.key && styles.catChipActive]}
           >
             <Text style={[styles.catChipText, cat === c.key && styles.catChipTextActive]}>
-              {isRtl ? c.labelAr : c.labelEn}
+              {translate(c.labelKey)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -171,14 +172,14 @@ const MobileLearnItemsEditor: React.FC<MobileLearnItemsEditorProps> = ({
       {/* Custom input */}
       <View style={styles.customBox}>
         <Text style={[styles.customBoxTitle, rtlText(isRtl)]}>
-          {isRtl ? 'إضافة مهارة مخصصة يدوياً' : 'Add a custom learning item'}
+          {translate('common.ui_add_a_custom_learning_item')}
         </Text>
         <View style={[styles.customInputRow, rtlRow(isRtl)]}>
           <TextInput
             value={customText}
             onChangeText={setCustomText}
             placeholder={
-              isRtl ? 'مثال: طريق السويس، ركنة الكوبري...' : 'e.g. Ring Road merges...'
+              translate('common.ui_e_g_ring_road_merges')
             }
             placeholderTextColor={DREVO_COLORS.inkMuted}
             style={[styles.customInput, rtlText(isRtl)]}
@@ -190,7 +191,7 @@ const MobileLearnItemsEditor: React.FC<MobileLearnItemsEditorProps> = ({
             style={[styles.customAddBtn, !customText.trim() && { opacity: 0.45 }]}
           >
             <Plus size={14} color="#FFFFFF" />
-            <Text style={styles.customAddBtnText}>{isRtl ? 'إضافة' : 'Add'}</Text>
+            <Text style={styles.customAddBtnText}>{translate('common.ui_add')}</Text>
           </TouchableOpacity>
         </View>
         {customItems.length > 0 && (
@@ -210,9 +211,7 @@ const MobileLearnItemsEditor: React.FC<MobileLearnItemsEditorProps> = ({
       </View>
 
       <Text style={[styles.selectedCounter, rtlText(isRtl)]}>
-        {isRtl
-          ? `تم اختيار ${items.length} مهارة`
-          : `${items.length} learning item(s) selected`}
+        {translate('common.ui_value0_learning_item_s_selected', { value0: String(items.length) })}
       </Text>
     </View>
   );
@@ -284,22 +283,20 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
     const sess = Math.round(Number(sessionsCount));
     const price = Number(priceEgp);
     if (!Number.isFinite(dur) || dur < 30 || dur > 360) {
-      setError(isRtl ? 'مدة الجلسة يجب أن تكون بين 30 و360 دقيقة' : 'Duration must be 30–360 min');
+      setError(translate('common.ui_duration_must_be_30_360_min'));
       return;
     }
     if (!Number.isFinite(sess) || sess < 1 || sess > 100) {
-      setError(isRtl ? 'عدد الجلسات يجب أن يكون بين 1 و100' : 'Sessions must be 1–100');
+      setError(translate('common.ui_sessions_must_be_1_100'));
       return;
     }
     if (!Number.isFinite(price) || price <= 0 || price > 500000) {
-      setError(isRtl ? 'يرجى إدخال سعر صحيح أكبر من صفر' : 'Enter a valid price > 0');
+      setError(translate('common.ui_enter_a_valid_price_0'));
       return;
     }
     if (learnItems.length === 0) {
       setError(
-        isRtl
-          ? 'اختر مهارة واحدة على الأقل في قسم "ماذا ستتعلم"'
-          : 'Select or add at least one "What you will learn" item'
+        translate('common.ui_select_or_add_at_least_one_what_you_will_learn_i')
       );
       return;
     }
@@ -333,12 +330,8 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
       await onPackagesChanged();
       onToast(
         editingPkg
-          ? isRtl
-            ? 'تم تحديث الباقة'
-            : 'Package updated'
-          : isRtl
-          ? 'تم إنشاء الباقة وإسنادها لكل المدربين تلقائياً'
-          : 'Package created & auto-assigned to instructors'
+          ? translate('common.ui_package_updated')
+          : translate('common.ui_package_created_auto_assigned_to_instructors')
       );
     } finally {
       setSaving(false);
@@ -352,7 +345,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
       if (res.success) {
         setConfirmDeleteId(null);
         await onPackagesChanged();
-        onToast(isRtl ? 'تم حذف الباقة' : 'Package deleted');
+        onToast(translate('common.ui_package_deleted'));
       }
     } finally {
       setDeletingId(null);
@@ -370,12 +363,10 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
       <View style={[styles.headerRow, rtlRow(isRtl)]}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.heading, rtlText(isRtl)]}>
-            {isRtl ? 'باقات التدريب بالمركز' : 'Center Packages'}
+            {translate('common.ui_center_packages')}
           </Text>
           <Text style={[styles.subText, rtlText(isRtl)]}>
-            {isRtl
-              ? `تُسند تلقائياً لكل المدربين (${driversCount}) ويمكن تخصيصها لأي مدرب`
-              : `Auto-assigned to all ${driversCount} instructor(s) with per-instructor override`}
+            {translate('common.ui_auto_assigned_to_all_value0_instructor_s_with_pe', { value0: String(driversCount) })}
           </Text>
         </View>
         <DrevoButton
@@ -385,7 +376,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
           leftIcon={<Plus size={12} color="#FFFFFF" />}
           isRtl={isRtl}
         >
-          {isRtl ? 'إضافة باقة' : 'Add'}
+          {translate('common.ui_add_2')}
         </DrevoButton>
       </View>
 
@@ -393,15 +384,13 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
         <View style={styles.emptyCard}>
           <Package size={32} color={DREVO_COLORS.inkMuted} />
           <Text style={styles.emptyTitle}>
-            {isRtl ? 'لا توجد باقات مضافة بعد' : 'No packages created yet'}
+            {translate('common.ui_no_packages_created_yet')}
           </Text>
           <Text style={styles.emptyDesc}>
-            {isRtl
-              ? 'أضف أول باقة وحدد مدة الجلسة، عدد الجلسات، السعر، وماذا سيتعلم المتدرب.'
-              : 'Add your first package with session duration, count, price, and learning items.'}
+            {translate('common.ui_add_your_first_package_with_session_duration_cou')}
           </Text>
           <DrevoButton size="sm" variant="primary" onPress={openCreate} isRtl={isRtl}>
-            {isRtl ? 'إنشاء أول باقة' : 'Create First Package'}
+            {translate('common.ui_create_first_package')}
           </DrevoButton>
         </View>
       ) : (
@@ -416,32 +405,32 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
                   <View style={[styles.specBadge, rtlRow(isRtl)]}>
                     <Layers size={11} color={DREVO_COLORS.cobalt} />
                     <Text style={styles.specText}>
-                      {pkg.sessionsCount} {isRtl ? 'جلسات' : 'sessions'}
+                      {pkg.sessionsCount} {translate('common.ui_sessions_2')}
                     </Text>
                   </View>
                   <View style={[styles.specBadge, rtlRow(isRtl)]}>
                     <Clock size={11} color={DREVO_COLORS.cobalt} />
                     <Text style={styles.specText}>
-                      {formatPackageDurationShort(pkg.sessionDurationMinutes, isRtl)} (
-                      {pkg.totalHours} {isRtl ? 'س' : 'hrs'})
+                      {formatPackageDurationShort(pkg.sessionDurationMinutes)} (
+                      {pkg.totalHours} {translate('common.ui_hrs_3')})
                     </Text>
                   </View>
                 </View>
               </View>
               <View style={{ alignItems: isRtl ? 'flex-start' : 'flex-end' }}>
                 <Text style={styles.pkgPrice}>
-                  {pkg.priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                  {pkg.priceEgp.toLocaleString()} {translate('common.ui_egp')}
                 </Text>
                 <Text style={styles.pkgPerSession}>
                   {Math.round(pkg.priceEgp / Math.max(1, pkg.sessionsCount)).toLocaleString()}{' '}
-                  {isRtl ? 'ج.م/حصة' : '/session'}
+                  {translate('common.ui_session')}
                 </Text>
               </View>
             </View>
 
             <View style={styles.learnPreviewBox}>
               <Text style={[styles.learnPreviewTitle, rtlText(isRtl)]}>
-                {isRtl ? 'ماذا سيتعلم المتدرب:' : 'What you will learn:'}
+                {translate('common.ui_what_you_will_learn_2')}
               </Text>
               {pkg.learnItems.map((it) => (
                 <View key={it.id} style={[styles.learnItemRow, rtlRow(isRtl)]}>
@@ -459,7 +448,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
                 style={[styles.editBtn, rtlRow(isRtl)]}
               >
                 <Edit3 size={13} color={DREVO_COLORS.cobalt} />
-                <Text style={styles.editBtnText}>{isRtl ? 'تعديل' : 'Edit'}</Text>
+                <Text style={styles.editBtnText}>{translate('common.ui_edit')}</Text>
               </TouchableOpacity>
 
               {confirmDeleteId === pkg.id ? (
@@ -471,19 +460,15 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
                   >
                     <Text style={styles.confirmDelText}>
                       {deletingId === pkg.id
-                        ? isRtl
-                          ? 'جاري...'
-                          : '...'
-                        : isRtl
-                        ? 'تأكيد الحذف'
-                        : 'Confirm'}
+                        ? translate('common.ui_text_2')
+                        : translate('common.ui_confirm')}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     onPress={() => setConfirmDeleteId(null)}
                     style={styles.cancelDelBtn}
                   >
-                    <Text style={styles.cancelDelText}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+                    <Text style={styles.cancelDelText}>{translate('common.ui_cancel')}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -492,7 +477,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
                   style={[styles.deleteBtn, rtlRow(isRtl)]}
                 >
                   <Trash2 size={13} color="#DC2626" />
-                  <Text style={styles.deleteBtnText}>{isRtl ? 'حذف' : 'Delete'}</Text>
+                  <Text style={styles.deleteBtnText}>{translate('common.ui_delete')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -506,17 +491,11 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
         onClose={() => setShowModal(false)}
         title={
           editingPkg
-            ? isRtl
-              ? 'تعديل باقة التدريب'
-              : 'Edit Package'
-            : isRtl
-            ? 'إضافة باقة جديدة'
-            : 'New Package'
+            ? translate('common.ui_edit_package')
+            : translate('common.ui_new_package')
         }
         subtitle={
-          isRtl
-            ? 'المدة، عدد الجلسات، السعر، وما ستتعلمه حقول إلزامية'
-            : 'Duration, sessions, price & learning items are required'
+          translate('common.ui_duration_sessions_price_learning_items_are_requi')
         }
         isRtl={isRtl}
         fullHeight
@@ -530,12 +509,8 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
             isRtl={isRtl}
           >
             {editingPkg
-              ? isRtl
-                ? 'حفظ تعديلات الباقة'
-                : 'Save Package'
-              : isRtl
-              ? 'إنشاء وإسناد تلقائي'
-              : 'Create & Auto-Assign'}
+              ? translate('common.ui_save_package')
+              : translate('common.ui_create_auto_assign')}
           </DrevoButton>
         }
       >
@@ -548,7 +523,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
 
           {/* Session duration */}
           <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'مدة الجلسة (دقيقة) *' : 'Session Duration (minutes) *'}
+            {translate('common.ui_session_duration_minutes')}
           </Text>
           <View style={[styles.chipWrap, rtlRow(isRtl)]}>
             {PACKAGE_DURATION_PRESETS.map((m) => (
@@ -563,7 +538,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
                     duration === m && styles.presetChipTextActive,
                   ]}
                 >
-                  {m} {isRtl ? 'د' : 'min'}
+                  {m} {translate('common.ui_min_2')}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -571,7 +546,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
 
           {/* Number of sessions */}
           <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'عدد الجلسات *' : 'Number of Sessions *'}
+            {translate('common.ui_number_of_sessions')}
           </Text>
           <View style={[styles.stepperRow, rtlRow(isRtl)]}>
             <TouchableOpacity accessibilityRole="button"
@@ -591,7 +566,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
 
           {/* Price */}
           <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'السعر الإجمالي (ج.م) *' : 'Total Price (EGP) *'}
+            {translate('common.ui_total_price_egp')}
           </Text>
           <TextInput
             value={priceEgp}
@@ -605,22 +580,22 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
           {/* Live Summary */}
           <View style={[styles.summaryBar, rtlRow(isRtl)]}>
             <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>{isRtl ? 'إجمالي الساعات' : 'Total Hours'}</Text>
+              <Text style={styles.summaryLabel}>{translate('common.ui_total_hours')}</Text>
               <Text style={styles.summaryVal}>
-                {totalHours} {isRtl ? 'س' : 'hrs'}
+                {totalHours} {translate('common.ui_hrs_3')}
               </Text>
             </View>
             <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>{isRtl ? 'سعر الجلسة' : 'Per Session'}</Text>
+              <Text style={styles.summaryLabel}>{translate('common.ui_per_session')}</Text>
               <Text style={[styles.summaryVal, { color: DREVO_COLORS.cobalt }]}>
-                {perSession.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                {perSession.toLocaleString()} {translate('common.ui_egp')}
               </Text>
             </View>
           </View>
 
           {/* Optional titles */}
           <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'اسم الباقة (اختياري)' : 'Package Title (optional)'}
+            {translate('common.ui_package_title_optional')}
           </Text>
           <TextInput
             value={isRtl ? titleAr : titleEn}
@@ -636,7 +611,7 @@ export const CenterPackagesMobileSection: React.FC<CenterPackagesMobileSectionPr
 
           {/* What you will learn */}
           <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'ماذا سيتعلم المتدرب؟ *' : 'What you will learn? *'}
+            {translate('common.ui_what_you_will_learn_3')}
           </Text>
           <MobileLearnItemsEditor
             items={learnItems}
@@ -693,7 +668,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
       const list = await ApiService.getCenterDriverPackages(centerId, driver.id, 'center_manager');
       if (cancelled) return;
       if (!list) {
-        setError(isRtl ? 'تعذر تحميل باقات المدرب' : 'Could not load packages');
+        setError(translate('common.ui_could_not_load_packages'));
         setRows([]);
       } else {
         setRows(
@@ -751,11 +726,11 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
         'center_manager'
       );
       if (!res.success) {
-        setError(res.errorAr || res.error || (isRtl ? 'تعذر الحفظ' : 'Could not save'));
+        setError(res.errorAr || res.error || (translate('common.ui_could_not_save')));
         return;
       }
       await onSaved();
-      onToast(isRtl ? 'تم حفظ باقات المدرب' : 'Instructor packages saved');
+      onToast(translate('common.ui_instructor_packages_saved'));
       onClose();
     } finally {
       setSaving(false);
@@ -768,15 +743,11 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
       onClose={onClose}
       title={
         driver
-          ? isRtl
-            ? `باقات ${driver.nameAr || driver.name}`
-            : `${driver.name}'s Packages`
+          ? translate('common.ui_value0_s_packages', { value0: (isRtl) ? String(driver.nameAr || driver.name) : String(driver.name) })
           : ''
       }
       subtitle={
-        isRtl
-          ? 'افتراضياً بنفس أسعار المركز. عدّل أو أخفِ أي باقة لهذا المدرب فقط.'
-          : 'Inherits center defaults. Customize or hide any package for this instructor.'
+        translate('common.ui_inherits_center_defaults_customize_or_hide_any_p')
       }
       isRtl={isRtl}
       fullHeight
@@ -790,7 +761,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
           onPress={handleSave}
           isRtl={isRtl}
         >
-          {isRtl ? 'حفظ باقات المدرب' : 'Save Instructor Packages'}
+          {translate('common.ui_save_instructor_packages')}
         </DrevoButton>
       }
     >
@@ -804,9 +775,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
           <ActivityIndicator color={DREVO_COLORS.cobalt} style={{ marginVertical: 28 }} />
         ) : rows.length === 0 ? (
           <Text style={[styles.emptyDesc, { textAlign: 'center', marginVertical: 24 }]}>
-            {isRtl
-              ? 'أضف باقات في تبويب الباقات لتظهر هنا تلقائياً.'
-              : 'Create packages in the Packages tab first.'}
+            {translate('common.ui_create_packages_in_the_packages_tab_first')}
           </Text>
         ) : (
           rows.map((r) => {
@@ -828,30 +797,30 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                     </Text>
                     <Text style={[styles.subText, rtlText(isRtl)]}>
                       {Number(r.customPriceEgp || r.base.priceEgp).toLocaleString()}{' '}
-                      {isRtl ? 'ج.م' : 'EGP'} · {r.customSessionsCount}{' '}
-                      {isRtl ? 'جلسات' : 'sessions'} · {r.customSessionDurationMinutes}{' '}
-                      {isRtl ? 'د' : 'min'}
+                      {translate('common.ui_egp')} · {r.customSessionsCount}{' '}
+                      {translate('common.ui_sessions_2')} · {r.customSessionDurationMinutes}{' '}
+                      {translate('common.ui_min_2')}
                     </Text>
                     <View style={[styles.statusMiniRow, rtlRow(isRtl)]}>
                       {!r.enabled ? (
                         <>
                           <EyeOff size={11} color="#64748B" />
                           <Text style={[styles.statusMiniText, { color: '#64748B' }]}>
-                            {isRtl ? 'مخفية' : 'Hidden'}
+                            {translate('common.ui_hidden')}
                           </Text>
                         </>
                       ) : isCustom ? (
                         <>
                           <SlidersHorizontal size={11} color={DREVO_COLORS.cobalt} />
                           <Text style={[styles.statusMiniText, { color: DREVO_COLORS.cobalt }]}>
-                            {isRtl ? 'مخصصة للمدرب' : 'Custom override'}
+                            {translate('common.ui_custom_override')}
                           </Text>
                         </>
                       ) : (
                         <>
                           <CheckCircle2 size={11} color="#059669" />
                           <Text style={[styles.statusMiniText, { color: '#059669' }]}>
-                            {isRtl ? 'افتراضي المركز' : 'Center default'}
+                            {translate('common.ui_center_default')}
                           </Text>
                         </>
                       )}
@@ -868,12 +837,8 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                   >
                     <Text style={styles.editBtnText}>
                       {r.expanded
-                        ? isRtl
-                          ? 'إخفاء التخصيص'
-                          : 'Hide'
-                        : isRtl
-                        ? 'تخصيص للمدرب'
-                        : 'Customize'}
+                        ? translate('common.ui_hide_2')
+                        : translate('common.ui_customize')}
                     </Text>
                   </TouchableOpacity>
                   {isCustom && (
@@ -902,7 +867,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                     >
                       <RotateCcw size={12} color={DREVO_COLORS.ink} />
                       <Text style={styles.cancelDelText}>
-                        {isRtl ? 'الافتراضي' : 'Reset'}
+                        {translate('common.ui_reset')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -911,7 +876,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                 {r.expanded && (
                   <View style={styles.overrideExpandBox}>
                     <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-                      {isRtl ? 'سعر خاص للمدرب (ج.م)' : 'Custom Price (EGP)'}
+                      {translate('common.ui_custom_price_egp')}
                     </Text>
                     <TextInput
                       value={r.customPriceEgp}
@@ -927,7 +892,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                       style={[styles.textInput, rtlText(isRtl)]}
                     />
                     <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-                      {isRtl ? 'عدد الجلسات' : 'Sessions Count'}
+                      {translate('common.ui_sessions_count')}
                     </Text>
                     <View style={[styles.stepperRow, rtlRow(isRtl)]}>
                       <TouchableOpacity accessibilityRole="button"
@@ -960,7 +925,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                     </View>
 
                     <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-                      {isRtl ? 'مدة الجلسة (دقيقة)' : 'Session Duration (min)'}
+                      {translate('common.ui_session_duration_min')}
                     </Text>
                     <View style={[styles.chipWrap, rtlRow(isRtl)]}>
                       {PACKAGE_DURATION_PRESETS.map((m) => (
@@ -992,7 +957,7 @@ export const DriverPackagesMobileModal: React.FC<DriverPackagesMobileModalProps>
                     </View>
 
                     <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-                      {isRtl ? 'ماذا سيتعلم المتدرب' : 'What you will learn'}
+                      {translate('common.ui_what_you_will_learn_4')}
                     </Text>
                     <MobileLearnItemsEditor
                       items={r.customLearnItems}

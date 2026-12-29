@@ -15,6 +15,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   light: WarningLight | null;
@@ -57,7 +58,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
             leftIcon={<PhoneCall size={16} color="#FFFFFF" />}
             isRtl={isRtl}
           >
-            {isRtl ? 'طلب ونش إنقاذ دريفو فوراً' : 'Call Roadside Tow Truck (Wensh)'}
+            {translate('common.ui_call_roadside_tow_truck_wensh')}
           </DrevoButton>
         ) : (
           <DrevoButton
@@ -70,7 +71,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
             leftIcon={<Wrench size={16} color="#FFFFFF" />}
             isRtl={isRtl}
           >
-            {isRtl ? 'حجز موعد فحص بالكمبيوتر' : 'Book Diagnostic OBD-II Check'}
+            {translate('common.ui_book_diagnostic_obd_ii_check')}
           </DrevoButton>
         )
       }
@@ -98,12 +99,8 @@ export const WarningLightDetailModal: React.FC<Props> = ({
               ]}
             >
               {light.safeToDrive
-                ? isRtl
-                  ? 'آمنة للقيادة بحذر إلى أقرب مركز صيانة'
-                  : 'Caution: Drivable to Service Center'
-                : isRtl
-                ? 'خطر حرج: توقف فوراً وأطفئ المحرك!'
-                : 'CRITICAL: Stop Engine Immediately!'}
+                ? translate('common.ui_caution_drivable_to_service_center')
+                : translate('common.ui_critical_stop_engine_immediately')}
             </Text>
             <Text
               style={[
@@ -112,8 +109,8 @@ export const WarningLightDetailModal: React.FC<Props> = ({
                 rtlText(isRtl),
               ]}
             >
-              {isRtl ? 'درجة الخطورة: ' : 'Severity: '}
-              {isRed ? (isRtl ? 'عالية جداً' : 'High / Red') : isRtl ? 'متوسطة' : 'Moderate'}
+              {translate('common.ui_severity_2')}
+              {isRed ? (translate('common.ui_high_red')) : translate('common.ui_moderate')}
             </Text>
           </View>
         </View>
@@ -121,7 +118,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
         {/* Detailed Description */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-            {isRtl ? 'ماذا تعني هذه الإشارة؟' : 'What does this warning mean?'}
+            {translate('common.ui_what_does_this_warning_mean')}
           </Text>
           <Text style={[styles.sectionBody, rtlText(isRtl)]}>
             {isRtl ? light.descriptionAr : light.description}
@@ -133,7 +130,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
           <View style={[styles.actionHeader, rtlRow(isRtl)]}>
             <CheckCircle2 size={16} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.actionTitle, rtlText(isRtl)]}>
-              {isRtl ? 'إجراءات السلامة الفورية المطلوبة:' : 'Required Immediate Action:'}
+              {translate('common.ui_required_immediate_action')}
             </Text>
           </View>
           <Text style={[styles.actionBody, rtlText(isRtl)]}>
@@ -146,7 +143,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
           <View style={[styles.egyptHeader, rtlRow(isRtl)]}>
             <MapPin size={16} color={DREVO_COLORS.amberIcon} />
             <Text style={[styles.egyptTitle, rtlText(isRtl)]}>
-              {isRtl ? 'نصيحة الطرق والحرارة في مصر:' : 'Egypt Road & Climate Context:'}
+              {translate('common.ui_egypt_road_climate_context')}
             </Text>
           </View>
           <Text style={[styles.egyptBody, rtlText(isRtl)]}>
@@ -157,7 +154,7 @@ export const WarningLightDetailModal: React.FC<Props> = ({
         {/* Likely Causes */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-            {isRtl ? 'الأسباب الشائعة لظهور هذه اللمبة:' : 'Most Common Root Causes:'}
+            {translate('common.ui_most_common_root_causes')}
           </Text>
           <View style={styles.causesList}>
             {(isRtl ? light.possibleCausesAr : light.possibleCauses).map((cause, ci) => (

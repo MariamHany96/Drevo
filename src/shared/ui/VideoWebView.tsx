@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, Play, AlertCircle } from 'lucide-react';
 import { isWebUrl } from '@core/utils/safeUrl';
+import { translate } from '@helpers/translate';
 
 /**
  * Extracts a canonical YouTube video ID from watch, shorts, live, embed, or youtu.be URLs.
@@ -106,7 +107,7 @@ export const VideoWebView: React.FC<VideoWebViewProps> = ({
   objectFit = 'cover',
 }) => {
   const [ytThumbFailed, setYtThumbFailed] = useState(false);
-  const resolvedTitle = title || (isRtl ? 'شاهد الفيديو على يوتيوب' : 'Watch video on YouTube');
+  const resolvedTitle = title || translate('common.watchVideoOnYouTube');
 
   const { externalUrl, youtubeId, ytThumbUrl } = useMemo(() => {
     const id = extractYouTubeVideoId(src);
@@ -134,9 +135,9 @@ export const VideoWebView: React.FC<VideoWebViewProps> = ({
         className={`relative w-full ${aspectClass} rounded-2xl bg-[#0A1230] border border-[#1E2A5E] flex flex-col items-center justify-center p-4 text-center text-white ${className}`}
       >
         <AlertCircle className="w-8 h-8 text-[#FFB547] mb-2" />
-        <p className="text-xs font-bold">{isRtl ? 'لم يتم تحديد رابط فيديو' : 'No video link provided'}</p>
+        <p className="text-xs font-bold">{translate('common.noVideoLink')}</p>
         <span className="text-[11px] text-[#9DB7FF] mt-1">
-          {isRtl ? 'تُفتح جميع الفيديوهات خارجياً عبر يوتيوب لتوفير البيانات' : 'Videos launch externally on YouTube'}
+          {translate('common.videosLaunchExternally')}
         </span>
       </div>
     );

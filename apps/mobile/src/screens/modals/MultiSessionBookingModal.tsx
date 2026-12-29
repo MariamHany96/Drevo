@@ -42,6 +42,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   isOpen?: boolean;
@@ -213,16 +214,12 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
       if (response.success) {
         triggerHaptic('success');
         setShowBookingSuccessToast(
-          isRtl
-            ? `تم تثبيت وحجز ${draftSlots.length} حصص بنجاح في دفتر حماية الدفع بدون أي تعارض!`
-            : `Atomic booking confirmed for ${draftSlots.length} sessions with zero conflicts!`
+          translate('common.ui_atomic_booking_confirmed_for_value0_sessions_wit', { value0: String(draftSlots.length) })
         );
         onClose();
       } else {
         setShowBookingSuccessToast(
-          isRtl
-            ? `فشل الحجز الذري: ${response.messageAr}`
-            : `Booking blocked: ${response.messageEn}`
+          translate('common.ui_booking_blocked_value0', { value0: (isRtl) ? String(response.messageAr) : String(response.messageEn) })
         );
       }
     } finally {
@@ -250,15 +247,11 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
               <View style={[styles.headerTitleRow, rtlRow(isRtl)]}>
                 <Calendar size={16} color={DREVO_COLORS.cobalt} />
                 <Text style={[styles.headerTitle, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'محرك جدولة حصص الباقة والتحقق من التعارض'
-                    : 'Multi-Session Booking & Conflict Shield'}
+                  {translate('common.ui_multi_session_booking_conflict_shield')}
                 </Text>
               </View>
               <Text style={[styles.headerSub, rtlText(isRtl)]}>
-                {isRtl
-                  ? `المدرب: كابتن ${packagePass?.instructorNameAr} · فحص فوري لحركة المرور وساعات الراحة`
-                  : `Coach: ${packagePass?.instructorName} · Instant transit buffer & safety validation`}
+                {translate('common.ui_coach_value0_instant_transit_buffer_safety_valid', { value0: (isRtl) ? String(packagePass?.instructorNameAr) : String(packagePass?.instructorName) })}
               </Text>
             </View>
             <TouchableOpacity accessibilityRole="button" activeOpacity={0.75} onPress={onClose} style={styles.closeBtn}>
@@ -269,7 +262,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
           {/* Strategy Switcher */}
           <View style={styles.strategyCard}>
             <Text style={[styles.strategyLabel, rtlText(isRtl)]}>
-              {isRtl ? 'اختر آلية حجز المواعيد:' : 'Select Booking Strategy:'}
+              {translate('common.ui_select_booking_strategy')}
             </Text>
             <View style={[styles.strategyGrid, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -284,16 +277,14 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
               >
                 <View style={[styles.strategyTop, rtlRow(isRtl)]}>
                   <Text style={styles.strategyBtnTitle}>
-                    {isRtl ? 'حصة بحصة (مرن)' : 'Rolling Flexible'}
+                    {translate('common.ui_rolling_flexible_2')}
                   </Text>
                   {strategy === 'rolling_session' ? (
                     <Check size={15} color={DREVO_COLORS.cobalt} />
                   ) : null}
                 </View>
                 <Text style={[styles.strategyBtnSub, rtlText(isRtl)]}>
-                  {isRtl
-                    ? 'حجز الحصة التالية بعد إتمام الحالية'
-                    : 'Book next session after current finishes'}
+                  {translate('common.ui_book_next_session_after_current_finishes')}
                 </Text>
               </TouchableOpacity>
 
@@ -309,14 +300,14 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
               >
                 <View style={[styles.strategyTop, rtlRow(isRtl)]}>
                   <Text style={styles.strategyBtnTitle}>
-                    {isRtl ? 'تثبيت كافة الحصص مقدماً' : 'Lock All Sessions'}
+                    {translate('common.ui_lock_all_sessions')}
                   </Text>
                   {strategy === 'lock_all_sessions' ? (
                     <Check size={15} color={DREVO_COLORS.cobalt} />
                   ) : null}
                 </View>
                 <Text style={[styles.strategyBtnSub, rtlText(isRtl)]}>
-                  {isRtl ? 'حجز ذري لجميع المواعيد المتبقية' : 'Atomic lock of all package slots'}
+                  {translate('common.ui_atomic_lock_of_all_package_slots')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -351,12 +342,8 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                 ]}
               >
                 {totalConflictsCount === 0
-                  ? isRtl
-                    ? 'كافة المواعيد خالية من أي تعارض ومؤهلة للحجز الذري'
-                    : 'All slots conflict-free and ready for atomic booking'
-                  : isRtl
-                  ? `تم رصد تعارض في ${totalConflictsCount} مواعيد (يرجى تعديلها)`
-                  : `${totalConflictsCount} slot conflict(s) detected. Adjust before booking.`}
+                  ? translate('common.ui_all_slots_conflict_free_and_ready_for_atomic_boo')
+                  : translate('common.ui_value0_slot_conflict_s_detected_adjust_before_bo', { value0: String(totalConflictsCount) })}
               </Text>
             </View>
             <Text
@@ -372,7 +359,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
               ]}
             >
               {draftSlots.length - totalConflictsCount}/{draftSlots.length}{' '}
-              {isRtl ? 'سليم' : 'Valid'}
+              {translate('common.ui_valid')}
             </Text>
           </View>
 
@@ -418,12 +405,8 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                       ]}
                     >
                       {hasConflict
-                        ? isRtl
-                          ? 'يوجد تعارض'
-                          : 'Conflict'
-                        : isRtl
-                        ? 'متاح ومؤكد'
-                        : 'Available'}
+                        ? translate('common.ui_conflict')
+                        : translate('common.ui_available_3')}
                     </Text>
                   </View>
 
@@ -439,7 +422,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                           style={styles.autoFixBtn}
                         >
                           <Text style={styles.autoFixBtnText}>
-                            {isRtl ? 'تصحيح تلقائي' : 'Auto-Fix'}
+                            {translate('common.ui_auto_fix')}
                           </Text>
                         </TouchableOpacity>
                       ) : null}
@@ -454,7 +437,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                       }
                       style={[styles.selectRow, rtlRow(isRtl)]}
                     >
-                      <Text style={styles.selectLabel}>{isRtl ? 'التاريخ:' : 'Date:'}</Text>
+                      <Text style={styles.selectLabel}>{translate('common.ui_date')}</Text>
                       <View style={[styles.selectValRow, rtlRow(isRtl)]}>
                         <Text style={styles.selectValText} numberOfLines={1}>
                           {dateOpt ? (isRtl ? dateOpt.dateAr : dateOpt.dateEn) : slot.date}
@@ -471,9 +454,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                       style={[styles.selectRow, rtlRow(isRtl)]}
                     >
                       <Text style={styles.selectLabel}>
-                        {isRtl
-                          ? `الموعد (${formatSessionDurationLabel(durationMinutes, true, true)}):`
-                          : `Time (${formatSessionDurationLabel(durationMinutes, false, true)}):`}
+                        {translate('common.ui_time_value0', { value0: (isRtl) ? String(formatSessionDurationLabel(durationMinutes, true, true)) : String(formatSessionDurationLabel(durationMinutes, false, true)) })}
                       </Text>
                       <View style={[styles.selectValRow, rtlRow(isRtl)]}>
                         <Text style={[styles.selectValText, styles.tabular]} numberOfLines={1}>
@@ -494,7 +475,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                       style={[styles.selectRow, rtlRow(isRtl)]}
                     >
                       <Text style={styles.selectLabel}>
-                        {isRtl ? 'منطقة الالتقاء:' : 'Pickup Zone:'}
+                        {translate('common.ui_pickup_zone')}
                       </Text>
                       <View style={[styles.selectValRow, rtlRow(isRtl)]}>
                         <Text style={styles.selectValText} numberOfLines={1}>
@@ -516,7 +497,7 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
           {/* Footer */}
           <View style={[styles.footer, rtlRow(isRtl)]}>
             <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onClose} style={styles.cancelBtn}>
-              <Text style={styles.cancelBtnText}>{isRtl ? 'إلغاء' : 'Cancel'}</Text>
+              <Text style={styles.cancelBtnText}>{translate('common.ui_cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.85}
@@ -547,12 +528,8 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
                 ]}
               >
                 {isSubmitting
-                  ? isRtl
-                    ? 'جارٍ تأكيد الحجز...'
-                    : 'Confirming your lessons...'
-                  : isRtl
-                  ? `تأكيد الحجز الذري (${draftSlots.length} حصص)`
-                  : `Commit Atomic Booking (${draftSlots.length} Sessions)`}
+                  ? translate('common.ui_confirming_your_lessons')
+                  : translate('common.ui_commit_atomic_booking_value0_sessions', { value0: String(draftSlots.length) })}
               </Text>
             </TouchableOpacity>
           </View>
@@ -566,16 +543,10 @@ export const MultiSessionBookingModal: React.FC<Props> = ({
         isRtl={isRtl}
         title={
           pickerState?.field === 'date'
-            ? isRtl
-              ? 'اختر التاريخ'
-              : 'Select Date'
+            ? translate('common.ui_select_date')
             : pickerState?.field === 'time'
-            ? isRtl
-              ? 'اختر الموعد'
-              : 'Select Time Window'
-            : isRtl
-            ? 'اختر منطقة التدريب'
-            : 'Select Pickup Zone'
+            ? translate('common.ui_select_time_window')
+            : translate('common.ui_select_pickup_zone')
         }
       >
         <View style={{ gap: 8 }}>

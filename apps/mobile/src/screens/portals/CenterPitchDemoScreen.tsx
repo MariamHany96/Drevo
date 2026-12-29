@@ -34,6 +34,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate, type TextKey } from '../../helpers/translate';
 
 interface DemoSlide {
   id: string;
@@ -61,6 +62,15 @@ interface DemoSlide {
     | 'moroor'
     | 'roi'
     | 'launch';
+}
+
+interface DemoSlideTextKeys {
+  tag: TextKey;
+  title: TextKey;
+  subtitle: TextKey;
+  bullets: TextKey[];
+  highlightLabel: TextKey;
+  speakerNotes: TextKey;
 }
 
 const DEMO_SLIDES: DemoSlide[] = [
@@ -356,6 +366,89 @@ const DEMO_SLIDES: DemoSlide[] = [
   },
 ];
 
+const DEMO_SLIDE_TRANSLATIONS: Record<string, DemoSlideTextKeys> = {
+  cover: {
+    tag: 'common.demo_cover_tag',
+    title: 'common.demo_cover_title',
+    subtitle: 'common.demo_cover_subtitle',
+    bullets: ['common.demo_cover_bullet_1', 'common.demo_cover_bullet_2', 'common.demo_cover_bullet_3'],
+    highlightLabel: 'common.demo_cover_highlightLabel',
+    speakerNotes: 'common.demo_cover_speakerNotes',
+  },
+  problem: {
+    tag: 'common.demo_problem_tag',
+    title: 'common.demo_problem_title',
+    subtitle: 'common.demo_problem_subtitle',
+    bullets: ['common.demo_problem_bullet_1', 'common.demo_problem_bullet_2', 'common.demo_problem_bullet_3'],
+    highlightLabel: 'common.demo_problem_highlightLabel',
+    speakerNotes: 'common.demo_problem_speakerNotes',
+  },
+  ecosystem: {
+    tag: 'common.demo_ecosystem_tag',
+    title: 'common.demo_ecosystem_title',
+    subtitle: 'common.demo_ecosystem_subtitle',
+    bullets: ['common.demo_ecosystem_bullet_1', 'common.demo_ecosystem_bullet_2', 'common.demo_ecosystem_bullet_3'],
+    highlightLabel: 'common.demo_ecosystem_highlightLabel',
+    speakerNotes: 'common.demo_ecosystem_speakerNotes',
+  },
+  student: {
+    tag: 'common.demo_student_tag',
+    title: 'common.demo_student_title',
+    subtitle: 'common.demo_student_subtitle',
+    bullets: ['common.demo_student_bullet_1', 'common.demo_student_bullet_2', 'common.demo_student_bullet_3'],
+    highlightLabel: 'common.demo_student_highlightLabel',
+    speakerNotes: 'common.demo_student_speakerNotes',
+  },
+  escrow: {
+    tag: 'common.demo_escrow_tag',
+    title: 'common.demo_escrow_title',
+    subtitle: 'common.demo_escrow_subtitle',
+    bullets: ['common.demo_escrow_bullet_1', 'common.demo_escrow_bullet_2', 'common.demo_escrow_bullet_3'],
+    highlightLabel: 'common.demo_escrow_highlightLabel',
+    speakerNotes: 'common.demo_escrow_speakerNotes',
+  },
+  center: {
+    tag: 'common.demo_center_tag',
+    title: 'common.demo_center_title',
+    subtitle: 'common.demo_center_subtitle',
+    bullets: ['common.demo_center_bullet_1', 'common.demo_center_bullet_2', 'common.demo_center_bullet_3'],
+    highlightLabel: 'common.demo_center_highlightLabel',
+    speakerNotes: 'common.demo_center_speakerNotes',
+  },
+  coach: {
+    tag: 'common.demo_coach_tag',
+    title: 'common.demo_coach_title',
+    subtitle: 'common.demo_coach_subtitle',
+    bullets: ['common.demo_coach_bullet_1', 'common.demo_coach_bullet_2', 'common.demo_coach_bullet_3'],
+    highlightLabel: 'common.demo_coach_highlightLabel',
+    speakerNotes: 'common.demo_coach_speakerNotes',
+  },
+  moroor: {
+    tag: 'common.demo_moroor_tag',
+    title: 'common.demo_moroor_title',
+    subtitle: 'common.demo_moroor_subtitle',
+    bullets: ['common.demo_moroor_bullet_1', 'common.demo_moroor_bullet_2', 'common.demo_moroor_bullet_3'],
+    highlightLabel: 'common.demo_moroor_highlightLabel',
+    speakerNotes: 'common.demo_moroor_speakerNotes',
+  },
+  roi: {
+    tag: 'common.demo_roi_tag',
+    title: 'common.demo_roi_title',
+    subtitle: 'common.demo_roi_subtitle',
+    bullets: ['common.demo_roi_bullet_1', 'common.demo_roi_bullet_2', 'common.demo_roi_bullet_3'],
+    highlightLabel: 'common.demo_roi_highlightLabel',
+    speakerNotes: 'common.demo_roi_speakerNotes',
+  },
+  launch: {
+    tag: 'common.demo_launch_tag',
+    title: 'common.demo_launch_title',
+    subtitle: 'common.demo_launch_subtitle',
+    bullets: ['common.demo_launch_bullet_1', 'common.demo_launch_bullet_2', 'common.demo_launch_bullet_3'],
+    highlightLabel: 'common.demo_launch_highlightLabel',
+    speakerNotes: 'common.demo_launch_speakerNotes',
+  },
+};
+
 export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
   onExitDemo,
 }) => {
@@ -363,7 +456,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
   const { setActiveTab } = useMobileNavigation();
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [demoLang, setDemoLang] = useState<'ar' | 'en'>(language === 'en' ? 'en' : 'ar');
+  const [demoLang, setDemoLang] = useState<'ar' | 'en'>(language);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
 
@@ -402,9 +495,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
   };
 
   const handleShareDeck = async () => {
-    const text = isRtl
-      ? `🚗 عرض شراكة مراكز تعليم القيادة - Drevo Egypt\nمنظومة متكاملة تربط المتدرب بالسنتر والمدرب مع دفع مضمون بالـ InstaPay وتتبع GPS مباشر.\nhttps://drevo-driving.com`
-      : `🚗 Drevo Egypt — Driving Center Partnership Presentation Deck\nComplete ecosystem for driving centers with InstaPay escrow and live GPS tracking.\nhttps://drevo-driving.com`;
+    const text = translate('common.ui_drevo_egypt_driving_center_partnership_presentat');
 
     try {
       await Share.share({ message: text });
@@ -427,7 +518,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
               <Image source={DREVO_ASSETS.logoWhite} style={styles.coverLogo} resizeMode="contain" />
               <View style={styles.coverBadge}>
                 <Text style={styles.coverBadgeText}>
-                  {isRtl ? 'عرض الشراكة الرسمي' : 'Official Pitch Deck'}
+                  {translate('common.ui_official_pitch_deck')}
                 </Text>
               </View>
             </View>
@@ -447,10 +538,10 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           <View style={styles.coverOverlay}>
             <View style={styles.moroorTextWrap}>
               <Text style={styles.moroorTag}>
-                {isRtl ? 'إشارات المرور والامتحانات' : 'Road Signs & Exams'}
+                {translate('common.ui_road_signs_exams')}
               </Text>
               <Text style={styles.moroorDesc}>
-                {isRtl ? 'محتوى متكامل لرفع نسبة نجاح المتدربين' : 'Built-in theory & sign practice'}
+                {translate('common.ui_built_in_theory_sign_practice')}
               </Text>
             </View>
           </View>
@@ -463,31 +554,31 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
         <View style={styles.visualCardLight}>
           <View style={[styles.visualLightHeader, rtlRow(isRtl)]}>
             <Text style={styles.visualLightTitle}>
-              {isRtl ? 'سياسة الإلغاء والتعديل الذكية' : '6h / 2h Cancellation Policy'}
+              {translate('common.ui_6h_2h_cancellation_policy')}
             </Text>
             <Lock size={16} color={DREVO_COLORS.cobalt} />
           </View>
           <View style={styles.escrowRules}>
             <View style={styles.escrowRuleGreen}>
               <Text style={styles.escrowRuleGreenText}>
-                {isRtl ? '٦+ ساعات: تعديل أو إلغاء مجاني ١٠٠٪' : '6+ hrs: Free reschedule / 100% refund'}
+                {translate('common.ui_6_hrs_free_reschedule_100_refund')}
               </Text>
             </View>
             <View style={styles.escrowRuleAmber}>
               <Text style={styles.escrowRuleAmberText}>
-                {isRtl ? '٢–٦ ساعات: التعديل مغلق · استرداد ٥٠٪' : '2–6 hrs: Reschedule locked · 50% refund'}
+                {translate('common.ui_2_6_hrs_reschedule_locked_50_refund')}
               </Text>
             </View>
             <View style={styles.escrowRuleRed}>
               <Text style={styles.escrowRuleRedText}>
-                {isRtl ? 'أقل من ساعتين: الموعد مقفول بالكامل' : '< 2 hrs: Fully locked for fleet safety'}
+                {translate('common.ui_2_hrs_fully_locked_for_fleet_safety')}
               </Text>
             </View>
           </View>
           <View style={[styles.escrowWalletWrap, rtlRow(isRtl)]}>
             <Wallet size={14} color={DREVO_COLORS.cobalt} />
             <Text style={styles.escrowWalletText}>
-              {isRtl ? 'InstaPay + حفظ المبلغ في Escrow آمن' : 'InstaPay + Protected Escrow'}
+              {translate('common.ui_instapay_protected_escrow')}
             </Text>
           </View>
         </View>
@@ -514,13 +605,13 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           <View style={styles.centerRequestsMock}>
             <View style={[styles.mockRow, rtlRow(isRtl)]}>
               <Text style={styles.mockRowText}>
-                {isRtl ? 'طلب حجز · مدينة نصر (١٠ ساعات)' : 'New Booking · Nasr City (10 hrs)'}
+                {translate('common.ui_new_booking_nasr_city_10_hrs')}
               </Text>
               <Text style={styles.mockPrice}>3,450 EGP</Text>
             </View>
             <View style={[styles.mockRow, rtlRow(isRtl)]}>
               <Text style={styles.mockRowText}>
-                {isRtl ? 'تعيين: كابتن محمد + إلنترا' : 'Assigned: Capt. Mohamed'}
+                {translate('common.ui_assigned_capt_mohamed')}
               </Text>
               <CheckCircle2 size={14} color={DREVO_COLORS.emeraldBright} />
             </View>
@@ -531,7 +622,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
             style={styles.openCenterBtn}
           >
             <Text style={styles.openCenterBtnText}>
-              {isRtl ? 'افتح لوحة السنتر لايف الآن' : 'Open Live Center Portal'}
+              {translate('common.ui_open_live_center_portal')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -544,18 +635,18 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
         {[
           {
             icon: <Smartphone size={16} color="#FFFFFF" />,
-            title: isRtl ? 'تطبيق المتدرب' : 'Student App',
-            sub: isRtl ? 'حجز ودفع واستعداد للمرور' : 'Book, pay & learn Moroor',
+            title: translate('common.ui_student_app'),
+            sub: translate('common.ui_book_pay_learn_moroor'),
           },
           {
             icon: <Building2 size={16} color="#FFFFFF" />,
-            title: isRtl ? 'بورتال السنتر' : 'Center Portal',
-            sub: isRtl ? 'إدارة الطلبات والمدربين والعربيات' : 'Manage requests & fleet',
+            title: translate('common.ui_center_portal'),
+            sub: translate('common.ui_manage_requests_fleet'),
           },
           {
             icon: <UserCheck size={16} color="#FFFFFF" />,
-            title: isRtl ? 'تطبيق المدرب' : 'Coach App',
-            sub: isRtl ? 'تأكيد الحصة بالـ GPS والـ OTP' : 'GPS + OTP check-ins',
+            title: translate('common.ui_coach_app'),
+            sub: translate('common.ui_gps_otp_check_ins'),
           },
         ].map((item, idx) => (
           <View key={idx} style={[styles.ecosystemRow, rtlRow(isRtl)]}>
@@ -629,34 +720,34 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           {/* Slide Tag & Metric Banner */}
           <View style={[styles.tagRow, rtlRow(isRtl)]}>
             <Text style={styles.slideTag}>
-              {isRtl ? currentSlide.tagAr : currentSlide.tagEn}
+              {translate(DEMO_SLIDE_TRANSLATIONS[currentSlide.id].tag)}
             </Text>
             <View style={styles.metricPill}>
               <Text style={styles.metricNumber}>{currentSlide.highlightMetric}</Text>
               <Text style={styles.metricLabel}>
-                {isRtl ? currentSlide.highlightLabelAr : currentSlide.highlightLabelEn}
+                {translate(DEMO_SLIDE_TRANSLATIONS[currentSlide.id].highlightLabel)}
               </Text>
             </View>
           </View>
 
           {/* Slide Title & Subtitle */}
           <Text style={[styles.slideTitle, rtlText(isRtl)]}>
-            {isRtl ? currentSlide.titleAr : currentSlide.titleEn}
+            {translate(DEMO_SLIDE_TRANSLATIONS[currentSlide.id].title)}
           </Text>
           <Text style={[styles.slideSubtitle, rtlText(isRtl)]}>
-            {isRtl ? currentSlide.subtitleAr : currentSlide.subtitleEn}
+            {translate(DEMO_SLIDE_TRANSLATIONS[currentSlide.id].subtitle)}
           </Text>
 
           {/* Slide Bullets */}
           <View style={styles.bulletsWrap}>
-            {(isRtl ? currentSlide.bulletsAr : currentSlide.bulletsEn).map((bullet, idx) => (
+            {DEMO_SLIDE_TRANSLATIONS[currentSlide.id].bullets.map((bullet, idx) => (
               <View key={idx} style={[styles.bulletRow, rtlRow(isRtl)]}>
                 <CheckCircle2
                   size={16}
                   color={DREVO_COLORS.amber}
                   style={styles.bulletCheck}
                 />
-                <Text style={[styles.bulletText, rtlText(isRtl)]}>{bullet}</Text>
+                <Text style={[styles.bulletText, rtlText(isRtl)]}>{translate(bullet)}</Text>
               </View>
             ))}
           </View>
@@ -672,19 +763,15 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           >
             <Text style={styles.notesToggleText}>
               {showNotes
-                ? isRtl
-                  ? 'إخفاء ملاحظات المحاضر'
-                  : 'Hide Speaker Guidance'
-                : isRtl
-                ? 'عرض ملاحظات المحاضر (Speaker Notes)'
-                : 'Show Speaker Guidance'}
+                ? translate('common.ui_hide_speaker_guidance')
+                : translate('common.ui_show_speaker_guidance')}
             </Text>
           </TouchableOpacity>
 
           {showNotes && (
             <View style={styles.notesBox}>
               <Text style={[styles.notesText, rtlText(isRtl)]}>
-                💡 {isRtl ? currentSlide.speakerNotesAr : currentSlide.speakerNotesEn}
+                💡 {translate(DEMO_SLIDE_TRANSLATIONS[currentSlide.id].speakerNotes)}
               </Text>
             </View>
           )}
@@ -692,7 +779,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           {/* Live Portal Jumps */}
           <View style={styles.jumpsSection}>
             <Text style={[styles.jumpsTitle, rtlText(isRtl)]}>
-              {isRtl ? 'تجربة المنظومة لايف:' : 'Explore Live Apps:'}
+              {translate('common.ui_explore_live_apps')}
             </Text>
             <View style={[styles.jumpsButtonsRow, rtlRow(isRtl)]}>
               <TouchableOpacity accessibilityRole="button"
@@ -700,21 +787,21 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
                 style={styles.jumpBtn}
               >
                 <Smartphone size={14} color="#FFFFFF" />
-                <Text style={styles.jumpBtnText}>{isRtl ? 'تطبيق المتدرب' : 'Student App'}</Text>
+                <Text style={styles.jumpBtnText}>{translate('common.ui_student_app')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => jumpToLivePortal('center')}
                 style={[styles.jumpBtn, { backgroundColor: DREVO_COLORS.cobalt }]}
               >
                 <Building2 size={14} color="#FFFFFF" />
-                <Text style={styles.jumpBtnText}>{isRtl ? 'بورتال السنتر' : 'Center Portal'}</Text>
+                <Text style={styles.jumpBtnText}>{translate('common.ui_center_portal')}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 onPress={() => jumpToLivePortal('instructor')}
                 style={styles.jumpBtn}
               >
                 <UserCheck size={14} color="#FFFFFF" />
-                <Text style={styles.jumpBtnText}>{isRtl ? 'تطبيق المدرب' : 'Coach App'}</Text>
+                <Text style={styles.jumpBtnText}>{translate('common.ui_coach_app')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -729,7 +816,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           accessibilityLabel="Previous slide"
         >
           <ChevronLeft size={22} color="#FFFFFF" style={rtlFlip(isRtl)} />
-          <Text style={styles.navBtnText}>{isRtl ? 'السابق' : 'Prev'}</Text>
+          <Text style={styles.navBtnText}>{translate('common.ui_prev')}</Text>
         </TouchableOpacity>
 
         {/* 10 Dots */}
@@ -751,7 +838,7 @@ export const CenterPitchDemoScreen: React.FC<{ onExitDemo?: () => void }> = ({
           style={[styles.navBtn, styles.navBtnPrimary]}
           accessibilityLabel="Next slide"
         >
-          <Text style={styles.navBtnTextWhite}>{isRtl ? 'التالي' : 'Next'}</Text>
+          <Text style={styles.navBtnTextWhite}>{translate('common.ui_next')}</Text>
           <ChevronRight size={22} color="#FFFFFF" style={rtlFlip(isRtl)} />
         </TouchableOpacity>
       </View>

@@ -29,6 +29,7 @@ import {
 import { Avatar } from '../../components/Avatar';
 import { DREVO_COLORS, DREVO_SHADOWS, DREVO_TYPE, rtlRow, rtlText } from '../../theme/drevoTheme';
 import { InstructorMediaSlider } from './InstructorMediaSlider';
+import { translate } from '../../helpers/translate';
 
 export interface InstructorCardSlotSelection {
   date: string;
@@ -67,16 +68,10 @@ export function getExperienceYears(instructor: Instructor): number {
 export function formatVehicleTypeLabel(instructor: Instructor, isRtl: boolean): string {
   const gear =
     instructor.transmission === 'both'
-      ? isRtl
-        ? 'أوتوماتيك ومانيوال'
-        : 'Auto & Manual'
+      ? translate('common.ui_auto_manual')
       : instructor.transmission === 'automatic'
-      ? isRtl
-        ? 'أوتوماتيك'
-        : 'Automatic'
-      : isRtl
-      ? 'مانيوال'
-      : 'Manual';
+      ? translate('common.ui_automatic_2')
+      : translate('common.ui_manual_2');
   return instructor.vehicleModel ? `${instructor.vehicleModel} · ${gear}` : gear;
 }
 
@@ -140,9 +135,7 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
     ? isRtl
       ? selectedDateOption.displayLabelAr
       : selectedDateOption.displayLabelEn
-    : isRtl
-    ? 'غداً'
-    : 'Tomorrow';
+    : translate('common.ui_tomorrow');
 
   const interactiveSlots: InstructorCardSlotSelection[] = useMemo(() => {
     const explicitOpen = (instructor.availableSlots || []).filter((s) => !s.isBooked && !s.isBlocked);
@@ -242,9 +235,7 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
                 <Text style={[styles.matchText, { fontVariant: ['tabular-nums'] as const }]}>
                   ·{' '}
                   {matchRank <= 3
-                    ? isRtl
-                      ? `أفضل تطابق #${matchRank}`
-                      : `Top Match #${matchRank}`
+                    ? translate('common.ui_top_match_value0', { value0: String(matchRank) })
                     : `#${matchRank}`}
                   {typeof matchScorePct === 'number' ? ` ${matchScorePct}%` : ''}
                 </Text>
@@ -275,14 +266,14 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
                   <Text style={styles.dot}>·</Text>
                   <Navigation size={11} color={DREVO_COLORS.cobalt} />
                   <Text style={[styles.distText, DREVO_TYPE.tabular]}>
-                    {resolvedDistanceKm} {isRtl ? 'كم' : 'km'}
+                    {resolvedDistanceKm} {translate('common.ui_km')}
                   </Text>
                 </View>
               )}
 
               {pointsCount > 0 && (
                 <Text style={styles.ptsText}>
-                  · {pointsCount} {isRtl ? 'نقاط تجمع' : 'pickup pts'}
+                  · {pointsCount} {translate('common.ui_pickup_pts')}
                 </Text>
               )}
             </View>
@@ -296,7 +287,7 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
               >
                 <Star size={14} color={DREVO_COLORS.amberIcon} fill={DREVO_COLORS.amber} />
                 <Text style={[styles.ratingVal, DREVO_TYPE.tabular]}>
-                  {instructor.rating ? instructor.rating.toFixed(1) : isRtl ? 'جديد' : 'New'}
+                  {instructor.rating ? instructor.rating.toFixed(1) : translate('common.ui_new')}
                 </Text>
                 <Text style={[styles.reviewsVal, DREVO_TYPE.tabular]}>
                   ({instructor.reviewsCount || 0})
@@ -307,19 +298,15 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
               <View style={[styles.metaItem, rtlRow(isRtl)]}>
                 <Award size={13} color={DREVO_COLORS.cobalt} />
                 <Text style={[styles.statMuted, DREVO_TYPE.tabular]}>
-                  {isRtl ? `${experienceYears} سنوات خبرة` : `${experienceYears} yrs exp`}
+                  {translate('common.ui_value0_yrs_exp', { value0: String(experienceYears) })}
                 </Text>
               </View>
 
               <Text style={styles.dot}>·</Text>
               <Text style={styles.statMuted}>
                 {instructorGender === 'female'
-                  ? isRtl
-                    ? 'مدربة'
-                    : 'Female'
-                  : isRtl
-                  ? 'مدرب'
-                  : 'Male'}
+                  ? translate('common.ui_female')
+                  : translate('common.ui_male')}
               </Text>
 
               <Text style={styles.dot}>·</Text>
@@ -335,19 +322,17 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
 
         {effectivePriceEgp !== null && (
           <View style={styles.priceBox}>
-            <Text style={styles.priceLabel}>{isRtl ? 'الباقات من' : 'Packages from'}</Text>
+            <Text style={styles.priceLabel}>{translate('common.ui_packages_from_2')}</Text>
             <Text style={[styles.priceValue, DREVO_TYPE.tabular]}>
               {effectivePriceEgp.toLocaleString()}{' '}
-              <Text style={styles.priceCurr}>{isRtl ? 'ج.م' : 'EGP'}</Text>
+              <Text style={styles.priceCurr}>{translate('common.ui_egp')}</Text>
             </Text>
             <Text style={styles.priceAvail}>
               {selectedDateOption
                 ? isRtl
                   ? selectedDateOption.badgeAr || selectedDateOption.dayAr
                   : selectedDateOption.badgeEn || selectedDateOption.shortDayEn
-                : isRtl
-                ? 'متاح'
-                : 'Available'}
+                : translate('common.ui_available_2')}
             </Text>
           </View>
         )}
@@ -359,7 +344,7 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
           <View style={[styles.metaItem, rtlRow(isRtl)]}>
             <Clock size={13} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.slotsHint, rtlText(isRtl)]}>
-              {isRtl ? 'اختر فترة للحجز المباشر:' : 'Quick-pick a slot:'}
+              {translate('common.ui_quick_pick_a_slot')}
             </Text>
           </View>
           <Text style={[styles.slotsDate, DREVO_TYPE.tabular]}>{dateLabel}</Text>
@@ -405,12 +390,8 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
           <CalendarCheck size={16} color="#FFFFFF" />
           <Text style={[styles.bookBtnText, DREVO_TYPE.tabular]} numberOfLines={1}>
             {effectivePriceEgp !== null
-              ? isRtl
-                ? `عرض البروفايل والباقات (من ${effectivePriceEgp.toLocaleString()} ج.م)`
-                : `View Coach & Packages (from ${effectivePriceEgp.toLocaleString()} EGP)`
-              : isRtl
-              ? 'عرض ملف الكابتن والحجز'
-              : 'View Coach & Book'}
+              ? translate('common.ui_view_coach_packages_from_value0_egp', { value0: String(effectivePriceEgp.toLocaleString()) })
+              : translate('common.ui_view_coach_book')}
           </Text>
         </TouchableOpacity>
 
@@ -421,7 +402,7 @@ export const InstructorCard: React.FC<InstructorCardProps> = ({
             style={[styles.reelsBtn, rtlRow(isRtl)]}
           >
             <Film size={15} color="#9DB7FF" />
-            <Text style={styles.reelsBtnText}>{isRtl ? 'الشروحات' : 'Reels'}</Text>
+            <Text style={styles.reelsBtnText}>{translate('common.ui_reels')}</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -1,4 +1,5 @@
 import type { CoursePackage, Instructor, InstructorAssignedPackage, PackageLearnItem } from '../types';
+import { translate, type TextKey } from '../../helpers/translate';
 
 export interface LearnItemPreset extends PackageLearnItem {
   category: 'basics' | 'control' | 'parking' | 'traffic' | 'test';
@@ -125,14 +126,13 @@ export const CENTER_LEARN_ITEM_PRESETS: LearnItemPreset[] = [
 
 export const LEARN_ITEM_CATEGORIES: Array<{
   key: LearnItemPreset['category'];
-  labelEn: string;
-  labelAr: string;
+  labelKey: TextKey;
 }> = [
-  { key: 'basics', labelEn: 'Fundamentals', labelAr: 'الأساسيات' },
-  { key: 'control', labelEn: 'Vehicle Control', labelAr: 'التحكم' },
-  { key: 'parking', labelEn: 'Parking', labelAr: 'الركن' },
-  { key: 'traffic', labelEn: 'Road & Traffic', labelAr: 'الطرق والزحام' },
-  { key: 'test', labelEn: 'Exam Prep', labelAr: 'الاختبار' },
+  { key: 'basics', labelKey: 'learning.categoryFundamentals' },
+  { key: 'control', labelKey: 'learning.categoryVehicleControl' },
+  { key: 'parking', labelKey: 'learning.categoryParking' },
+  { key: 'traffic', labelKey: 'learning.categoryRoadTraffic' },
+  { key: 'test', labelKey: 'learning.categoryExamPrep' },
 ];
 
 export function computeTotalPackageHours(
@@ -157,14 +157,15 @@ export function buildDefaultPackageTitle(
   };
 }
 
-export function formatPackageDurationShort(minutes: number, isRtl: boolean): string {
+export function formatPackageDurationShort(minutes: number): string {
   const safe = Math.max(30, Math.round(Number(minutes) || 60));
   if (safe % 60 === 0) {
     const hrs = safe / 60;
-    if (isRtl) return hrs === 1 ? 'ساعة' : hrs === 2 ? 'ساعتين' : `${hrs} ساعات`;
-    return hrs === 1 ? '1 hr' : `${hrs} hrs`;
+    if (hrs === 1) return translate('common.ui_1_hr');
+    if (hrs === 2) return translate('common.ui_2_hrs');
+    return translate('common.ui_package_duration_value0_hours', { value0: String(hrs) });
   }
-  return isRtl ? `${safe} د` : `${safe} min`;
+  return translate('common.ui_value0_min', { value0: String(safe) });
 }
 
 export function formatPackageLearnItemText(item: PackageLearnItem, isRtl: boolean): string {

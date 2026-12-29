@@ -8,6 +8,7 @@ import {
   resolveImageSource,
 } from '../../assets/drevoAssets';
 import { DREVO_COLORS, DREVO_TYPE, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 export interface InstructorMediaSliderProps {
   instructor: Instructor;
@@ -47,10 +48,10 @@ export const InstructorMediaSlider: React.FC<InstructorMediaSliderProps> = ({
         <View style={[styles.headerLeft, rtlRow(isRtl)]}>
           <Film size={14} color={DREVO_COLORS.cobalt} />
           <Text style={[styles.headerTitle, rtlText(isRtl)]}>
-            {isRtl ? 'فيديوهات الشرح ومعرض السيارة' : 'Teaching Reels & Vehicle Media'}
+            {translate('common.ui_teaching_reels_vehicle_media')}
           </Text>
           <Text style={[styles.headerMeta, { fontVariant: ['tabular-nums'] as const }]}>
-            ({reels.length} {isRtl ? 'ريلز' : 'reels'} · {photos.length} {isRtl ? 'صور' : 'photos'})
+            ({reels.length} {translate('common.ui_reels_2')} · {photos.length} {translate('common.ui_photos')})
           </Text>
         </View>
       </View>
@@ -138,16 +139,10 @@ export const InstructorMediaSlider: React.FC<InstructorMediaSliderProps> = ({
               <View style={styles.bottomCaption}>
                 <Text style={[styles.photoCaptionText, rtlText(isRtl)]} numberOfLines={1}>
                   {idx === 0
-                    ? isRtl
-                      ? 'دواسات الأمان المزدوجة'
-                      : 'Dual-Control Safety Pedals'
+                    ? translate('common.ui_dual_control_safety_pedals')
                     : idx === 1
-                    ? isRtl
-                      ? 'قمرة قيادة السيارة'
-                      : 'Vehicle Cockpit'
-                    : isRtl
-                    ? 'تدريب عملي على الطريق'
-                    : 'Hands-on Road Coaching'}
+                    ? translate('common.ui_vehicle_cockpit')
+                    : translate('common.ui_hands_on_road_coaching')}
                 </Text>
               </View>
             </TouchableOpacity>

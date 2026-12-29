@@ -14,6 +14,7 @@ import {
   rtlRow,
   rtlText,
 } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 interface Props {
   serviceCenter: ServiceCenter | null;
@@ -40,9 +41,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
 
   const handleConfirm = () => {
     setShowBookingSuccessToast(
-      isRtl
-        ? `تم تأكيد حجزك في "${serviceCenter.nameAr}" لخدمة "${activeService?.serviceNameAr || ''}" بنجاح! تم إرسال رسالة التأكيد برقم الحجز #${Math.floor(1000 + Math.random() * 9000)}.`
-        : `Service appointment confirmed at ${serviceCenter.name} for ${activeService?.serviceName || ''}! Booking code #DM-${Math.floor(1000 + Math.random() * 9000)}.`
+      translate('common.ui_service_appointment_confirmed_at_value0_for_valu', { value0: (isRtl) ? String(serviceCenter.nameAr) : String(serviceCenter.name), value1: (isRtl) ? String(activeService?.serviceNameAr || '') : String(activeService?.serviceName || ''), value2: String(Math.floor(1000 + Math.random() * 9000)) })
     );
     onClose();
   };
@@ -65,10 +64,10 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
         <View style={[styles.footerRow, rtlRow(isRtl)]}>
           <View style={styles.priceWrap}>
             <Text style={[styles.priceSub, rtlText(isRtl)]}>
-              {isRtl ? 'المجموع شامل قطع الغيار:' : 'Estimated Total:'}
+              {translate('common.ui_estimated_total')}
             </Text>
             <Text style={styles.priceVal}>
-              {activeService?.priceEgp.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {activeService?.priceEgp.toLocaleString()} {translate('common.ui_egp')}
             </Text>
           </View>
 
@@ -78,7 +77,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
             leftIcon={<CheckCircle2 size={16} color="#FFFFFF" />}
             isRtl={isRtl}
           >
-            {isRtl ? 'تأكيد الحجز الفوري' : 'Confirm Appointment'}
+            {translate('common.ui_confirm_appointment')}
           </DrevoButton>
         </View>
       }
@@ -88,7 +87,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
         <View style={[styles.vehicleCard, rtlRow(isRtl)]}>
           <View style={styles.vehicleInfo}>
             <Text style={[styles.vehicleLabel, rtlText(isRtl)]}>
-              {isRtl ? 'السيارة المحددة من الكراج الشخصي:' : 'Linked Vehicle:'}
+              {translate('common.ui_linked_vehicle')}
             </Text>
             <Text style={[styles.vehicleName, rtlText(isRtl)]}>
               {garageVehicle.make} {garageVehicle.model} ({garageVehicle.year}) ·{' '}
@@ -96,14 +95,14 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
             </Text>
           </View>
           <Text style={styles.vehicleMileage}>
-            {garageVehicle.currentMileageKm.toLocaleString()} {isRtl ? 'كم' : 'KM'}
+            {garageVehicle.currentMileageKm.toLocaleString()} {translate('common.ui_km_2')}
           </Text>
         </View>
 
         {/* Select Service Type */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-            {isRtl ? 'اختر الخدمة المطلوبة:' : 'Select Service Package:'}
+            {translate('common.ui_select_service_package')}
           </Text>
           <View style={styles.servicesList}>
             {serviceCenter.servicesOffered.map((srv, idx) => {
@@ -132,7 +131,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
                     <View style={[styles.durationRow, rtlRow(isRtl)]}>
                       <Clock size={12} color={DREVO_COLORS.inkMuted} />
                       <Text style={styles.durationText}>
-                        {srv.durationMins} {isRtl ? 'دقيقة تقريباً' : 'mins est.'}
+                        {srv.durationMins} {translate('common.ui_mins_est')}
                       </Text>
                     </View>
                   </View>
@@ -140,7 +139,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
                     <Text style={styles.servicePrice}>
                       {srv.priceEgp.toLocaleString()}
                     </Text>
-                    <Text style={styles.servicePriceSub}>{isRtl ? 'ج.م' : 'EGP'}</Text>
+                    <Text style={styles.servicePriceSub}>{translate('common.ui_egp')}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -153,7 +152,7 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
           <View style={[styles.sectionTitleRow, rtlRow(isRtl)]}>
             <Calendar size={14} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.sectionTitle, rtlText(isRtl)]}>
-              {isRtl ? 'موعد الحجز المفضل:' : 'Preferred Time Slot:'}
+              {translate('common.ui_preferred_time_slot')}
             </Text>
           </View>
           <View style={styles.slotsGrid}>
@@ -177,13 +176,11 @@ export const ServiceCenterBookingModal: React.FC<Props> = ({
 
         {/* Customer Notes */}
         <TextInputField
-          label={isRtl ? 'ملاحظات أو أعطال تود ذكرها للفني (اختياري):' : 'Special Mechanic Notes (Optional):'}
+          label={translate('common.ui_special_mechanic_notes_optional')}
           value={customerNotes}
           onChangeText={setCustomerNotes}
           placeholder={
-            isRtl
-              ? 'مثال: صفير بسيط في الفرامل عند التهدئة...'
-              : 'e.g. Squeaking noise when braking at slow speed...'
+            translate('common.ui_e_g_squeaking_noise_when_braking_at_slow_speed')
           }
           multiline
           isRtl={isRtl}

@@ -42,6 +42,7 @@ import {
 } from '../../assets/drevoAssets';
 import { triggerHaptic } from '../../services/nativeBridge';
 import { DREVO_COLORS, rtlRow, rtlText } from '../../theme/drevoTheme';
+import { translate } from '../../helpers/translate';
 
 const POSTER_BY_KEY = {
   engine: DREVO_ASSETS.imgPosterEngine,
@@ -229,21 +230,21 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                 11.4 V
               </SvgText>
               <SvgText x="165" y="168" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700">
-                {isRtl ? 'تكتكة عند التدوير -> بطارية ضعيفة' : 'CLICKING SOUND = WEAK BATTERY'}
+                {translate('common.ui_clicking_sound_weak_battery')}
               </SvgText>
               <Rect x="86" y="196" width="158" height="44" rx="10" fill="#1e293b" stroke="#475569" />
               <SvgText x="165" y="222" textAnchor="middle" fill="#e2e8f0" fontSize="10" fontWeight="800">
-                {isRtl ? 'وصل (+) بالأحمر ثم (-) بجسم المحرك' : 'JUMP: + TO + THEN - TO GROUND'}
+                {translate('common.ui_jump_to_then_to_ground')}
               </SvgText>
               <Rect x="308" y="96" width="272" height="175" rx="16" fill="#0f172a" stroke="#475569" strokeWidth="2" />
               <SvgText x="444" y="132" textAnchor="middle" fill="#93c5fd" fontSize="12" fontWeight="800">
-                {isRtl ? 'بطارية أم دينامو؟' : 'BATTERY VS ALTERNATOR'}
+                {translate('common.ui_battery_vs_alternator')}
               </SvgText>
               <SvgText x="444" y="170" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">
-                {isRtl ? '١- صعوبة تشغيل صباحاً = بطارية' : '1. Won’t crank = Battery'}
+                {translate('common.ui_1_won_t_crank_battery')}
               </SvgText>
               <SvgText x="444" y="205" textAnchor="middle" fill="#fca5a5" fontSize="11" fontWeight="700">
-                {isRtl ? '٢- اللمبة أثناء السير = عطل دينامو' : '2. Light while driving = Alternator'}
+                {translate('common.ui_2_light_while_driving_alternator')}
               </SvgText>
             </G>
           )}
@@ -255,20 +256,20 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Path d="M 134 150 A 56 56 0 0 1 214 150" fill="none" stroke="#ef4444" strokeWidth="8" />
               <Line x1="174" y1="176" x2="210" y2="142" stroke="#f87171" strokeWidth="4" strokeLinecap="round" />
               <SvgText x="174" y="216" textAnchor="middle" fill={alertBlink ? '#f87171' : '#ef4444'} fontSize="14" fontWeight="900">
-                {isRtl ? '١١٢° م خطر' : '112°C RED'}
+                {translate('common.ui_112_c_red')}
               </SvgText>
               <Rect x="308" y="96" width="272" height="175" rx="16" fill="#0f172a" stroke="#ef4444" strokeWidth="2" />
               <SvgText x="444" y="132" textAnchor="middle" fill="#fca5a5" fontSize="12" fontWeight="900">
-                {isRtl ? 'خطوات الإنقاذ الآمنة عند السخونة:' : 'SAFE OVERHEAT RECOVERY'}
+                {translate('common.ui_safe_overheat_recovery')}
               </SvgText>
               <SvgText x="444" y="166" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">
-                {isRtl ? '١- افصل التكييف واركن وأطفئ الموتور' : '1. AC OFF · Pull Over · Engine OFF'}
+                {translate('common.ui_1_ac_off_pull_over_engine_off')}
               </SvgText>
               <SvgText x="444" y="198" textAnchor="middle" fill="#fca5a5" fontSize="11" fontWeight="800">
-                {isRtl ? '٢- ممنوع فتح غطاء الردياتير وهو ساخن!' : '2. NEVER open hot radiator cap!'}
+                {translate('common.ui_2_never_open_hot_radiator_cap')}
               </SvgText>
               <SvgText x="444" y="230" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="700">
-                {isRtl ? '٣- انتظر ٣٠ دقيقة قبل التزويد' : '3. Wait 30 min before topping coolant'}
+                {translate('common.ui_3_wait_30_min_before_topping_coolant')}
               </SvgText>
             </G>
           )}
@@ -278,16 +279,16 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Rect x="64" y="96" width="512" height="175" rx="16" fill="#0f172a" stroke="#ef4444" strokeWidth="2.5" />
               <Circle cx="164" cy="184" r="46" fill="#ef4444" opacity={alertBlink ? 0.28 : 0.1} />
               <SvgText x="164" y="190" textAnchor="middle" fill="#ef4444" fontSize="22" fontWeight="900">
-                {isRtl ? 'زيت' : 'OIL'}
+                {translate('common.ui_oil')}
               </SvgText>
               <SvgText x="392" y="142" textAnchor="middle" fill="#fca5a5" fontSize="13" fontWeight="900">
-                {isRtl ? 'تحذير أحمر: توقف وأطفئ المحرك خلال ١٠ ثوانٍ!' : 'CRITICAL RED ALERT: STOP & SHUT OFF ENGINE'}
+                {translate('common.ui_critical_red_alert_stop_shut_off_engine')}
               </SvgText>
               <SvgText x="392" y="182" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">
-                {isRtl ? 'استمرار السير يدمر السبيكة والمحرك بالكامل' : 'Driving with zero oil destroys bearings'}
+                {translate('common.ui_driving_with_zero_oil_destroys_bearings')}
               </SvgText>
               <SvgText x="392" y="218" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700">
-                {isRtl ? 'افحص مقاس الزيت وأسفل السيارة' : 'Check dipstick & under-car oil leak'}
+                {translate('common.ui_check_dipstick_under_car_oil_leak')}
               </SvgText>
             </G>
           )}
@@ -297,16 +298,16 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Rect x="64" y="96" width="512" height="175" rx="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
               <Circle cx="164" cy="184" r="42" fill="#1e293b" stroke="#38bdf8" strokeWidth="6" strokeDasharray="16 6" />
               <SvgText x="164" y="189" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="900">
-                {isRtl ? 'إطار · ضغط' : 'ABS · PSI'}
+                {translate('common.ui_abs_psi')}
               </SvgText>
               <SvgText x="392" y="142" textAnchor="middle" fill="#7dd3fc" fontSize="13" fontWeight="900">
-                {isRtl ? 'تصرف بنشر الإطار على الطريق السريع:' : 'HIGHWAY TIRE BLOWOUT PROTOCOL'}
+                {translate('common.ui_highway_tire_blowout_protocol')}
               </SvgText>
               <SvgText x="392" y="180" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">
-                {isRtl ? 'ثبّت الدريكسيون · ارفع عن البنزين تدريجياً' : 'Grip wheel straight · Ease off gas'}
+                {translate('common.ui_grip_wheel_straight_ease_off_gas')}
               </SvgText>
               <SvgText x="392" y="216" textAnchor="middle" fill="#fca5a5" fontSize="11" fontWeight="800">
-                {isRtl ? 'لا تكبس فرامل فجأة ولا ترفع فرامل اليد!' : 'Do NOT slam brakes or pull handbrake'}
+                {translate('common.ui_do_not_slam_brakes_or_pull_handbrake')}
               </SvgText>
             </G>
           )}
@@ -337,7 +338,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               strokeWidth={selectedPartId === 'engine_block' ? '3' : '2'}
             />
             <SvgText x="175" y="90" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontWeight="700">
-              {isRtl ? 'كتلة المحرك والبساتم' : '4-CYLINDER ENGINE BLOCK'}
+              {translate('common.ui_4_cylinder_engine_block')}
             </SvgText>
             {[0, 1, 2, 3].map((idx) => {
               const cx = 92 + idx * 44;
@@ -370,7 +371,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Line x1="363" y1="107" x2="363" y2="162" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
             <Rect x="358" y="142" width="10" height="16" rx="2" fill="#f59e0b" />
             <SvgText x="363" y="170" textAnchor="middle" fill="#fcd34d" fontSize="11" fontWeight="700">
-              {isRtl ? 'مقاس الزيت' : 'OIL DIPSTICK'}
+              {translate('common.ui_oil_dipstick')}
             </SvgText>
           </G>
 
@@ -400,7 +401,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               strokeDashoffset={dashOffset}
             />
             <SvgText x="363" y="280" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="700">
-              {isRtl ? 'سير المجموعة' : 'SERPENTINE BELT'}
+              {translate('common.ui_serpentine_belt')}
             </SvgText>
           </G>
 
@@ -420,17 +421,17 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Line key={rib} x1={474 + rib * 20} y1="96" x2={474 + rib * 20} y2="152" stroke="#38bdf8" strokeWidth="2" />
             ))}
             <SvgText x="516" y="176" textAnchor="middle" fill="#93c5fd" fontSize="11" fontWeight="700">
-              {isRtl ? 'فلتر الهواء' : 'AIR INTAKE'}
+              {translate('common.ui_air_intake')}
             </SvgText>
             <Rect x="466" y="198" width="42" height="58" rx="8" fill="#1e293b" stroke="#fbbf24" />
             <Rect x="470" y="226" width="34" height="26" rx="4" fill="#f59e0b" opacity="0.65" />
             <SvgText x="487" y="274" textAnchor="middle" fill="#fde68a" fontSize="9" fontWeight="700">
-              {isRtl ? 'باكم' : 'BRAKE'}
+              {translate('common.ui_brake')}
             </SvgText>
             <Rect x="524" y="198" width="42" height="58" rx="8" fill="#1e293b" stroke="#38bdf8" />
             <Rect x="528" y="218" width="34" height="34" rx="4" fill="#0ea5e9" opacity="0.7" />
             <SvgText x="545" y="274" textAnchor="middle" fill="#bae6fd" fontSize="9" fontWeight="700">
-              {isRtl ? 'مساحات' : 'WASHER'}
+              {translate('common.ui_washer')}
             </SvgText>
           </G>
         </Svg>
@@ -489,7 +490,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                 : '12.6V DC'}
             </SvgText>
             <SvgText x="128" y="162" textAnchor="middle" fill="#93c5fd" fontSize="11" fontWeight="700">
-              {isRtl ? 'البطارية ١٢ فولت' : '12V BATTERY'}
+              {translate('common.ui_12v_battery')}
             </SvgText>
           </G>
 
@@ -534,7 +535,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               </G>
             ))}
             <SvgText x="395" y="164" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700">
-              {isRtl ? 'علبة الفيوزات' : 'FUSE & RELAY BOX'}
+              {translate('common.ui_fuse_relay_box')}
             </SvgText>
           </G>
 
@@ -551,10 +552,10 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             />
             <Circle cx="252" cy="248" r="18" fill="#1e293b" stroke={derivedIgnition === 'CRANK' ? '#f59e0b' : '#64748b'} strokeWidth="3" />
             <SvgText x="308" y="246" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800">
-              {derivedIgnition === 'CRANK' ? (isRtl ? 'يدور الآن' : 'CRANKING') : isRtl ? 'خامل' : 'IDLE'}
+              {derivedIgnition === 'CRANK' ? (translate('common.ui_cranking')) : translate('common.ui_idle')}
             </SvgText>
             <SvgText x="288" y="278" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700">
-              {isRtl ? 'المارش' : 'STARTER'}
+              {translate('common.ui_starter')}
             </SvgText>
           </G>
 
@@ -578,7 +579,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               {derivedIgnition === 'RUN' ? '+14.2V' : '0.0V'}
             </SvgText>
             <SvgText x="498" y="278" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700">
-              {isRtl ? 'الدينامو' : 'ALTERNATOR'}
+              {translate('common.ui_alternator')}
             </SvgText>
           </G>
         </Svg>
@@ -605,11 +606,11 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             />
             <SvgText x="142" y="135" textAnchor="middle" fill="#fb923c" fontSize="22" fontWeight="900">90°C</SvgText>
             <SvgText x="142" y="164" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700">
-              {isRtl ? 'المحرك + الثرموستات' : 'THERMOSTAT'}
+              {translate('common.ui_thermostat')}
             </SvgText>
             <Rect x="92" y="185" width="100" height="36" rx="8" fill="#1e293b" stroke="#38bdf8" />
             <SvgText x="142" y="207" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="700">
-              {isRtl ? 'طرمبة المياه' : 'WATER PUMP'}
+              {translate('common.ui_water_pump')}
             </SvgText>
           </G>
 
@@ -628,7 +629,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Line key={row} x1="404" y1={92 + row * 24} x2="486" y2={92 + row * 24} stroke="#0284c7" strokeWidth="3" />
             ))}
             <SvgText x="445" y="258" textAnchor="middle" fill="#93c5fd" fontSize="11" fontWeight="700">
-              {isRtl ? 'الردياتير' : 'RADIATOR'}
+              {translate('common.ui_radiator')}
             </SvgText>
           </G>
 
@@ -654,7 +655,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Rect x="534" y="156" width="58" height="62" rx="6" fill="#10b981" opacity={0.6} />
             <SvgText x="563" y="142" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="700">MAX</SvgText>
             <SvgText x="563" y="262" textAnchor="middle" fill="#6ee7b7" fontSize="10" fontWeight="700">
-              {isRtl ? 'قربة المياه' : 'TANK'}
+              {translate('common.ui_tank')}
             </SvgText>
           </G>
         </Svg>
@@ -689,7 +690,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               {brakePressed ? 'HIGH PSI' : 'READY'}
             </SvgText>
             <SvgText x="130" y="228" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700">
-              {isRtl ? 'الباكم والماستر' : 'BOOSTER'}
+              {translate('common.ui_booster')}
             </SvgText>
           </G>
           <G onPress={() => onSelectPart('disc_caliper')}>
@@ -718,8 +719,8 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             />
             <SvgText x="370" y="250" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="800">
               {absMode === 'abs_on'
-                ? isRtl ? 'مانع انغلاق نبضي' : 'ABS PULSE ACTIVE'
-                : isRtl ? 'انغلاق كامل (انزلاق!)' : 'WHEEL LOCK SKID'}
+                ? translate('common.ui_abs_pulse_active')
+                : translate('common.ui_wheel_lock_skid')}
             </SvgText>
           </G>
           <G onPress={() => onSelectPart('tire_tread')}>
@@ -738,7 +739,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Line x1="552" y1="114" x2="552" y2="188" stroke="#34d399" strokeWidth="3" strokeDasharray="6 4" />
             <SvgText x="542" y="216" textAnchor="middle" fill="#6ee7b7" fontSize="12" fontWeight="800">32 PSI</SvgText>
             <SvgText x="542" y="234" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="700">
-              {isRtl ? 'الإطار' : 'TREAD'}
+              {translate('common.ui_tread')}
             </SvgText>
           </G>
         </Svg>
@@ -796,7 +797,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Circle cx="175" cy="170" r="98" fill="#1e293b" stroke={selectedPartId === 'roundabout_yield' ? '#38bdf8' : '#475569'} strokeWidth="3" />
             <Circle cx="175" cy="170" r="46" fill="#065f46" stroke="#34d399" strokeWidth="2" />
             <SvgText x="175" y="174" textAnchor="middle" fill="#ecfdf5" fontSize="11" fontWeight="800">
-              {isRtl ? 'ميدان' : 'CIRCLE'}
+              {translate('common.ui_circle')}
             </SvgText>
             <G transform={`translate(175, 170) rotate(${fanAngle * 0.5})`}>
               <Rect x="58" y="-10" width="22" height="14" rx="4" fill="#34d399" />
@@ -813,7 +814,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Circle cx="554" cy="92" r="26" fill="#fff" stroke="#dc2626" strokeWidth="6" />
             <SvgText x="554" y="98" textAnchor="middle" fill="#0f172a" fontSize="16" fontWeight="900">80</SvgText>
             <SvgText x="457" y="150" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="700">
-              {isRtl ? 'قف · تحذير · إلزام' : 'OCTAGON · TRIANGLE · CIRCLE'}
+              {translate('common.ui_octagon_triangle_circle')}
             </SvgText>
           </G>
           <G onPress={() => onSelectPart('three_sec_rule')}>
@@ -822,7 +823,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Line x1="386" y1="229" x2="516" y2="229" stroke="#34d399" strokeWidth="3" strokeDasharray="6 4" strokeDashoffset={dashOffset} />
             <Rect x="522" y="218" width="46" height="22" rx="6" fill="#e2e8f0" />
             <SvgText x="457" y="274" textAnchor="middle" fill="#6ee7b7" fontSize="12" fontWeight="800">
-              {isRtl ? 'قاعدة ٣ ثوانٍ لمسافة الأمان' : '3-SECOND SAFE GAP'}
+              {translate('common.ui_3_second_safe_gap')}
             </SvgText>
           </G>
         </Svg>
@@ -942,7 +943,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Rect x="-48" y="-19" width="96" height="38" rx="9" fill="#0ea5e9" stroke="#bae6fd" strokeWidth="2.5" />
             </G>
             <SvgText x="320" y="48" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="800">
-              {isRtl ? 'الركن الموازي: محاذاة -> زاوية ٤٥° -> تسوية' : 'PARALLEL PARK: ALIGN -> 45° REVERSE -> TUCK NOSE'}
+              {translate('common.ui_parallel_park_align_45_reverse_tuck_nose')}
             </SvgText>
           </G>
         )}
@@ -968,7 +969,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <Rect x="-44" y="-18" width="88" height="36" rx="9" fill="#0ea5e9" stroke="#bae6fd" strokeWidth="2.5" />
             </G>
             <SvgText x="320" y="42" textAnchor="middle" fill="#a7f3d0" fontSize="12" fontWeight="800">
-              {isRtl ? 'ركن ٩٠° خلفي: رؤية متساوية في المرايا' : '90° REVERSE BAY: EQUAL LINE GAPS IN MIRRORS'}
+              {translate('common.ui_90_reverse_bay_equal_line_gaps_in_mirrors')}
             </SvgText>
           </G>
         )}
@@ -978,14 +979,14 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             <Line x1="48" y1="175" x2="592" y2="175" stroke="#cbd5e1" strokeWidth="3" strokeDasharray="18 14" strokeDashoffset={dashOffset} />
             <Rect x="190" y="116" width="88" height="36" rx="8" fill="#f59e0b" opacity={0.85} />
             <SvgText x="234" y="106" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="800">
-              {isRtl ? 'النقطة العمياء!' : 'BLIND SPOT CAR'}
+              {translate('common.ui_blind_spot_car')}
             </SvgText>
             <Path d="M 320 218 C 380 218, 405 134, 480 134" fill="none" stroke="#34d399" strokeWidth="3" strokeDasharray="6 4" />
             <G transform={`translate(${310 + t * 175}, ${218 - t * 84})`}>
               <Rect x="-46" y="-18" width="92" height="36" rx="9" fill="#0ea5e9" stroke="#bae6fd" strokeWidth="2.5" />
             </G>
             <SvgText x="320" y="54" textAnchor="middle" fill="#7dd3fc" fontSize="12" fontWeight="800">
-              {isRtl ? 'المرايا -> الإشارة -> نظرة الكتف -> الانتقال' : 'MIRROR -> SIGNAL -> SHOULDER CHECK -> MERGE'}
+              {translate('common.ui_mirror_signal_shoulder_check_merge')}
             </SvgText>
           </G>
         )}
@@ -1038,7 +1039,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                     stageViewMode === 'webview' && { color: '#FFFFFF' },
                   ]}
                 >
-                  {isRtl ? 'يوتيوب' : 'YouTube'}
+                  {translate('common.ui_youtube')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
@@ -1060,7 +1061,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                     stageViewMode === 'simulation' && { color: '#FFFFFF' },
                   ]}
                 >
-                  {isRtl ? 'تفاعلي' : 'Diagram'}
+                  {translate('common.ui_diagram')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1099,7 +1100,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <View style={[styles.ytBottomPill, isRtl ? { left: 10 } : { right: 10 }, rtlRow(isRtl)]}>
                 <ExternalLink size={12} color="#FFFFFF" />
                 <Text style={styles.ytBottomPillText}>
-                  {isRtl ? 'فتح على يوتيوب' : 'Watch on YouTube'}
+                  {translate('common.ui_watch_on_youtube_3')}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -1179,8 +1180,8 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
             >
               <Text style={styles.subChipText}>
                 {brakePressed
-                  ? isRtl ? 'دواسة الفرامل: مضغوطة' : 'Brake: Pressed'
-                  : isRtl ? 'دواسة الفرامل: محررة' : 'Brake: Released'}
+                  ? translate('common.ui_brake_pressed')
+                  : translate('common.ui_brake_released')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
@@ -1194,8 +1195,8 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
               <ShieldAlert size={13} color="#FFFFFF" />
               <Text style={styles.subChipText}>
                 {absMode === 'abs_on'
-                  ? isRtl ? 'مانع الانغلاق: مفعل' : 'ABS: ON'
-                  : isRtl ? 'بدون مانع انغلاق' : 'ABS: OFF'}
+                  ? translate('common.ui_abs_on')
+                  : translate('common.ui_abs_off')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1206,9 +1207,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
         <View style={[styles.externalNoteBar, rtlRow(isRtl)]}>
           <ExternalLink size={14} color="#9DB7FF" />
           <Text style={[styles.externalNoteText, rtlText(isRtl)]}>
-            {isRtl
-              ? 'اضغط على الصورة لفتح الفيديو على يوتيوب مباشرة، أو بدّل إلى الشرح التفاعلي.'
-              : 'Tap the video poster above to watch on YouTube externally, or switch to Diagram.'}
+            {translate('common.ui_tap_the_video_poster_above_to_watch_on_youtube_e')}
           </Text>
         </View>
       ) : (
@@ -1252,8 +1251,8 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                   )}
                   <Text style={styles.playPrimaryText}>
                     {isPlaying
-                      ? isRtl ? 'إيقاف' : 'Pause'
-                      : isRtl ? 'تشغيل الشرح' : 'Play Diagram'}
+                      ? translate('common.ui_pause')
+                      : translate('common.ui_play_diagram')}
                   </Text>
                 </TouchableOpacity>
 
@@ -1265,7 +1264,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                     setIsPlaying(true);
                   }}
                   style={styles.iconControlBtn}
-                  accessibilityLabel={isRtl ? 'إعادة التشغيل' : 'Restart diagram'}
+                  accessibilityLabel={translate('common.ui_restart_diagram')}
                 >
                   <RotateCcw size={15} color="#FFFFFF" />
                 </TouchableOpacity>
@@ -1298,7 +1297,7 @@ export const TheoryVideoStage: React.FC<TheoryVideoStageProps> = ({
                   ) : (
                     <VolumeX size={14} color="#FFFFFF" />
                   )}
-                  <Text style={styles.rateControlText}>{isRtl ? 'نص' : 'Captions'}</Text>
+                  <Text style={styles.rateControlText}>{translate('common.ui_captions')}</Text>
                 </TouchableOpacity>
               </View>
             </View>

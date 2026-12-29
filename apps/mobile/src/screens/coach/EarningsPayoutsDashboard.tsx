@@ -38,6 +38,7 @@ import {
   rtlText,
 } from '../../theme/drevoTheme';
 import { errorText } from '../../core/utils/errorText';
+import { translate } from '../../helpers/translate';
 
 interface EarningsPayoutsDashboardProps {
   instructorId: string;
@@ -158,17 +159,13 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
     const amountNum = Number(toAsciiDigits(payoutAmount).trim());
     if (!Number.isFinite(amountNum) || amountNum < 50) {
       setPayoutError(
-        isRtl
-          ? 'الحد الأدنى لطلب السحب البنكي هو ٥٠ ج.م.'
-          : 'Minimum bank payout withdrawal is 50 EGP.'
+        translate('common.ui_minimum_bank_payout_withdrawal_is_50_egp')
       );
       return;
     }
     if (amountNum > availableBalance) {
       setPayoutError(
-        isRtl
-          ? 'المبلغ المطلوب يتجاوز الرصيد المتاح للسحب.'
-          : 'Requested amount exceeds available balance.'
+        translate('common.ui_requested_amount_exceeds_available_balance')
       );
       return;
     }
@@ -185,9 +182,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         setShowPayoutModal(false);
         setPayoutAmount('');
         onNotification?.(
-          isRtl
-            ? `تم إرسال طلب سحب ${amountNum} ج.م للمراجعة.`
-            : `Your request for ${amountNum} EGP was sent for review.`
+          translate('common.ui_your_request_for_value0_egp_was_sent_for_review', { value0: String(amountNum) })
         );
         await fetchAllData();
       } else {
@@ -199,7 +194,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
       }
     } catch (err: any) {
       setPayoutError(
-        err?.message || (isRtl ? 'خطأ في الاتصال بخدمة التحويل المصرفي.' : 'Payout network error.')
+        err?.message || (translate('common.ui_payout_network_error'))
       );
     } finally {
       setIsSubmittingPayout(false);
@@ -218,9 +213,8 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
 
     if (!bankValidation.valid) {
       setBankError(
-        isRtl
-          ? bankValidation.errorAr || 'بيانات الحساب البنكي غير صالحة.'
-          : bankValidation.errorEn || 'Invalid Egyptian bank account details.'
+        (isRtl ? bankValidation.errorAr : bankValidation.errorEn) ||
+          translate('common.ui_invalid_egyptian_bank_account_details')
       );
       return;
     }
@@ -235,20 +229,17 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
       if (res.success) {
         setShowEditBankModal(false);
         onNotification?.(
-          isRtl
-            ? 'تم تحديث بيانات الحساب البنكي المصري بنجاح!'
-            : 'Registered Egyptian bank account updated successfully!'
+          translate('common.ui_registered_egyptian_bank_account_updated_success')
         );
         await fetchAllData();
       } else {
         setBankError(
-          isRtl
-            ? res.errorAr || res.error || 'تعذر حفظ بيانات الحساب البنكي.'
-            : res.error || 'Failed to save bank account details.'
+          (isRtl ? res.errorAr || res.error : res.error) ||
+            translate('common.ui_failed_to_save_bank_account_details')
         );
       }
     } catch {
-      setBankError(isRtl ? 'حدث خطأ أثناء تحديث الحساب البنكي.' : 'Error updating bank account.');
+      setBankError(translate('common.ui_error_updating_bank_account'));
     } finally {
       setIsSavingBank(false);
     }
@@ -259,7 +250,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
       <View style={styles.loadingCard}>
         <ActivityIndicator color={DREVO_COLORS.cobalt} />
         <Text style={styles.loadingText}>
-          {isRtl ? 'جاري تحميل كشف الأرباح والحساب البنكي...' : 'Loading earnings & bank ledger...'}
+          {translate('common.ui_loading_earnings_bank_ledger')}
         </Text>
       </View>
     );
@@ -273,13 +264,11 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.topTitleRow, rtlRow(isRtl)]}>
             <Wallet size={16} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.topTitle, rtlText(isRtl)]}>
-              {isRtl ? 'لوحة الأرباح والتحويلات البنكية (مصر)' : 'Earnings & Egyptian Bank Payouts'}
+              {translate('common.ui_earnings_egyptian_bank_payouts')}
             </Text>
           </View>
           <Text style={[styles.topSub, rtlText(isRtl)]}>
-            {isRtl
-              ? 'نظام المقاصة الإلكترونية المعتمد · عمولة المنصة ١٥٪ وصافي أرباح المدرب ٨٥٪'
-              : 'Drevo keeps 15% of each lesson. You receive 85%.'}
+            {translate('common.ui_drevo_keeps_15_of_each_lesson_you_receive_85')}
           </Text>
         </View>
         <TouchableOpacity accessibilityRole="button"
@@ -297,12 +286,12 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.kpiCard, styles.kpiEmerald]}>
             <View style={[styles.kpiHeader, rtlRow(isRtl)]}>
               <Text style={[styles.kpiLabelLight, rtlText(isRtl)]}>
-                {isRtl ? 'الرصيد المتاح للسحب' : 'Available Balance'}
+                {translate('common.ui_available_balance')}
               </Text>
               <DollarSign size={15} color="rgba(255,255,255,0.85)" />
             </View>
             <Text style={[styles.kpiValLight, rtlText(isRtl)]}>
-              {availableBalance.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {availableBalance.toLocaleString()} {translate('common.ui_egp')}
             </Text>
             <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.85}
@@ -322,7 +311,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                 <ArrowUpRight size={14} color={DREVO_COLORS.emeraldBright} />
               </View>
               <Text style={styles.withdrawCtaText}>
-                {isRtl ? 'طلب سحب' : 'Withdraw'}
+                {translate('common.ui_withdraw')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -330,15 +319,15 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.kpiCard, styles.kpiWhite]}>
             <View style={[styles.kpiHeader, rtlRow(isRtl)]}>
               <Text style={[styles.kpiLabelDark, rtlText(isRtl)]}>
-                {isRtl ? 'صافي الحصص المنفذة (٨٥٪)' : 'Completed Net (85%)'}
+                {translate('common.ui_completed_net_85')}
               </Text>
               <CheckCircle2 size={15} color={DREVO_COLORS.emeraldBright} />
             </View>
             <Text style={[styles.kpiValDark, rtlText(isRtl)]}>
-              {completedNet.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {completedNet.toLocaleString()} {translate('common.ui_egp')}
             </Text>
             <Text style={[styles.kpiFoot, rtlText(isRtl)]}>
-              {earnings?.completedLessonsCount || 0} {isRtl ? 'حصة مكتملة ومعتمدة' : 'completed lessons'}
+              {earnings?.completedLessonsCount || 0} {translate('common.ui_completed_lessons')}
             </Text>
           </View>
         </View>
@@ -347,30 +336,30 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.kpiCard, styles.kpiWhite]}>
             <View style={[styles.kpiHeader, rtlRow(isRtl)]}>
               <Text style={[styles.kpiLabelDark, rtlText(isRtl)]}>
-                {isRtl ? 'عمولة دريفو (١٥٪)' : 'Drevo Fee (15%)'}
+                {translate('common.ui_drevo_fee_15')}
               </Text>
               <Receipt size={15} color={DREVO_COLORS.cobalt} />
             </View>
             <Text style={[styles.kpiValDark, rtlText(isRtl)]}>
-              {platformFeeCollected.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {platformFeeCollected.toLocaleString()} {translate('common.ui_egp')}
             </Text>
             <Text style={[styles.kpiFootCobalt, rtlText(isRtl)]}>
-              {isRtl ? 'رسوم خدمة دريفو' : 'Drevo service fee'}
+              {translate('common.ui_drevo_service_fee')}
             </Text>
           </View>
 
           <View style={[styles.kpiCard, styles.kpiAmber]}>
             <View style={[styles.kpiHeader, rtlRow(isRtl)]}>
               <Text style={[styles.kpiLabelAmber, rtlText(isRtl)]}>
-                {isRtl ? 'مستحقات حصص قادمة' : 'For upcoming lessons'}
+                {translate('common.ui_for_upcoming_lessons')}
               </Text>
               <Clock size={15} color={DREVO_COLORS.amberIcon} />
             </View>
             <Text style={[styles.kpiValAmber, rtlText(isRtl)]}>
-              {pendingNet.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {pendingNet.toLocaleString()} {translate('common.ui_egp')}
             </Text>
             <Text style={[styles.kpiFootAmber, rtlText(isRtl)]}>
-              {earnings?.pendingLessonsCount || 0} {isRtl ? 'حصة مجدولة بانتظار الإنهاء' : 'upcoming lessons'}
+              {earnings?.pendingLessonsCount || 0} {translate('common.ui_upcoming_lessons')}
             </Text>
           </View>
         </View>
@@ -385,12 +374,10 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
             </View>
             <View style={styles.flex1}>
               <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-                {isRtl ? 'الحساب البنكي المصري المسجل للصرف' : 'Registered Egyptian Bank Account'}
+                {translate('common.ui_registered_egyptian_bank_account')}
               </Text>
               <Text style={[styles.cardSub, rtlText(isRtl)]}>
-                {isRtl
-                  ? 'يرسل فريقنا كل تحويل إلى حسابك البنكي'
-                  : 'Our team sends each payout to your bank account'}
+                {translate('common.ui_our_team_sends_each_payout_to_your_bank_account')}
               </Text>
             </View>
           </View>
@@ -398,7 +385,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.bankActions, rtlRow(isRtl)]}>
             {bankAccount?.isVerified ? (<View style={[styles.verifiedChip, rtlRow(isRtl)]}>
               <ShieldCheck size={13} color={DREVO_COLORS.emeraldBright} />
-              <Text style={styles.verifiedText}>{isRtl ? 'حساب موثق' : 'Verified'}</Text>
+              <Text style={styles.verifiedText}>{translate('common.ui_verified')}</Text>
             </View>) : null}
             <DrevoButton
               size="xs"
@@ -408,30 +395,30 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                 setShowEditBankModal(true);
               }}
             >
-              {bankAccount ? (isRtl ? 'تعديل الحساب' : 'Edit account') : isRtl ? 'إضافة حساب' : 'Add account'}
+              {bankAccount ? (translate('common.ui_edit_account')) : translate('common.ui_add_account')}
             </DrevoButton>
           </View>
         </View>
 
         {!bankAccount ? (
-          <Text style={[styles.cardSub, rtlText(isRtl)]}>{isRtl ? 'أضف حسابك البنكي لتتمكن من السحب.' : 'Add your bank account to withdraw your earnings.'}</Text>
+          <Text style={[styles.cardSub, rtlText(isRtl)]}>{translate('common.ui_add_your_bank_account_to_withdraw_your_earnings')}</Text>
         ) : (
         <>
         <View style={styles.bankFieldBox}>
           <Text style={[styles.bankFieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'اسم البنك والمستفيد:' : 'Bank & Account Holder:'}
+            {translate('common.ui_bank_account_holder')}
           </Text>
           <Text style={[styles.bankFieldVal, rtlText(isRtl)]}>
             {formatBankLabel(bankAccount?.bankName)}
           </Text>
           <Text style={[styles.bankFieldSub, rtlText(isRtl)]}>
-            {bankAccount?.accountHolderName || instructorName || (isRtl ? 'المستفيد المسجل' : 'Account Holder')}
+            {bankAccount?.accountHolderName || instructorName || (translate('common.ui_account_holder'))}
           </Text>
         </View>
 
         <View style={styles.bankFieldBox}>
           <Text style={[styles.bankFieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'رقم الآيبان المصري:' : 'Egyptian IBAN:'}
+            {translate('common.ui_egyptian_iban')}
           </Text>
           <View style={[styles.ibanRow, rtlRow(isRtl)]}>
             <Text style={styles.ibanText} numberOfLines={1}>
@@ -451,20 +438,20 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
             </TouchableOpacity>
           </View>
           <Text style={styles.acctSub}>
-            {isRtl ? 'الحساب:' : 'Acct:'} ****
+            {translate('common.ui_acct')} ****
             {bankAccount?.accountNumber ? bankAccount.accountNumber.slice(-4) : ''}
           </Text>
         </View>
 
         <View style={styles.bankFieldBox}>
           <Text style={[styles.bankFieldLabel, rtlText(isRtl)]}>
-            {isRtl ? 'عنوان الدفع اللحظي (إنستاباي):' : 'InstaPay IPA Handle:'}
+            {translate('common.ui_instapay_ipa_handle')}
           </Text>
           <Text style={styles.ipaText}>
             {bankAccount?.instapayIpa || '-'}
           </Text>
           <Text style={[styles.ipaReady, rtlText(isRtl)]}>
-            {bankAccount?.isVerified ? (isRtl ? 'تمت مراجعة الحساب' : 'Account checked') : isRtl ? 'بانتظار مراجعة الحساب' : 'Account waiting for review'}
+            {bankAccount?.isVerified ? (translate('common.ui_account_checked')) : translate('common.ui_account_waiting_for_review')}
           </Text>
         </View>
         </>
@@ -477,11 +464,11 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.sectionHeaderLeft, rtlRow(isRtl)]}>
             <Receipt size={15} color={DREVO_COLORS.cobalt} />
             <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-              {isRtl ? 'سجل التحويلات البنكية المنفذة' : 'Bank Transfer History'}
+              {translate('common.ui_bank_transfer_history')}
             </Text>
           </View>
           <Text style={styles.withdrawnTotal}>
-            {(earnings?.withdrawnTotalEgp || 0).toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+            {(earnings?.withdrawnTotalEgp || 0).toLocaleString()} {translate('common.ui_egp')}
           </Text>
         </View>
 
@@ -489,7 +476,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={styles.emptyBox}>
             <Receipt size={22} color={DREVO_COLORS.inkMuted} />
             <Text style={styles.emptyText}>
-              {isRtl ? 'لا توجد تحويلات سابقة حتى الآن' : 'No payout transfers recorded yet'}
+              {translate('common.ui_no_payout_transfers_recorded_yet')}
             </Text>
           </View>
         ) : (
@@ -505,9 +492,9 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={styles.rowAmountPlus}>
-                    +{Number(tx.amountEgp || 0).toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+                    +{Number(tx.amountEgp || 0).toLocaleString()} {translate('common.ui_egp')}
                   </Text>
-                  <Text style={styles.rowStatusOk}>✓ {isRtl ? 'تم التحويل' : 'Completed'}</Text>
+                  <Text style={styles.rowStatusOk}>✓ {translate('common.ui_completed')}</Text>
                 </View>
               </View>
             ))}
@@ -520,19 +507,19 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         <View style={[styles.sectionHeaderLeft, rtlRow(isRtl)]}>
           <FileText size={15} color={DREVO_COLORS.cobalt} />
           <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-            {isRtl ? 'تفاصيل الحصص واحتساب العمولة' : 'Lesson Breakdown & Commission'}
+            {translate('common.ui_lesson_breakdown_commission')}
           </Text>
         </View>
         <Text style={[styles.cardSub, rtlText(isRtl)]}>
-          {isRtl ? 'لكل حصة: السعر ورسوم دريفو وصافي مستحقاتك.' : 'For each lesson: the price, the Drevo fee and what you receive.'}
+          {translate('common.ui_for_each_lesson_the_price_the_drevo_fee_and_what')}
         </Text>
 
         <View style={[styles.segWrap, rtlRow(isRtl)]}>
           {(
             [
-              { id: 'all', en: 'All', ar: 'الكل' },
-              { id: 'completed', en: 'Completed', ar: 'المكتملة' },
-              { id: 'pending', en: 'Pending', ar: 'قيد التنفيذ' },
+              { id: 'all', labelKey: 'common.ui_all' },
+              { id: 'completed', labelKey: 'common.ui_lesson_filter_completed' },
+              { id: 'pending', labelKey: 'common.ui_lesson_filter_pending' },
             ] as const
           ).map((tab) => {
             const active = lessonFilter === tab.id;
@@ -543,7 +530,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                 style={[styles.segBtn, active && styles.segBtnActive]}
               >
                 <Text style={[styles.segText, active && styles.segTextActive]}>
-                  {isRtl ? tab.ar : tab.en}
+                  {translate(tab.labelKey)}
                 </Text>
               </TouchableOpacity>
             );
@@ -554,7 +541,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={styles.emptyBox}>
             <FileText size={22} color={DREVO_COLORS.inkMuted} />
             <Text style={styles.emptyText}>
-              {isRtl ? 'لا توجد حصص في هذا التصنيف' : 'No lessons found'}
+              {translate('common.ui_no_lessons_found')}
             </Text>
           </View>
         ) : (
@@ -569,13 +556,13 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                       {l.date} ({l.timeSlot})
                     </Text>
                     <Text style={[styles.rowFeeLine, rtlText(isRtl)]}>
-                      {isRtl ? 'إجمالي:' : 'Gross:'} {l.grossLessonPriceEgp} · {isRtl ? 'عمولة:' : 'Fee:'} -
+                      {translate('common.ui_gross')} {l.grossLessonPriceEgp} · {translate('common.ui_fee')} -
                       {l.platformCommissionEgp}
                     </Text>
                   </View>
                   <View style={styles.rowRight}>
                     <Text style={styles.rowAmountPlus}>
-                      +{l.instructorNetEgp} {isRtl ? 'ج.م' : 'EGP'}
+                      +{l.instructorNetEgp} {translate('common.ui_egp')}
                     </Text>
                     <Text
                       style={[
@@ -584,12 +571,8 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
                       ]}
                     >
                       {isDone
-                        ? isRtl
-                          ? 'مكتملة وصرفت'
-                          : 'Settled'
-                        : isRtl
-                        ? 'لحصص قادمة'
-                        : 'Kept for lessons'}
+                        ? translate('common.ui_settled')
+                        : translate('common.ui_kept_for_lessons')}
                     </Text>
                   </View>
                 </View>
@@ -605,7 +588,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={[styles.sectionHeaderLeft, rtlRow(isRtl)]}>
             <Star size={15} color={DREVO_COLORS.amber} fill={DREVO_COLORS.amber} />
             <Text style={[styles.cardTitle, rtlText(isRtl)]}>
-              {isRtl ? 'تقييمات وآراء المتدربين الحقيقية' : 'Student Ratings & Reviews'}
+              {translate('common.ui_student_ratings_reviews')}
             </Text>
           </View>
           <Text style={styles.ratingScore}>
@@ -617,7 +600,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           <View style={styles.emptyBox}>
             <Star size={22} color={DREVO_COLORS.inkMuted} />
             <Text style={styles.emptyText}>
-              {isRtl ? 'لا توجد تقييمات مسجلة بعد' : 'No student ratings yet'}
+              {translate('common.ui_no_student_ratings_yet')}
             </Text>
           </View>
         ) : (
@@ -647,8 +630,8 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         visible={showPayoutModal}
         onClose={() => setShowPayoutModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'طلب سحب' : 'Request a payout'}
-        subtitle={isRtl ? 'يراجعه فريقنا قبل التحويل' : 'Our team checks it before sending'}
+        title={translate('common.ui_request_a_payout')}
+        subtitle={translate('common.ui_our_team_checks_it_before_sending')}
       >
         {payoutError ? (
           <View style={styles.errorBox}>
@@ -659,10 +642,10 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         <View style={[styles.availBanner, rtlRow(isRtl)]}>
           <View>
             <Text style={[styles.availLabel, rtlText(isRtl)]}>
-              {isRtl ? 'الرصيد المتاح حالياً للسحب:' : 'Available to withdraw:'}
+              {translate('common.ui_available_to_withdraw')}
             </Text>
             <Text style={styles.availVal}>
-              {availableBalance.toLocaleString()} {isRtl ? 'ج.م' : 'EGP'}
+              {availableBalance.toLocaleString()} {translate('common.ui_egp')}
             </Text>
           </View>
           <DrevoButton
@@ -670,12 +653,12 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
             variant="outline"
             onPress={() => setPayoutAmount(String(availableBalance))}
           >
-            {isRtl ? 'سحب كامل المبلغ' : 'Max Amount'}
+            {translate('common.ui_max_amount')}
           </DrevoButton>
         </View>
 
         <TextInputField
-          label={isRtl ? 'المبلغ المطلوب سحبه (بالجنيه المصري):' : 'Withdrawal Amount (EGP):'}
+          label={translate('common.ui_withdrawal_amount_egp')}
           value={payoutAmount}
           onChangeText={setPayoutAmount}
           keyboardType="numeric"
@@ -686,14 +669,14 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
 
         <View style={styles.summaryBox}>
           <View style={[styles.sectionHeaderRow, rtlRow(isRtl)]}>
-            <Text style={styles.cardSub}>{isRtl ? 'الحساب المستلم:' : 'Destination:'}</Text>
+            <Text style={styles.cardSub}>{translate('common.ui_destination')}</Text>
             <Text style={styles.summaryVal} numberOfLines={1}>
               {bankAccount ? `${formatBankLabel(bankAccount.bankName)} ****${bankAccount.iban.slice(-4)}` : '-'}
             </Text>
           </View>
           <View style={[styles.sectionHeaderRow, rtlRow(isRtl)]}>
-            <Text style={styles.cardSub}>{isRtl ? 'رسوم دريفو على السحب:' : 'Drevo payout fee:'}</Text>
-            <Text style={styles.rowStatusOk}>{isRtl ? 'مجاناً (٠ ج.م)' : 'Free (0 EGP)'}</Text>
+            <Text style={styles.cardSub}>{translate('common.ui_drevo_payout_fee')}</Text>
+            <Text style={styles.rowStatusOk}>{translate('common.ui_free_0_egp')}</Text>
           </View>
         </View>
 
@@ -712,12 +695,8 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           leftIcon={<ArrowUpRight size={16} color="#FFFFFF" />}
         >
           {isSubmittingPayout
-            ? isRtl
-              ? 'جاري تنفيذ التحويل المصرفي...'
-              : 'Processing transfer...'
-            : isRtl
-            ? `طلب سحب ${payoutAmount || 0} ج.م`
-            : `Request ${payoutAmount || 0} EGP`}
+            ? translate('common.ui_processing_transfer')
+            : translate('common.ui_request_value0_egp', { value0: String(payoutAmount || 0) })}
         </DrevoButton>
       </DrevoModal>
 
@@ -726,7 +705,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         visible={showEditBankModal}
         onClose={() => setShowEditBankModal(false)}
         isRtl={isRtl}
-        title={isRtl ? 'تعديل الحساب البنكي المصري' : 'Register / Edit Egyptian Bank'}
+        title={translate('common.ui_register_edit_egyptian_bank')}
       >
         {bankError ? (
           <View style={styles.errorBox}>
@@ -735,7 +714,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         ) : null}
 
         <Text style={[styles.fieldLabel, rtlText(isRtl)]}>
-          {isRtl ? 'اسم البنك المصري:' : 'Bank Name:'}
+          {translate('common.ui_bank_name')}
         </Text>
         <View style={styles.bankChipWrap}>
           {BANK_OPTIONS.map((b) => {
@@ -755,13 +734,13 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
         </View>
 
         <TextInputField
-          label={isRtl ? 'اسم صاحب الحساب (كما هو مدون بالبنك):' : 'Account Holder Full Name:'}
+          label={translate('common.ui_account_holder_full_name')}
           value={editHolderName}
           onChangeText={setEditHolderName}
           isRtl={isRtl}
         />
         <TextInputField
-          label={isRtl ? 'رقم الحساب البنكي:' : 'Bank Account Number:'}
+          label={translate('common.ui_bank_account_number')}
           value={editAccountNumber}
           onChangeText={setEditAccountNumber}
           ltrValue
@@ -769,7 +748,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           isRtl={isRtl}
         />
         <TextInputField
-          label={isRtl ? 'رقم الآيبان المصري (٢٩ خانة):' : 'Egyptian IBAN (Starts with EG):'}
+          label={translate('common.ui_egyptian_iban_starts_with_eg')}
           value={editIban}
           onChangeText={setEditIban}
           ltrValue
@@ -777,7 +756,7 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           placeholder="EG380010001800000004912389100"
         />
         <TextInputField
-          label={isRtl ? 'عنوان الدفع اللحظي (إنستاباي):' : 'InstaPay IPA Address:'}
+          label={translate('common.ui_instapay_ipa_address')}
           value={editInstapayIpa}
           onChangeText={setEditInstapayIpa}
           ltrValue
@@ -793,12 +772,8 @@ export const EarningsPayoutsDashboard: React.FC<EarningsPayoutsDashboardProps> =
           isRtl={isRtl}
         >
           {isSavingBank
-            ? isRtl
-              ? 'جاري الحفظ والتوثيق...'
-              : 'Saving...'
-            : isRtl
-            ? 'حفظ وتوثيق الحساب البنكي'
-            : 'Save & Verify Account'}
+            ? translate('common.ui_saving')
+            : translate('common.ui_save_verify_account')}
         </DrevoButton>
       </DrevoModal>
     </View>
