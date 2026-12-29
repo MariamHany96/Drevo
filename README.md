@@ -84,12 +84,21 @@ Open <http://localhost:3000>, `/center` or `/admin`. Student and coach codes are
 
 ## 11. Run the mobile app
 
-Set `EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env` to your computer's network address, for example `http://192.168.1.10:3000`, then:
+Install the root dependencies once, then start the server from the repository root:
+
+```bash
+npm ci
+npm run dev
+```
+
+In another terminal, start Expo Go:
 
 ```bash
 cd apps/mobile
-npx expo run:android     # or: npx expo run:ios (needs a Mac)
+npx expo start --go --lan
 ```
+
+The app uses Expo's LAN host to reach the local server on port `3000`. Keep the phone and computer on the same Wi-Fi. For a different server or port, set `EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env`. Store builds require the deployed server's HTTPS URL as an EAS environment variable.
 
 ## 12. Tests
 
@@ -119,3 +128,4 @@ npm start          # with NODE_ENV=production and the required settings
 - Live updates work with one server; with more servers some live updates arrive only on refresh
 - Payouts and refunds are transferred by a person, then recorded in the app
 - Some screens are still very long files
+# Drevo
